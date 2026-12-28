@@ -957,7 +957,8 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-hd-end{flex:none;display:flex;align-items:center;gap:8px}
 .nb-hd-lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;box-sizing:border-box;padding-inline:10px;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-weight:900;font-size:14px;text-decoration:none}
 .nb-hd-me{display:flex;text-decoration:none;border-radius:12px}
-@container nb (max-width: 1180px){
+/* The tabs leave the brand's row only when one row cannot hold them (the widest header, a teacher's with the student picker, needs about 990px). */
+@container nb (max-width: 1000px){
 .nb-header.nb-hd{flex-wrap:wrap;row-gap:8px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
 .nb-hd-brand{margin-inline-end:auto}
 .nb-hd-nav{order:3;flex:1 0 100%;justify-content:flex-start;margin-inline:-16px;padding-inline:16px}
@@ -1387,7 +1388,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 @container nb (max-width: 860px){.nb-cards-menu-side{display:contents}.nb-cards-menu-side>.nb-cards-intro{order:0}.nb-cards-tiles{order:1}.nb-cards-guidance{order:2}.nb-cards-tile-main{order:-1}}
 @media (max-width:700px),(max-height:760px){.nb-cards-focus{min-height:auto}.nb-cards-focus .nb-bigcard{min-height:clamp(150px,30svh,320px);margin-block:0}.nb-focus-btns{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--nb-color-paper) 92%,transparent);box-shadow:var(--nb-shadow-soft)}}
 
-@container nb (max-width: 1180px){.nb-hd-nav{-webkit-mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent)}}
+@container nb (max-width: 1000px){.nb-hd-nav{-webkit-mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent)}}
 @container nb (max-width: 520px){.nb-hd-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.nb-hd-end{gap:6px}}
 @container nb (max-width: 640px){.nb-cards-nav{grid-template-areas:"home page score report me" "menu menu menu menu menu" "praise praise praise praise praise"}}
 .nb-ws{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(460px,100%);margin-inline:auto}
@@ -1696,7 +1697,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-stack-sm{display:flex;flex-direction:column;gap:8px}
 /* Narrow screens: the sections wrap to a second row instead of scrolling sideways, so none (such as "My badges")
    is hidden past the edge. */
-@container nb (max-width: 1180px){.nb-hd-nav{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;-webkit-mask-image:none;mask-image:none}}
+@container nb (max-width: 1000px){.nb-hd-nav{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;-webkit-mask-image:none;mask-image:none}}
 @container nb (max-width: 640px){.nb-hd-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.nb-hd-tab{justify-content:center;gap:4px;padding-inline:4px;min-width:0;height:auto;min-height:38px;font-size:13px;line-height:1.2;text-align:center;white-space:normal}}
 .nb-pill-face{display:contents}
 
@@ -1855,9 +1856,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 /* Staff pages: the side column grows with the page, so nothing at its foot hides behind an inner scroll. */
 .nb-staff-cols>.nb-col-side{position:static;max-height:none;overflow:visible}
 /* Four figures sit four to a row, or two and two: never three and one alone. */
-.nb-card:has(>.nb-kpis-4){container-type:inline-size}
+:has(>.nb-kpis-4){container-type:inline-size}
 .nb-kpis-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@container (max-width: 640px){.nb-kpis-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width: 720px){.nb-kpis-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Homework tables: the link column keeps one width and place in every section. */
 @container nb (min-width: 641px){.nb-hw-table{table-layout:fixed;width:100%}.nb-hw-table :is(th,td):last-child{width:10rem}}
 /* A page's head: the title takes the room, its far side stays beside it while both fit. */
@@ -1949,3 +1950,172 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-link-card-title{font-weight:900;font-size:16px;line-height:1.4}
 .nb-link-card-hint{font-weight:600;font-size:13px;line-height:1.5;color:var(--nb-color-ink-muted)}
 .nb-link-card-go{flex:none;color:var(--nb-color-purple-deep);display:flex}
+/* Phone header: the brand shares its row with help and the account, the student picker takes the next row whole,
+   then the tabs; nothing touches (the end group's items join the header's own rows). */
+@container nb (max-width: 640px){
+.nb-header.nb-hd{row-gap:10px;column-gap:8px}
+.nb-hd>.nb-hd-end{display:contents}
+.nb-hd>.nb-hd-end>*{order:1}
+.nb-hd-brand{order:0;margin-inline-end:auto}
+.nb-hd>.nb-hd-end>.nb-reader-chip{order:2;flex:1 0 100%;width:auto}
+.nb-hd>.nb-hd-nav{order:3}
+}
+
+/* ---------- the homes of the book (cards view): learner (Main board), teacher (TeachHome), class student ---------- */
+.nb-home{display:flex;flex-direction:column;gap:20px}
+.nb-home-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.nb-home-head-end{margin-inline-start:auto}
+.nb-cards-go-wide{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.nb-cards-go-wide .nb-label{font-size:16px;color:var(--nb-color-ink)}
+.nb-book-tools{justify-content:flex-end;gap:4px;margin-block:-8px}
+/* the teacher's row: who they read with, where that student goes on */
+.nb-with-row{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 20px}
+.nb-with-text{flex:1 1 auto;min-width:min(100%,220px);display:flex;flex-direction:column;gap:2px}
+.nb-with-name{font-size:18px;font-weight:900}
+.nb-with-icon{width:48px;height:48px;border-radius:50%;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
+/* page tiles */
+.nb-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.nb-page-tile{position:relative;display:flex;align-items:center;gap:12px;height:100%;box-sizing:border-box;padding:12px 14px;border-radius:20px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift);color:var(--nb-color-ink);text-decoration:none}
+.nb-page-tile:hover{border-color:var(--nb-color-pill-lavender-line);color:var(--nb-color-ink)}
+.nb-page-tile[data-done]{background:var(--nb-color-pill-lime-fill);border-color:var(--nb-color-pill-green-line)}
+.nb-page-tile[data-here]{background:var(--nb-color-action-soft);border:2.5px solid var(--nb-color-purple-deep);box-shadow:0 4px 0 var(--nb-color-purple-deep)}
+.nb-page-tile-pic{flex:none;width:64px;height:84px;border-radius:12px;overflow:hidden;background:var(--nb-color-paper);border:1.5px solid var(--nb-color-border);border-block-start:5px solid var(--unit,var(--nb-color-purple-deep));display:flex;align-items:center;justify-content:center}
+.nb-page-tile-pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.nb-page-tile-seal{position:absolute;top:-10px;inset-inline-start:-8px;width:36px;height:36px;border-radius:50%;background:var(--nb-color-success);border:3px solid var(--nb-color-surface);box-shadow:var(--nb-shadow-button);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg)}
+.nb-page-tile-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nb-page-tile-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.nb-page-tile-name{font-size:17px;font-weight:900}
+.nb-page-tile-badge{font-size:12px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--nb-color-surface);color:var(--nb-color-success);border:1.5px solid var(--nb-color-pill-green-line)}
+.nb-page-tile-here{background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);border-color:var(--nb-color-purple-deep)}
+.nb-page-tile-title{font-family:var(--nb-font-naskh);font-weight:700;font-size:16px;line-height:1.7;color:var(--nb-color-purple);overflow-wrap:break-word}
+.nb-page-tile-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-page-tile-rule{padding:0 8px;border-radius:999px;background:var(--nb-color-pill-peach-fill);color:var(--nb-color-ink)}
+.nb-page-tile-stars{display:inline-flex;gap:1px}
+/* a stage panel that folds */
+.nb-unit-panel{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:var(--nb-radius-card);background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift)}
+.nb-unit-panel:not([data-open]){padding-block:6px}
+.nb-unit-head{margin:0}
+.nb-unit-fold{font:inherit;width:100%;display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 6px;border:0;border-radius:14px;background:none;color:var(--nb-color-ink);cursor:pointer;text-align:start}
+.nb-unit-fold:hover{background:var(--nb-color-action-soft)}
+.nb-unit-mark{flex:none;width:6px;height:28px;border-radius:6px;background:var(--unit)}
+.nb-unit-title{flex:1;min-width:0;font-size:19px;font-weight:900}
+.nb-unit-progress{flex:none;display:flex;align-items:center;gap:8px;color:var(--nb-color-ink-muted);font-weight:800}
+.nb-unit-bar{width:90px;height:8px;border-radius:999px;background:var(--nb-color-border-soft);overflow:hidden}
+.nb-unit-bar span{display:block;height:100%;border-radius:999px;background:var(--unit)}
+.nb-unit-fold[aria-expanded="false"] .nb-fold-chev{transform:rotate(135deg)}
+[dir="ltr"] .nb-unit-fold[aria-expanded="false"] .nb-fold-chev{transform:rotate(-45deg)}
+/* learner: the page to go on from */
+.nb-home-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.nb-hero-go{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:28px;background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);box-shadow:var(--nb-shadow-lift)}
+.nb-hero-go-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.nb-hero-go-tag{font-size:13px;font-weight:900;padding:3px 12px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
+.nb-hero-go-title{margin:0;font-size:44px;line-height:1.5;font-weight:700;color:var(--nb-color-action-ink)}
+.nb-hero-go-where,.nb-hero-go-count{font-weight:800;font-size:15px}
+.nb-hero-dots{display:flex;flex-wrap:wrap;gap:6px}
+.nb-hero-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px dashed var(--nb-color-action-ink)}
+.nb-hero-dots i[data-done]{border:0;background:var(--nb-color-success)}
+.nb-hero-dots i[data-here]{border:3px solid var(--nb-color-highlight);background:var(--nb-color-highlight);transform:scale(1.25)}
+.nb-hero-go-alt{background:transparent;color:var(--nb-color-action-ink);border-color:var(--nb-color-action-ink)}
+.nb-hero-go-alt:hover{color:var(--nb-color-action-ink);background:var(--nb-color-purple-night)}
+.nb-hero-go-pic{flex:none;width:150px;height:200px;border-radius:16px;overflow:hidden;background:var(--nb-color-surface);border:4px solid var(--nb-color-surface);box-shadow:var(--nb-shadow-lift);transform:rotate(-4deg);display:flex;align-items:center;justify-content:center}
+.nb-hero-go-pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.nb-home-side{display:flex;flex-direction:column;gap:16px}
+.nb-side-card{display:flex;align-items:center;gap:16px;padding:18px}
+.nb-side-icon{flex:none;width:76px;height:76px;border-radius:20px;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
+.nb-side-icon-pink{background:var(--nb-color-pill-pink-fill)}
+.nb-side-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.nb-go-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:14px 20px}
+.nb-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-legend li{display:flex;align-items:center;gap:6px}
+.nb-legend i{width:16px;height:16px;border-radius:5px;box-sizing:border-box;border:2px solid var(--nb-color-border);background:var(--nb-color-surface)}
+.nb-legend i[data-done]{border-color:var(--nb-color-success);background:var(--nb-color-success)}
+.nb-legend i[data-here]{border-color:var(--nb-color-highlight-shadow);background:var(--nb-color-highlight)}
+/* learner: the journey of stations, one per stage */
+.nb-journey{display:flex;flex-direction:column;gap:14px}
+.nb-stations{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:18px 12px 14px;border-radius:var(--nb-radius-card);background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift);scrollbar-width:thin}
+.nb-stations>li{flex:1 0 88px;position:relative}
+.nb-stations>li+li::before{content:"";position:absolute;top:22px;inset-inline-end:calc(50% + 24px);width:calc(100% - 44px);height:4px;border-radius:4px;background:var(--nb-color-border)}
+.nb-station{font:inherit;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 2px 6px;border:0;border-radius:16px;background:none;color:var(--nb-color-ink);cursor:pointer}
+.nb-station-dot{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid var(--nb-color-border);background:var(--nb-color-surface);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--nb-color-ink-muted)}
+.nb-station[data-done] .nb-station-dot{background:var(--nb-color-success);border-color:var(--nb-color-success)}
+.nb-station[data-here] .nb-station-dot{background:var(--nb-color-purple-deep);border-color:var(--nb-color-highlight);color:var(--nb-color-action-ink);box-shadow:0 0 0 5px var(--nb-color-selection)}
+.nb-station[aria-pressed="true"]{background:var(--nb-color-action-soft)}
+.nb-station[aria-pressed="true"] .nb-station-name{color:var(--nb-color-purple-deep)}
+.nb-station-name{font-size:14px;font-weight:900;text-align:center;line-height:1.4}
+.nb-station-count{font-size:12px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-station-here{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
+.nb-station-pages{display:flex;flex-direction:column;gap:12px}
+.nb-num-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.nb-num-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border-radius:16px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);color:var(--nb-color-ink);text-decoration:none;box-shadow:0 3px 0 var(--nb-color-border)}
+.nb-num-tile b{font-size:24px;font-weight:900}
+.nb-num-tile[data-done]{background:var(--nb-color-success);border-color:var(--nb-color-success);color:var(--nb-color-action-ink);box-shadow:0 3px 0 var(--nb-color-green-shadow)}
+.nb-num-tile[data-here]{background:var(--nb-color-highlight);border-color:var(--nb-color-highlight-shadow);color:var(--nb-color-highlight-ink);box-shadow:0 3px 0 var(--nb-color-highlight-shadow)}
+.nb-num-tile:hover{border-color:var(--nb-color-pill-lavender-line)}
+@container nb (max-width: 900px){
+.nb-home-top{grid-template-columns:minmax(0,1fr)}
+}
+@container nb (max-width: 640px){
+.nb-hero-go{flex-direction:column-reverse;align-items:stretch;padding:20px}
+.nb-hero-go-pic{width:110px;height:146px;align-self:center}
+.nb-hero-go-title{font-size:34px}
+.nb-page-grid{grid-template-columns:minmax(0,1fr)}
+.nb-home-head-end{margin-inline-start:0;width:100%}
+.nb-unit-progress .nb-unit-bar{width:56px}
+.nb-side-icon{width:60px;height:60px}
+.nb-num-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+}
+.nb-go-bar>.nb-cards-go{flex:0 1 auto;width:auto}
+/* A teacher with a student picked has a third tab (the student's menu) and a longer picker, about 1080px in all with a
+   long name: their tabs take their own row sooner, so none is cut at the edge. */
+@container nb (max-width: 1240px){
+.nb-header.nb-hd:has(.nb-reader-chip){flex-wrap:wrap;row-gap:8px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+.nb-hd:has(.nb-reader-chip) .nb-hd-brand{margin-inline-end:auto}
+.nb-hd:has(.nb-reader-chip)>.nb-hd-nav{order:3;flex:1 0 100%;flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;margin-inline:-16px;padding-inline:16px;-webkit-mask-image:none;mask-image:none}
+}
+/* The dashboard's menu on a phone: one "Menu" button (three bars, the page open now), the menu folding out under it. */
+.nb-menu-toggle{display:none}
+/* Below 900px the menu beside the page would squeeze it, so it folds behind the button there too (a tablet, a narrow window). */
+@container nb (max-width: 900px){
+.nb-frame .nb-dash{flex-direction:column;align-items:stretch;position:relative}
+.nb-frame .nb-sidenav{position:static;flex:none;width:100%;max-height:none}
+.nb-menu-toggle{font:inherit;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-note);color:var(--nb-color-ink);cursor:pointer;text-align:start}
+.nb-menu-toggle[aria-expanded="true"]{border-color:var(--nb-color-purple-deep)}
+.nb-menu-bars{display:flex;flex-direction:column;gap:4px;width:34px;height:34px;box-sizing:border-box;padding:9px 8px;border-radius:10px;background:var(--nb-color-purple-deep)}
+.nb-menu-bars i{display:block;height:3px;border-radius:3px;background:var(--nb-color-action-ink)}
+.nb-menu-now{margin-inline-start:auto;font-size:14px;font-weight:800;color:var(--nb-color-purple-deep)}
+.nb-frame .nb-sidenav:not([data-open]){display:none}
+.nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){display:flex;flex-direction:column;overflow:visible;padding:8px;gap:2px}
+.nb-frame .nb-sidenav[data-open] a,.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))) a{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 10px;font-size:15px;text-align:start}
+.nb-frame .nb-sidenav[data-open] .group{display:block}
+}
+@container nb (max-width: 640px){
+/* A teacher's three tabs (the book, the dashboard, the student's menu) share one row on a phone, a third each. */
+.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container nb (max-width: 900px){
+/* The dashboard's menu hangs from its button over the page, instead of pushing the page down. */
+.nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){position:absolute;inset-inline:0;top:58px;z-index:20;max-height:min(70vh,520px);overflow:auto;box-shadow:var(--nb-shadow-lift),var(--nb-shadow-pop,var(--nb-shadow-lift))}
+}
+@container nb (max-width: 640px){
+/* Three tabs on a phone: each as wide as its words, on one line, without the page icons (the chosen tab is still filled). */
+.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:auto auto auto;justify-content:space-between}
+.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab{white-space:nowrap;padding-inline:12px}
+.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>.nb-icon,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>svg,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>img{display:none}
+.nb-hd-nav:has(>:nth-child(3)) .nb-hd-menu .nb-dropdown-btn{white-space:nowrap;padding-inline:8px}
+}
+/* My students' head: below 1000px the actions leave their narrow column for a row under the title, so the head
+   neither stacks four controls in a tall column nor leaves a gap beside them. */
+@container nb (max-width: 1000px){
+.nb-teacher-top{grid-template-columns:minmax(0,1fr);align-items:start}
+.nb-teacher-top>[data-tour="dash-actions"]{justify-content:flex-start}
+}
+/* ... and they line up as a grid: two equal columns (the book and sharing, then the class and printing), one on a phone. */
+@container nb (max-width: 1000px){
+.nb-teacher-top>[data-tour="dash-actions"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}
+.nb-teacher-top>[data-tour="dash-actions"]>span:first-child{display:contents}
+.nb-teacher-top>[data-tour="dash-actions"] .nb-btn{width:100%;justify-content:center}
+.nb-teacher-top>[data-tour="dash-actions"]>*{min-width:0}
+}
+@container nb (max-width: 520px){
+.nb-teacher-top>[data-tour="dash-actions"]{grid-template-columns:minmax(0,1fr)}
+}

@@ -69,6 +69,8 @@ type Me = {
 
 export function useMe() {
   const [me, setMe] = useState<Me | null>(null);
+  // False until the first answer (or failure) is in: null alone cannot tell a visitor from an account still asked.
+  const [ready, setReady] = useState(false);
   const [tick, setTick] = useState(0);
   // Asked again when the active profile is kept in an account, so the page shows the account's reader.
   const linked = active(useDevice())?.link?.studentId ?? null;
@@ -82,12 +84,16 @@ export function useMe() {
           .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
           .catch(() => null);
     first.current = false;
-    void ask.then((d) => live && setMe(d));
+    void ask.then((d) => {
+      if (!live) return;
+      setMe(d);
+      setReady(true);
+    });
     return () => {
       live = false;
     };
   }, [tick, linked]);
-  return { me, reload: () => setTick((n) => n + 1) };
+  return { me, ready, reload: () => setTick((n) => n + 1) };
 }
 
 /** Email field that sends a one-time sign-in link (no password). */

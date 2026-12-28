@@ -46,10 +46,14 @@ Lesson and game screens hide this bar, so nothing distracts the student; they ha
 
 ## 4. The Cards page
 
-- **Open page …:** carry on where the picked student stopped, or type a page number and press "Open".
-- **The book's pages by stage:** each page with its number of cards, what has been read, and its stars. Fold or unfold every stage at once.
+- **Reading with …:** the student you picked, the page they go on from (**"Go on · page N"**) and, for a new student who has not read yet, their placement test. With no student picked, it says to pick one at the top.
+- **Go to page:** type a page number and press "Open".
 - **Read again:** the pages with the fewest stars, and how many words wait in the practice box.
-- **An invitation to the placement test:** for a new student who has not read yet.
+- **The book's pages by unit:** each page with its picture, its number of cards and its stars; a page read gets a green check and **"Read"**, and the next page says **"You are here"**. Fold or unfold every unit at once.
+
+A learner reading on their own sees the same book as a journey instead: the page to go on from in a large card, the placement test, a stop for each unit with its pages under it, and the colours' meaning (read, you are here, not started).
+
+On a phone, your dashboard's menu opens from the **Menu** button at the top of the page.
 
 ### The book's stages
 1. **Introduction** (page 1) and **the alphabet** (page 2).

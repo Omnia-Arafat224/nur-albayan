@@ -1856,9 +1856,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 /* Staff pages: the side column grows with the page, so nothing at its foot hides behind an inner scroll. */
 .nb-staff-cols>.nb-col-side{position:static;max-height:none;overflow:visible}
 /* Four figures sit four to a row, or two and two: never three and one alone. */
-.nb-card:has(>.nb-kpis-4){container-type:inline-size}
+:has(>.nb-kpis-4){container-type:inline-size}
 .nb-kpis-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@container (max-width: 640px){.nb-kpis-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width: 720px){.nb-kpis-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Homework tables: the link column keeps one width and place in every section. */
 @container nb (min-width: 641px){.nb-hw-table{table-layout:fixed;width:100%}.nb-hw-table :is(th,td):last-child{width:10rem}}
 /* A page's head: the title takes the room, its far side stays beside it while both fit. */

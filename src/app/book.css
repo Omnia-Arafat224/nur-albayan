@@ -957,7 +957,8 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-hd-end{flex:none;display:flex;align-items:center;gap:8px}
 .nb-hd-lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;box-sizing:border-box;padding-inline:10px;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-weight:900;font-size:14px;text-decoration:none}
 .nb-hd-me{display:flex;text-decoration:none;border-radius:12px}
-@container nb (max-width: 1180px){
+/* The tabs leave the brand's row only when one row cannot hold them (the widest header, a teacher's with the student picker, needs about 990px). */
+@container nb (max-width: 1000px){
 .nb-header.nb-hd{flex-wrap:wrap;row-gap:8px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
 .nb-hd-brand{margin-inline-end:auto}
 .nb-hd-nav{order:3;flex:1 0 100%;justify-content:flex-start;margin-inline:-16px;padding-inline:16px}
@@ -1387,7 +1388,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 @container nb (max-width: 860px){.nb-cards-menu-side{display:contents}.nb-cards-menu-side>.nb-cards-intro{order:0}.nb-cards-tiles{order:1}.nb-cards-guidance{order:2}.nb-cards-tile-main{order:-1}}
 @media (max-width:700px),(max-height:760px){.nb-cards-focus{min-height:auto}.nb-cards-focus .nb-bigcard{min-height:clamp(150px,30svh,320px);margin-block:0}.nb-focus-btns{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--nb-color-paper) 92%,transparent);box-shadow:var(--nb-shadow-soft)}}
 
-@container nb (max-width: 1180px){.nb-hd-nav{-webkit-mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent)}}
+@container nb (max-width: 1000px){.nb-hd-nav{-webkit-mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent)}}
 @container nb (max-width: 520px){.nb-hd-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.nb-hd-end{gap:6px}}
 @container nb (max-width: 640px){.nb-cards-nav{grid-template-areas:"home page score report me" "menu menu menu menu menu" "praise praise praise praise praise"}}
 .nb-ws{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(460px,100%);margin-inline:auto}
@@ -1696,7 +1697,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-stack-sm{display:flex;flex-direction:column;gap:8px}
 /* Narrow screens: the sections wrap to a second row instead of scrolling sideways, so none (such as "My badges")
    is hidden past the edge. */
-@container nb (max-width: 1180px){.nb-hd-nav{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;-webkit-mask-image:none;mask-image:none}}
+@container nb (max-width: 1000px){.nb-hd-nav{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;-webkit-mask-image:none;mask-image:none}}
 @container nb (max-width: 640px){.nb-hd-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.nb-hd-tab{justify-content:center;gap:4px;padding-inline:4px;min-width:0;height:auto;min-height:38px;font-size:13px;line-height:1.2;text-align:center;white-space:normal}}
 .nb-pill-face{display:contents}
 

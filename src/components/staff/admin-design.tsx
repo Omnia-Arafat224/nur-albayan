@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useT } from "@/components/app/app-data";
-import { Seg } from "@/components/book/controls";
+import { Seg, Switch } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { Ribbon, Tag, PageHead } from "@/components/book/parts";
+import { Button, Chip, LinkCard, Note, Panel, SettingRow } from "@/components/book/ui";
 import { Pill } from "@/components/book/word";
 import { cssVar } from "@/modules/theme/css";
 import type { ThemeColours } from "@/modules/admin/service";
@@ -102,6 +103,9 @@ export function AdminDesign({ themes, sample }: { themes: ThemeColours[]; sample
             )}
           </ul>
         </section>
+        <div className="nb-design-parts" style={vars}>
+          <PartsPreview />
+        </div>
       </div>
       <aside className="nb-col-side">
         <section className="nb-card nb-design-preview" style={vars} aria-label={t("design.preview")}>
@@ -224,5 +228,53 @@ function ColourRow({
         </div>
       )}
     </li>
+  );
+}
+
+/** Every shared part of src/components/book/ui.tsx and the main controls, live, so a colour change shows on them. */
+function PartsPreview() {
+  const t = useT();
+  const [size, setSize] = useState<"normal" | "large">("normal");
+  const [sound, setSound] = useState(true);
+  const [chips, setChips] = useState({ one: true, two: false });
+  return (
+    <Panel title={t("design.parts")} intro={t("design.partsIntro")} icon="tools" headId="design-parts">
+      <div className="nb-row">
+        <Button kind="primary" icon="check">
+          {t("design.sampleSave")}
+        </Button>
+        <Button kind="yellow" icon="forward">
+          {t("design.sampleStart")}
+        </Button>
+        <Button kind="soft">{t("design.sampleCancel")}</Button>
+        <Button kind="danger" icon="trash">
+          {t("design.sampleDelete")}
+        </Button>
+      </div>
+      <div>
+        <SettingRow name={t("design.sampleSize")}>
+          <Seg
+            label={t("design.sampleSize")}
+            value={size}
+            onChange={setSize}
+            options={[
+              { value: "normal", label: t("design.sampleNormal") },
+              { value: "large", label: t("design.sampleLarge") },
+            ]}
+          />
+        </SettingRow>
+        <Switch label={t("design.sampleSound")} checked={sound} onChange={setSound} />
+      </div>
+      <div className="nb-row">
+        <Chip pressed={chips.one} onChange={(one) => setChips({ ...chips, one })}>
+          {t("design.sampleChipOne")}
+        </Chip>
+        <Chip pressed={chips.two} onChange={(two) => setChips({ ...chips, two })}>
+          {t("design.sampleChipTwo")}
+        </Chip>
+      </div>
+      <Note>{t("design.sampleNote")}</Note>
+      <LinkCard href={t.href("/admin/rewards")} icon="trophy" title={t("design.sampleLink")} hint={t("design.sampleLinkHint")} />
+    </Panel>
   );
 }

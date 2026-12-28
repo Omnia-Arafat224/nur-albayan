@@ -44,7 +44,7 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 .nb-cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .nb-col-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
 .nb-col-side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
-.nb-card{background:var(--nb-color-surface);border-radius:24px;border:2px solid var(--nb-color-border);box-shadow:var(--nb-shadow-card);padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.nb-card{background:var(--nb-color-surface);border-radius:var(--nb-radius-card);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift);padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
 
 .nb-band{border-radius:24px;border:2px dashed var(--line,var(--nb-color-pill-yellow-line));background:var(--fill,var(--nb-color-pill-yellow-fill));padding:18px;display:flex;flex-direction:column;gap:12px}
 .nb-h1{text-wrap:balance;margin:0;font-weight:900;font-size:36px;line-height:1.5;color:var(--nb-color-red)}
@@ -62,29 +62,37 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 .nb-note{border:2px solid var(--nb-color-cyan);border-radius:18px;background:var(--nb-color-surface);padding:12px 16px;font-size:15px;font-weight:700;line-height:1.8;color:var(--nb-color-ink)}
 .nb-note b{color:var(--nb-color-red-text);font-weight:900}
 /* buttons */
-.nb-btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;padding-inline:20px;border-radius:14px;border:2px solid transparent;font-weight:900;font-size:17px;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;white-space:normal;overflow-wrap:break-word}
+.nb-btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;padding-inline:20px;border-radius:16px;border:2px solid transparent;font-weight:800;font-size:17px;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;white-space:normal;overflow-wrap:break-word}
 .nb-btn:active{transform:scale(.96)}
 .nb-btn-ok{background:var(--nb-color-success);color:var(--nb-color-surface);box-shadow:0 6px 0 var(--nb-color-green-shadow)}
 .nb-btn-again{background:var(--nb-color-surface);color:var(--nb-color-danger);border-color:var(--nb-color-danger);box-shadow:0 6px 0 var(--nb-color-danger-soft)}
 
 .nb-btn-soft{background:var(--nb-color-surface);color:var(--nb-color-purple-deep);border-color:var(--nb-color-pill-lavender-line)}
+.nb-btn-soft:hover{background:var(--nb-color-action-soft)}
+/* The redesign's kinds: purple for the page's main action, yellow for the one big call (start, open the cards), red outline for a risky one. */
+.nb-btn-primary{background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);box-shadow:0 4px 0 var(--nb-color-purple-night)}
+.nb-btn-primary:hover{color:var(--nb-color-action-ink)}
+.nb-btn-yellow{background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink);box-shadow:0 4px 0 var(--nb-color-highlight-shadow)}
+.nb-btn-yellow:hover{color:var(--nb-color-highlight-ink)}
+.nb-btn-danger{background:var(--nb-color-surface);color:var(--nb-color-danger);border-color:var(--nb-color-danger-soft)}
+.nb-btn-danger:hover{background:var(--nb-color-danger-soft)}
 .nb-btn-quiet{background:transparent;color:var(--nb-color-purple-deep);border-color:transparent;min-height:44px;padding-inline:8px}
 .nb-btn-quiet.nb-btn-risk{color:var(--nb-color-danger)}
 .nb-cert-locked{display:flex;flex-direction:column;align-items:center;gap:12px}.nb-cert-locked .nb-meter{width:min(100%,360px)}
 .nb-btn-ok:hover{color:var(--nb-color-surface)}
 /* segmented pill (book's segmented pills with grey dividers) */
-.nb-seg{display:inline-flex;align-items:stretch;min-height:48px;box-sizing:border-box;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);overflow:hidden;max-width:100%}
-.nb-seg button{font:inherit;font-weight:800;font-size:14px;line-height:1.2;border:0;margin:0;padding:6px 14px;background:transparent;color:var(--nb-color-purple-deep);cursor:pointer}
-.nb-seg button[aria-pressed="true"]{background:var(--nb-color-pill-lavender-fill);font-weight:900;box-shadow:inset 0 0 0 3px var(--nb-color-pill-lavender-line);border-radius:999px}
+.nb-seg{display:inline-flex;flex-wrap:wrap;align-items:stretch;gap:4px;min-height:48px;box-sizing:border-box;padding:4px;border-radius:16px;border:0;background:var(--nb-color-action-soft);max-width:100%}
+.nb-seg button{font:inherit;font-weight:800;font-size:14px;line-height:1.2;border:0;margin:0;padding:6px 14px;min-height:40px;border-radius:12px;background:transparent;color:var(--nb-color-ink);cursor:pointer}
+.nb-seg button[aria-pressed="true"]{background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-weight:900}
 /* The chosen option is marked by a ring and a tick too, not by a fill alone (the night fill is close to the card). */
 .nb-seg button[aria-pressed="true"]::before{content:"✓" / "";margin-inline-end:4px}
-.nb-seg button+button{border-inline-start:2px solid var(--nb-color-divider)}
+
 /* switch */
 .nb-switch{font:inherit;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 4px;background:transparent;border:0;color:var(--nb-color-ink);font-weight:800;font-size:15px;cursor:pointer;text-align:start}
 .nb-switch .track{flex:none;position:relative;width:54px;height:32px;box-sizing:border-box;border-radius:999px;background:var(--nb-color-pill-gray-fill);border:2px solid var(--nb-color-divider)}
 .nb-switch .track::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--nb-color-surface);border:2px solid var(--nb-color-divider);box-sizing:border-box}
-.nb-switch[aria-checked="true"] .track{background:var(--nb-color-pill-lime-fill);border-color:var(--nb-color-pill-green-line)}
-.nb-switch[aria-checked="true"] .track::after{inset-inline-start:25px;border-color:var(--nb-color-pill-green-line);background:var(--nb-color-pill-green-line)}
+.nb-switch[aria-checked="true"] .track{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep)}
+.nb-switch[aria-checked="true"] .track::after{inset-inline-start:25px;border-color:var(--nb-color-purple-deep);background:var(--nb-color-surface)}
 /* custom select (a button that opens the book's own list) */
 .nb-select{font:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;width:100%;box-sizing:border-box;padding-inline:14px 10px;border-radius:14px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);font-weight:800;font-size:15px;cursor:pointer;text-align:start}
 .nb-select>span:first-child{min-width:0;overflow-wrap:break-word}
@@ -117,7 +125,8 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 /* side navigation for dashboards (custom, scrolls on its own) */
 .nb-sidenav{flex:0 0 240px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
 .nb-sidenav a{display:flex;align-items:center;gap:10px;min-height:48px;padding-inline:10px;border-radius:14px;text-decoration:none;color:var(--nb-color-ink-muted);font-weight:800;font-size:15px}
-.nb-sidenav a[aria-current="page"]{background:var(--nb-color-pill-lavender-fill);color:var(--nb-color-purple-deep);font-weight:900}
+.nb-sidenav a[aria-current="page"]{background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-weight:900}
+.nb-sidenav a:not([aria-current]):hover{background:var(--nb-color-action-soft);color:var(--nb-color-purple-deep)}
 .nb-sidenav .group{font-size:12px;font-weight:900;color:var(--nb-color-ink-muted);padding:10px 10px 2px}
 .nb-dash{display:flex;gap:20px;align-items:flex-start}
 .nb-dash>.nb-col-main{flex:1 1 0}
@@ -166,7 +175,7 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-chase-word{display:flex;justify-content:center;padding:8px 0}
 .nb-tabs{display:flex;flex-wrap:wrap;gap:8px}
 .nb-tabs button{font:inherit;font-weight:800;font-size:15px;line-height:1.2;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);cursor:pointer}
-.nb-tabs button[aria-selected="true"]{background:var(--nb-color-pill-lavender-fill);font-weight:900;box-shadow:inset 0 0 0 2px var(--nb-color-pill-lavender-line)}
+.nb-tabs button[aria-selected="true"]{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-weight:900}
 .nb-seg-wide{width:100%}.nb-seg-wide button{flex:1}
 /* A row of choices takes its own width in a column (no wide empty bar after its last choice). */
 .nb-seg:not(.nb-seg-wide){align-self:flex-start}
@@ -644,6 +653,8 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-colour-swatch.on{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
 .nb-colour-act{flex:1 1 100%;gap:8px}
 .nb-design-preview{background:var(--nb-color-paper);color:var(--nb-color-ink);position:sticky;top:calc(var(--nb-header-h,0px) + 16px)}
+/* The shared parts, in the colours of the theme being edited (so its own ink, not the page's) */
+.nb-design-parts{color:var(--nb-color-ink)}
 .nb-design-sample{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border)}
 .nb-design-sample .nb-ribbon{align-self:flex-start}
 .nb-design-pills{flex-wrap:wrap;gap:8px}
@@ -942,7 +953,7 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-hd-nav::-webkit-scrollbar{display:none}
 .nb-hd-tab{flex:none;scroll-snap-align:center;display:inline-flex;align-items:center;gap:6px;height:42px;box-sizing:border-box;padding-inline:10px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:15px;white-space:nowrap;color:var(--nb-color-ink-muted);text-decoration:none}
 .nb-hd-tab:hover{background:var(--nb-color-paper)}
-.nb-hd-tab[aria-current="page"]{background:var(--nb-color-pill-lavender-fill);border-color:var(--nb-color-pill-lavender-line);color:var(--nb-color-purple-deep);font-weight:900}
+.nb-hd-tab[aria-current="page"]{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-weight:900}
 .nb-hd-end{flex:none;display:flex;align-items:center;gap:8px}
 .nb-hd-lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;box-sizing:border-box;padding-inline:10px;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-weight:900;font-size:14px;text-decoration:none}
 .nb-hd-me{display:flex;text-decoration:none;border-radius:12px}
@@ -1900,3 +1911,41 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-howto>summary::-webkit-details-marker{display:none}
 .nb-howto>summary:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
 .nb-howto-body{box-sizing:border-box;max-width:min(680px,100%);margin-top:8px;padding:12px 16px;border-radius:16px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);line-height:1.8}
+
+/* ---------- redesign: the dashboard frame and the shared parts in src/components/book/ui.tsx ---------- */
+/* Teacher, parent and admin areas: a cream header box, a cream side menu and a white page box, the same border and corners. */
+.nb-frame>.nb-header.nb-hd{margin:12px 12px 0;border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);background:var(--nb-color-note);top:12px}
+.nb-frame .nb-sidenav{background:var(--nb-color-note);border-width:1.5px;box-shadow:none}
+.nb-frame .nb-dash>.nb-col-main{background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);box-shadow:var(--nb-shadow-lift);padding:24px;box-sizing:border-box}
+.nb-frame .nb-table thead th{position:sticky;top:calc(var(--nb-header-h,0px) + 12px);z-index:1;background:var(--nb-color-surface);padding-block:8px}
+@container nb (max-width: 640px){
+.nb-frame>.nb-header.nb-hd{margin:8px 8px 0;top:8px;border-radius:20px}
+.nb-frame .nb-dash>.nb-col-main{padding:14px;border-radius:20px}
+}
+/* Panel: a card with a title row (icon tile, title, intro) */
+.nb-panel-head{display:flex;align-items:flex-start;gap:12px}
+.nb-panel-icon{flex:none;width:44px;height:44px;border-radius:14px;background:var(--nb-color-action-soft);display:flex;align-items:center;justify-content:center}
+.nb-panel-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb-panel-text .nb-h2{font-size:19px}
+/* Setting row: name and hint on one side, the control on the other; rows split by a thin line */
+.nb-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;min-height:52px;padding-block:10px;border-top:1px solid var(--nb-color-border-soft)}
+.nb-set-row:first-of-type{border-top:0}
+.nb-set-row-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb-set-row-name{font-weight:800;font-size:15px;line-height:1.4}
+.nb-set-row-hint{font-weight:600;font-size:13px;line-height:1.5;color:var(--nb-color-ink-muted)}
+/* Chip: a toggle; chosen is filled and ticked, so colour is not the only sign */
+.nb-chip{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:40px;box-sizing:border-box;padding-inline:12px 14px;border-radius:999px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);font-weight:800;font-size:14px;cursor:pointer}
+.nb-chip:hover{border-color:var(--nb-color-pill-lavender-line)}
+.nb-chip[aria-pressed="true"]{background:var(--nb-color-action-soft);border-color:var(--nb-color-purple-deep);color:var(--nb-color-purple-deep)}
+.nb-chip[aria-pressed="true"]::before{content:"✓" / "";font-weight:900}
+/* Info note: a quiet strip with an icon */
+.nb-info{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:18px;background:var(--nb-color-note);border:1.5px solid var(--nb-color-border);font-weight:700;font-size:14px;line-height:1.7;color:var(--nb-color-ink-muted)}
+.nb-info>.nb-icon{flex:none;margin-top:2px}
+/* Link card: an icon tile, a title and hint, and an arrow that follows the reading direction */
+.nb-link-card{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-pill-lavender-fill);box-shadow:var(--nb-shadow-lift);text-decoration:none;color:var(--nb-color-ink);min-width:0}
+.nb-link-card:hover{border-color:var(--nb-color-pill-lavender-line);color:var(--nb-color-ink)}
+.nb-link-card-icon{flex:none;width:44px;height:44px;border-radius:14px;background:var(--fill,var(--nb-color-action-soft));display:flex;align-items:center;justify-content:center}
+.nb-link-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb-link-card-title{font-weight:900;font-size:16px;line-height:1.4}
+.nb-link-card-hint{font-weight:600;font-size:13px;line-height:1.5;color:var(--nb-color-ink-muted)}
+.nb-link-card-go{flex:none;color:var(--nb-color-purple-deep);display:flex}

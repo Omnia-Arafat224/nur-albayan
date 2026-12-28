@@ -12,6 +12,9 @@ const WAYS: Record<string, { rtl: string; ltr: string }> = {
   back: { rtl: "arrow-right", ltr: "arrow-left" },
 };
 
+/** Colours for an icon sitting on the purple of a chosen tab or menu item: pale fill, white line. */
+export const ON_ACTION: IconColours = { fill: "color.action.soft", line: "color.action.ink", accent: "color.highlight" };
+
 /** An icon from the book's set (seed/icons.json). `tone` paints it in a pill palette (sky, peach...). */
 export function Icon(props: {
   name: string;

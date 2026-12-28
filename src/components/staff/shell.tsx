@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_ACTION } from "@/components/book/icon";
 import { Header } from "@/components/app/header";
 
 /** Menu entries name message keys, so the server can pass them without translating. */
@@ -40,7 +40,7 @@ export function StaffShell({
   }, [current?.path]);
 
   return (
-    <>
+    <div className="nb-frame">
       <Header viewer={viewer} />
       {/* The menu stands outside <main>, so "skip to content" lands on the page itself and not on the menu. */}
       <div className="nb-page nb-staff-page">
@@ -58,7 +58,12 @@ export function StaffShell({
                   aria-current={n === current ? "page" : undefined}
                   className="nb-tr-state"
                 >
-                  <Icon name={n.icon} size={24} tone={n === current ? undefined : "gray"} />
+                  <Icon
+                    name={n.icon}
+                    size={24}
+                    tone={n === current ? undefined : "gray"}
+                    colours={n === current ? ON_ACTION : undefined}
+                  />
                   {t(n.label)}
                 </Link>
               ),
@@ -67,6 +72,6 @@ export function StaffShell({
           <main className="nb-col-main">{children}</main>
         </div>
       </div>
-    </>
+    </div>
   );
 }

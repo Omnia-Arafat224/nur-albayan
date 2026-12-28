@@ -1,7 +1,7 @@
 # Design system
 
 Two parts: the printed book's look, measured from its scan (sections 1 to 8), and how the site carries it (sections 9 to
-12, checked against the code on 2026-12-24). The book part does not change. The site part follows the code.
+12, checked against the code on 2026-12-28). The book part does not change. The site part follows the code.
 
 The scan is `nur-albayan-book.pdf` (98 pages, 5th edition, compiled by Mohamed Hassan Mohamed / Tarek El-Saeed); it is not
 in the repository. Every printed page is in `public/book-pages`.
@@ -178,6 +178,11 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 | Right, main button | `color.success` | `#1F8A5F` | `#5ED3A0` |
 | Wrong, danger | `color.danger` | `#A8352B` | `#FF8C7C` |
 
+| Main action, chosen tab or menu item | `color.purple.deep` | `#4C1889` | `#CDB6F7` |
+| Behind the chosen item, icon tiles | `color.action.soft` | `#F4EEFC` | `#2E2350` |
+| The one big call (start, open the cards) | `color.highlight` | `#FFD25A` | `#FFD25A` |
+| Info notes, the dashboard's header and menu | `color.note` | `#FFFDF0` | `#2A2142` |
+
 These are the shipped values. Small red text uses `color.red.text`, a darker red that is easier to read on cream. Each pill
 colour has a `.fill` and a `.line`.
 
@@ -191,6 +196,16 @@ colour has a `.fill` and a `.line`.
 | Words drawn by nur-bayan | The package's own files in `public/nur-bayan/fonts` |
 
 ## 12. Rules for a new screen
+
+- The redesign's shared pieces are in `src/components/book/ui.tsx`: `Button` (kinds `primary` purple, `yellow`, `soft`,
+  `danger`, `quiet`, `ok`), `Panel`, `SettingRow`, `Chip`, `Note` and `LinkCard`. `tests/shared-ui.test.ts` fails when a screen
+  draws one by hand. The admin's design page shows them all, in the colours being edited.
+- Arrows follow the reading direction: an icon named `forward` (next, start, open) goes after the text and points left in
+  Arabic, right in English; `back` goes before the text and points the other way. `Button` places them so.
+- The teacher, parent and admin areas sit in one frame (`StaffShell`): a cream header box, a cream side menu and a white page
+  box. The chosen tab or menu item is filled purple with a white icon (`ON_ACTION` in `icon.tsx`).
+- New colours are new token keys: the seed never overwrites a token the database already has, so changing a value in
+  `seed/theme.*.json` reaches only a new database.
 
 - Reuse the parts in `src/components/book` and the shared stage (`src/components/screens/stage.tsx`) before writing new ones.
 - Lay out by the width of the page's container (`@container nb`), and check a phone, a desktop, Arabic and English.

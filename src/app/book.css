@@ -2074,7 +2074,10 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 }
 /* The dashboard's menu on a phone: one "Menu" button (three bars, the page open now), the menu folding out under it. */
 .nb-menu-toggle{display:none}
-@container nb (max-width: 640px){
+/* Below 900px the menu beside the page would squeeze it, so it folds behind the button there too (a tablet, a narrow window). */
+@container nb (max-width: 900px){
+.nb-frame .nb-dash{flex-direction:column;align-items:stretch;position:relative}
+.nb-frame .nb-sidenav{position:static;flex:none;width:100%;max-height:none}
 .nb-menu-toggle{font:inherit;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-note);color:var(--nb-color-ink);cursor:pointer;text-align:start}
 .nb-menu-toggle[aria-expanded="true"]{border-color:var(--nb-color-purple-deep)}
 .nb-menu-bars{display:flex;flex-direction:column;gap:4px;width:34px;height:34px;box-sizing:border-box;padding:9px 8px;border-radius:10px;background:var(--nb-color-purple-deep)}
@@ -2088,8 +2091,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @container nb (max-width: 640px){
 /* A teacher's three tabs (the book, the dashboard, the student's menu) share one row on a phone, a third each. */
 .nb-hd-nav:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container nb (max-width: 900px){
 /* The dashboard's menu hangs from its button over the page, instead of pushing the page down. */
-.nb-frame .nb-dash{position:relative}
 .nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){position:absolute;inset-inline:0;top:58px;z-index:20;max-height:min(70vh,520px);overflow:auto;box-shadow:var(--nb-shadow-lift),0 18px 40px rgb(0 0 0 / 0.18)}
 }
 @container nb (max-width: 640px){

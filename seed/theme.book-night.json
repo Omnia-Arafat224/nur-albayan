@@ -305,6 +305,54 @@
       "key": "color.purple.night",
       "value": "#0D0820",
       "description": "Night version of color.purple.night"
+    },
+    {
+      "group": "color",
+      "key": "color.action.soft",
+      "value": "#2E2350",
+      "description": "Night version of color.action.soft"
+    },
+    {
+      "group": "color",
+      "key": "color.action.ink",
+      "value": "#17122A",
+      "description": "Night version of color.action.ink"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight",
+      "value": "#FFD25A",
+      "description": "Night version of color.highlight"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight.shadow",
+      "value": "#A97C1E",
+      "description": "Night version of color.highlight.shadow"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight.ink",
+      "value": "#1E1B1A",
+      "description": "Night version of color.highlight.ink"
+    },
+    {
+      "group": "color",
+      "key": "color.border.soft",
+      "value": "#2F2750",
+      "description": "Night version of color.border.soft"
+    },
+    {
+      "group": "color",
+      "key": "color.note",
+      "value": "#2A2142",
+      "description": "Night version of color.note"
+    },
+    {
+      "group": "color",
+      "key": "color.selection",
+      "value": "#6B5A1E",
+      "description": "Night version of color.selection"
     }
   ]
 }

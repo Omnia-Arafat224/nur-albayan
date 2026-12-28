@@ -61,8 +61,8 @@ body {
     background: var(--nb-color-paper);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--nb-color-pill-lavender-fill);
-    border: 2px solid var(--nb-color-pill-lavender-line);
+    background: var(--nb-color-purple-deep);
+    border: 2px solid var(--nb-color-paper);
     border-radius: var(--nb-radius-pill);
   }
   select,
@@ -71,6 +71,10 @@ body {
   input[type="range"],
   input[type="search"]::-webkit-search-cancel-button {
     appearance: none;
+  }
+  ::selection {
+    background: var(--nb-color-selection);
+    color: var(--nb-color-ink);
   }
   :focus-visible {
     outline: 3px solid var(--nb-color-purple-deep);

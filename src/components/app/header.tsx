@@ -4,7 +4,7 @@ import Link from "@/components/app/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_ACTION } from "@/components/book/icon";
 import { tokenVar } from "@/components/book/word";
 import { active, totalStars } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
@@ -92,7 +92,7 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
           data-tour="cards-tab"
           aria-current={current === CARDS ? "page" : undefined}
         >
-          <Icon name={CARDS.icon} size={22} tone={current === CARDS ? undefined : "gray"} />
+          <Icon name={CARDS.icon} size={22} tone={current === CARDS ? undefined : "gray"} colours={current === CARDS ? ON_ACTION : undefined} />
           <span>{t(CARDS.key)}</span>
         </Link>
         {staff && dashboard && (
@@ -102,7 +102,7 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
             data-tour="dashboard-tab"
             aria-current={inDashboard ? "page" : undefined}
           >
-            <Icon name="tools" size={22} tone={inDashboard ? undefined : "gray"} />
+            <Icon name="tools" size={22} tone={inDashboard ? undefined : "gray"} colours={inDashboard ? ON_ACTION : undefined} />
             <span>{t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}</span>
           </Link>
         )}

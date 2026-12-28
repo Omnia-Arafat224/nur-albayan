@@ -479,6 +479,60 @@
       "key": "shadow.soft",
       "value": "0 6px 0 rgb(0 0 0 / 0.06)",
       "description": "Light lift under chosen tiles"
+    },
+    {
+      "group": "color",
+      "key": "color.action.soft",
+      "value": "#F4EEFC",
+      "description": "Pale purple behind chosen menu items, soft buttons and icon tiles"
+    },
+    {
+      "group": "color",
+      "key": "color.action.ink",
+      "value": "#FFFFFF",
+      "description": "Text and icons on the main purple button"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight",
+      "value": "#FFD25A",
+      "description": "Yellow of the strongest call to action (start, open the cards)"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight.shadow",
+      "value": "#D9A93A",
+      "description": "The 3D edge under the yellow button"
+    },
+    {
+      "group": "color",
+      "key": "color.highlight.ink",
+      "value": "#1E1B1A",
+      "description": "Text on the yellow button"
+    },
+    {
+      "group": "color",
+      "key": "color.border.soft",
+      "value": "#F1ECD6",
+      "description": "Thin lines between rows inside a panel"
+    },
+    {
+      "group": "color",
+      "key": "color.note",
+      "value": "#FFFDF0",
+      "description": "Background of info notes and quiet boxes inside panels"
+    },
+    {
+      "group": "color",
+      "key": "color.selection",
+      "value": "#FFE79A",
+      "description": "Selected text"
+    },
+    {
+      "group": "shadow",
+      "key": "shadow.lift",
+      "value": "0 1px 0 rgb(0 0 0 / 0.04), 0 10px 24px rgb(0 0 0 / 0.06)",
+      "description": "Soft lift under panels and link cards"
     }
   ]
 }

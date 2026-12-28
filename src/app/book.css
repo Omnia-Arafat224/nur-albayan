@@ -1950,3 +1950,13 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-link-card-title{font-weight:900;font-size:16px;line-height:1.4}
 .nb-link-card-hint{font-weight:600;font-size:13px;line-height:1.5;color:var(--nb-color-ink-muted)}
 .nb-link-card-go{flex:none;color:var(--nb-color-purple-deep);display:flex}
+/* Phone header: the brand shares its row with help and the account, the student picker takes the next row whole,
+   then the tabs; nothing touches (the end group's items join the header's own rows). */
+@container nb (max-width: 640px){
+.nb-header.nb-hd{row-gap:10px;column-gap:8px}
+.nb-hd>.nb-hd-end{display:contents}
+.nb-hd>.nb-hd-end>*{order:1}
+.nb-hd-brand{order:0;margin-inline-end:auto}
+.nb-hd>.nb-hd-end>.nb-reader-chip{order:2;flex:1 0 100%;width:auto}
+.nb-hd>.nb-hd-nav{order:3}
+}

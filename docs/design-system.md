@@ -203,7 +203,11 @@ colour has a `.fill` and a `.line`.
 - Arrows follow the reading direction: an icon named `forward` (next, start, open) goes after the text and points left in
   Arabic, right in English; `back` goes before the text and points the other way. `Button` places them so.
 - The teacher, parent and admin areas sit in one frame (`StaffShell`): a cream header box, a cream side menu and a white page
-  box. The chosen tab or menu item is filled purple with a white icon (`ON_ACTION` in `icon.tsx`).
+  box. The chosen tab or menu item is filled purple with a white icon (`ON_ACTION` in `icon.tsx`). On a phone the side menu
+  folds behind one "Menu" button (three bars and the page open now) and folds again when a page is picked.
+- The book's front page (`cards-home.tsx`) is one per way of reading: a teacher gets `teacher-home.tsx` (who they read
+  with, then the units of page tiles), a learner `learner-home.tsx` (the page to go on from, the placement and account
+  cards, the journey of unit stops), a class student the units for now. Their shared parts are in `home-parts.tsx`.
 - New colours are new token keys: the seed never overwrites a token the database already has, so changing a value in
   `seed/theme.*.json` reaches only a new database.
 

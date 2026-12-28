@@ -26,7 +26,7 @@ export function useHome() {
   const { lessons, catalog } = useApp();
   const me = active(useDevice());
   const of = useStaffReaderName();
-  const viewer = useMe().me;
+  const { me: viewer, ready } = useMe();
   // While the account is asked, a teacher seen on this visit keeps the teacher's home, so it does not flash.
   const staff = useStaffViewer();
   const stages = bookMap(lessons);
@@ -61,6 +61,8 @@ export function useHome() {
     practice,
     currentStage,
     staff,
+    /** The account is known (or a teacher was seen on this visit): which home to draw is settled. */
+    settled: ready || staff,
     classStudent: Boolean(viewer?.student),
     signedIn: Boolean(viewer?.viewer || viewer?.student),
   };

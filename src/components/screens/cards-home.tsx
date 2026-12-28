@@ -17,6 +17,8 @@ import { GoToPage } from "./home-parts";
  */
 export function CardsHome({ rulePages = [] }: { rulePages?: number[] }) {
   const home = useHome();
+  // Until the account answers, draw neither home, so a teacher never sees the learner's flash by.
+  if (!home.settled) return <main className="nb-page nb-cards-home nb-home" aria-busy="true" />;
   if (home.staff) return <TeacherHome home={home} rulePages={rulePages} />;
   if (!home.classStudent) return <LearnerHome home={home} />;
   return <ClassHome home={home} rulePages={rulePages} />;

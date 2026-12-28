@@ -1969,8 +1969,8 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-cards-go-wide .nb-label{font-size:16px;color:var(--nb-color-ink)}
 .nb-book-tools{justify-content:flex-end;gap:4px;margin-block:-8px}
 /* the teacher's row: who they read with, where that student goes on */
-.nb-with-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 20px}
-.nb-with-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb-with-row{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 20px}
+.nb-with-text{flex:1 1 auto;min-width:min(100%,220px);display:flex;flex-direction:column;gap:2px}
 .nb-with-name{font-size:18px;font-weight:900}
 .nb-with-icon{width:48px;height:48px;border-radius:50%;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
 /* page tiles */
@@ -2065,3 +2065,37 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-num-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
 }
 .nb-go-bar>.nb-cards-go{flex:0 1 auto;width:auto}
+/* A teacher with a student picked has a third tab (the student's menu) and a longer picker, about 1080px in all with a
+   long name: their tabs take their own row sooner, so none is cut at the edge. */
+@container nb (max-width: 1240px){
+.nb-header.nb-hd:has(.nb-reader-chip){flex-wrap:wrap;row-gap:8px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+.nb-hd:has(.nb-reader-chip) .nb-hd-brand{margin-inline-end:auto}
+.nb-hd:has(.nb-reader-chip)>.nb-hd-nav{order:3;flex:1 0 100%;flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:4px;margin-inline:-16px;padding-inline:16px;-webkit-mask-image:none;mask-image:none}
+}
+/* The dashboard's menu on a phone: one "Menu" button (three bars, the page open now), the menu folding out under it. */
+.nb-menu-toggle{display:none}
+@container nb (max-width: 640px){
+.nb-menu-toggle{font:inherit;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-note);color:var(--nb-color-ink);cursor:pointer;text-align:start}
+.nb-menu-toggle[aria-expanded="true"]{border-color:var(--nb-color-purple-deep)}
+.nb-menu-bars{display:flex;flex-direction:column;gap:4px;width:34px;height:34px;box-sizing:border-box;padding:9px 8px;border-radius:10px;background:var(--nb-color-purple-deep)}
+.nb-menu-bars i{display:block;height:3px;border-radius:3px;background:var(--nb-color-action-ink)}
+.nb-menu-now{margin-inline-start:auto;font-size:14px;font-weight:800;color:var(--nb-color-purple-deep)}
+.nb-frame .nb-sidenav:not([data-open]){display:none}
+.nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){display:flex;flex-direction:column;overflow:visible;padding:8px;gap:2px}
+.nb-frame .nb-sidenav[data-open] a,.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))) a{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 10px;font-size:15px;text-align:start}
+.nb-frame .nb-sidenav[data-open] .group{display:block}
+}
+@container nb (max-width: 640px){
+/* A teacher's three tabs (the book, the dashboard, the student's menu) share one row on a phone, a third each. */
+.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+/* The dashboard's menu hangs from its button over the page, instead of pushing the page down. */
+.nb-frame .nb-dash{position:relative}
+.nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){position:absolute;inset-inline:0;top:58px;z-index:20;max-height:min(70vh,520px);overflow:auto;box-shadow:var(--nb-shadow-lift),0 18px 40px rgb(0 0 0 / 0.18)}
+}
+@container nb (max-width: 640px){
+/* Three tabs on a phone: each as wide as its words, on one line, without the page icons (the chosen tab is still filled). */
+.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:auto auto auto;justify-content:space-between}
+.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab{white-space:nowrap;padding-inline:12px}
+.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>.nb-icon,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>svg,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>img{display:none}
+.nb-hd-nav:has(>:nth-child(3)) .nb-hd-menu .nb-dropdown-btn{white-space:nowrap;padding-inline:8px}
+}

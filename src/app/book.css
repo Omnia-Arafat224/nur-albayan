@@ -1227,20 +1227,8 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 .nb-cert-tile b{font-size:18px;line-height:1.5}
 .nb-cert-tile .nb-meter{inline-size:100%}
 .nb-cert-tile.locked{background:var(--nb-color-surface)}
-.nb-cert{margin-block:16px;padding:14px;border-radius:24px;background:var(--nb-color-pill-yellow-fill);border:3px solid var(--nb-color-pill-yellow-line);box-shadow:var(--nb-shadow-soft)}
-.nb-cert-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 24px;border-radius:16px;border:3px double var(--nb-color-pill-yellow-line);background:var(--nb-color-surface);text-align:center}
-.nb-cert-brand{margin:0;font-weight:900;font-size:18px;color:var(--nb-color-purple-deep)}
-.nb-cert-h{margin:0;font-weight:900;font-size:clamp(28px,6vw,42px);line-height:1.3}
-.nb-cert-line{margin:0;font-size:18px;font-weight:700;color:var(--nb-color-ink-muted)}
-.nb-cert-name{margin:4px 0;font-weight:900;font-size:clamp(30px,7vw,48px);line-height:1.3;color:var(--nb-color-purple-deep);border-bottom:3px dotted var(--nb-color-pill-yellow-line);padding-inline:24px;max-width:100%;overflow-wrap:anywhere}
-.nb-cert-stage{margin:0;font-weight:900;font-size:clamp(22px,5vw,32px);line-height:1.5}
-.nb-cert-dua{margin:8px 0 0;font-size:18px;font-weight:700}
-.nb-cert-foot{display:flex;justify-content:space-between;gap:24px;inline-size:100%;margin-top:24px;flex-wrap:wrap}
-.nb-cert-foot>div{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:140px}
-.nb-cert-sign{display:block;min-inline-size:160px;padding-bottom:4px;border-bottom:2px solid var(--nb-color-ink);font-weight:800;font-size:18px}
 @media print{
 .nb-teach,.nb-teach-canvas,.nb-timer,.nb-timer-open,.nb-timer-cover{display:none !important}
-.nb-cert{margin:0;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .nb-effort-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .nb-effort-kpis b{white-space:nowrap}
@@ -2664,29 +2652,39 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-cert-look b{font-size:14px}
 .nb-cert-look>span>span{font-size:12px;font-weight:700;color:var(--nb-color-ink-muted)}
 .nb-cert-look[aria-pressed="true"]{border-color:var(--nb-color-purple-deep);box-shadow:0 0 0 2px var(--nb-color-purple-deep)}
-.nb-cert{position:relative;overflow:hidden;padding:26px 18px 18px;border:0;border-radius:22px;background:color-mix(in srgb,var(--nb-color-paper) 35%,var(--nb-color-surface));box-shadow:var(--nb-shadow-lift)}
-.nb-cert::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
-.nb-cert-in{position:relative;overflow:hidden;gap:6px;min-height:520px;box-sizing:border-box;justify-content:center;padding:34px 60px 26px;border:1.5px solid var(--nb-color-purple);border-radius:10px;outline:3px solid var(--nb-color-purple-deep);outline-offset:6px;margin:9px;background:transparent}
+/* the certificate is one sheet of A4 lying down, 1000 units wide: every size on it is counted in --u, so the whole
+   sheet shrinks and grows like a picture. It never re-arranges on a small screen, nor with the reader's text size */
+.nb-cert-frame{container:certificate / inline-size;inline-size:100%;max-width:1040px;margin:16px auto}
+.nb-cert{--u:calc(100cqi/1000);position:relative;overflow:hidden;box-sizing:border-box;aspect-ratio:297/210;padding:calc(26*var(--u)) calc(18*var(--u)) calc(18*var(--u));border-radius:calc(22*var(--u));background:color-mix(in srgb,var(--nb-color-paper) 35%,var(--nb-color-surface));box-shadow:var(--nb-shadow-lift);line-height:1.5}
+.nb-cert::before{content:"";position:absolute;inset-inline:0;top:0;height:calc(8*var(--u));background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nb-cert-in{position:relative;box-sizing:border-box;block-size:calc(100% - (18*var(--u)));margin:calc(9*var(--u));padding:calc(24*var(--u)) calc(60*var(--u)) calc(20*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6*var(--u));text-align:center;border:max(1px,calc(1.5*var(--u))) solid var(--nb-color-purple);border-radius:calc(10*var(--u));outline:max(1.5px,calc(3*var(--u))) solid var(--nb-color-purple-deep);outline-offset:calc(6*var(--u))}
 .nb-cert-in>*{position:relative}
-.nb-cert-brand{font-size:26px;color:var(--nb-color-red-text)}
-.nb-cert-h{color:var(--nb-color-purple-deep)}
-.nb-cert-name{color:var(--nb-color-ink);border-bottom:2px dashed var(--nb-color-highlight-shadow);padding-inline:40px}
-.nb-cert-foot{align-items:center;justify-content:center;flex-wrap:nowrap}
-.nb-cert-foot>div{max-width:220px;min-width:0}
-.nb-cert-sign{min-inline-size:0;inline-size:100%;overflow-wrap:anywhere}
-.nb-cert-seal{flex:none;display:grid;place-items:center;min-width:92px}
+.nb-cert-in>p,.nb-cert-in>h1{margin:0;max-width:100%}
+.nb-cert .nb-cert-brand{font-weight:900;font-size:calc(26*var(--u));color:var(--nb-color-red-text)}
+.nb-cert .nb-cert-h{font-weight:900;font-size:calc(42*var(--u));line-height:1.3;color:var(--nb-color-purple-deep)}
+.nb-cert .nb-cert-line{font-weight:700;font-size:calc(19*var(--u));color:var(--nb-color-ink-muted)}
+.nb-cert .nb-cert-name{box-sizing:border-box;margin-block:calc(4*var(--u));padding-inline:calc(40*var(--u));font-weight:900;font-size:calc(var(--name,48)*var(--u));line-height:1.35;white-space:nowrap;color:var(--nb-color-ink);border-bottom:max(1px,calc(2*var(--u))) dashed var(--nb-color-highlight-shadow)}
+.nb-cert .nb-cert-stage{font-weight:900;font-size:calc(32*var(--u))}
+.nb-cert .nb-cert-dua{text-wrap:balance;margin-top:calc(6*var(--u));font-weight:700;font-size:calc(19*var(--u))}
+.nb-cert-foot{box-sizing:border-box;inline-size:100%;margin-top:calc(8*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(24*var(--u))}
+.nb-cert-foot>div{flex:1;min-width:0;max-width:calc(230*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(4*var(--u))}
+.nb-cert .nb-cert-sign{display:block;inline-size:100%;padding-bottom:calc(4*var(--u));border-bottom:max(1px,calc(2*var(--u))) solid var(--nb-color-ink);font-weight:800;font-size:calc(18*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-cert .nb-cert-foot .nb-muted{font-size:calc(16*var(--u))}
+.nb-cert-seal{flex:none;display:grid;place-items:center;inline-size:calc(170*var(--u));block-size:calc(120*var(--u))}
 .nb-cert-seal>*{grid-area:1/1}
-.nb-cert .nb-cert-corner{position:absolute;top:10px;left:10px}
-.nb-cert .nb-cert-corner:nth-child(2){left:auto;right:10px;transform:scaleX(-1)}
-.nb-cert .nb-cert-corner:nth-child(3){top:auto;bottom:10px;transform:scaleY(-1)}
-.nb-cert .nb-cert-corner:nth-child(4){inset:auto 10px 10px auto;transform:scale(-1)}
-.nb-cert .nb-cert-rosette{position:absolute;top:-12px;left:40px;transform-origin:50% 0;animation:nb-cert-sway 3s ease-in-out infinite}
-.nb-cert .nb-cert-giraffe{position:absolute;bottom:16px;right:28px}
-.nb-cert .nb-cert-butterfly{position:absolute;top:36px;left:44px}
-.nb-cert[data-look="kids"] .nb-cert-foot{box-sizing:border-box;padding-inline:120px}
+.nb-cert .nb-cert-star{width:calc(84*var(--u));height:auto}
+.nb-cert .nb-cert-laurel{width:calc(150*var(--u));height:calc(141*var(--u))}
+.nb-cert .nb-cert-corner{position:absolute;top:calc(10*var(--u));left:calc(10*var(--u));width:calc(104*var(--u));height:auto}
+.nb-cert .nb-cert-corner:nth-child(2){left:auto;right:calc(10*var(--u));transform:scaleX(-1)}
+.nb-cert .nb-cert-corner:nth-child(3){top:auto;bottom:calc(10*var(--u));transform:scaleY(-1)}
+.nb-cert .nb-cert-corner:nth-child(4){inset:auto calc(10*var(--u)) calc(10*var(--u)) auto;transform:scale(-1)}
+.nb-cert .nb-cert-rosette{position:absolute;top:calc(-12*var(--u));left:calc(40*var(--u));width:calc(110*var(--u));height:calc(160*var(--u));transform-origin:50% 0;animation:nb-cert-sway 3s ease-in-out infinite}
+.nb-cert .nb-cert-giraffe{position:absolute;bottom:calc(16*var(--u));right:calc(28*var(--u));width:calc(140*var(--u));height:auto}
+.nb-cert .nb-cert-butterfly{position:absolute;top:calc(36*var(--u));left:calc(44*var(--u));width:calc(92*var(--u));height:auto}
+.nb-cert[data-look="kids"] .nb-cert-foot{padding-inline:calc(110*var(--u))}
 .nb-cert .nb-cert-dots{position:absolute;inset:0}
-.nb-cert-dots i{position:absolute;width:14px;height:14px;border-radius:5px;background:var(--nb-color-red)}
-.nb-cert-dots i:nth-child(3n+1){width:20px;height:20px}
+.nb-cert-dots i{position:absolute;width:calc(14*var(--u));height:calc(14*var(--u));border-radius:calc(5*var(--u));background:var(--nb-color-red)}
+.nb-cert-dots i:nth-child(3n+1){width:calc(20*var(--u));height:calc(20*var(--u))}
 .nb-cert-dots i:nth-child(2n){border-radius:50%}
 .nb-cert-dots i:nth-child(5n+2){background:var(--nb-color-green)}
 .nb-cert-dots i:nth-child(5n+3){background:var(--nb-color-blue)}
@@ -2715,15 +2713,6 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-level-text{text-align:center}
 .nb-level-text h2{font-size:28px}
 .nb-cert-looks>*{flex-direction:column;text-align:center}
-.nb-cert{padding:20px 8px 10px}
-.nb-cert-in{padding:70px 14px 78px;min-height:0}
-.nb-cert-name{padding-inline:12px}
-.nb-cert .nb-cert-corner{width:64px;height:64px}
-.nb-cert .nb-cert-rosette{width:64px;height:93px;left:12px}
-.nb-cert .nb-cert-butterfly{width:52px;height:52px;top:16px;left:18px}
-.nb-cert .nb-cert-giraffe{width:64px;height:64px;top:10px;bottom:auto;right:14px}
-.nb-cert-foot,.nb-cert[data-look="kids"] .nb-cert-foot{flex-wrap:wrap;gap:12px;padding-inline:0}
-.nb-cert-seal{order:-1;flex:1 1 100%}
 }
 /* the practice cards in a narrow column beside others: the text takes its own line under the picture and the count */
 .nb-practice-tabs{container:practice / inline-size}
@@ -2732,3 +2721,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-practice-tab-text{order:1;flex:1 1 100%}
 }}
 @container nb (max-width:420px){.nb-effort-week{gap:4px}.nb-effort-week .nb-muted{font-size:11px}}
+/* printing it: the sheet alone, on one A4 page lying down */
+@page certificate{size:A4 landscape;margin:9mm 13.5mm}
+@media print{
+html:has(.nb-cert),body:has(.nb-cert){page:certificate;background:none}
+body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;padding:0;margin:0;background:none}
+.nb-cert-frame{margin:0;max-width:none}
+.nb-cert{box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

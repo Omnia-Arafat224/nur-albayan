@@ -2,7 +2,7 @@
 
 import Link from "@/components/app/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { Celebrate } from "@/components/book/celebrate";
@@ -21,6 +21,10 @@ export type Stage = Unit;
 export const stagesOf = unitsOf;
 
 const earned = unitDone;
+
+/** The name's size on the sheet: the full 48, less for a long name, which stays whole on its one line. */
+const nameSize = (name: string) =>
+  Math.min(48, Math.round(740 / (0.6 * Math.max(1, name.replace(/\p{M}/gu, "").length))));
 
 /** The certificates on the achievements page: one per stage, open once all its pages are read. */
 export function Certificates({ me }: { me: LocalProfile }) {
@@ -181,58 +185,65 @@ export function Certificate({ me, position }: { me: LocalProfile | null; positio
           </button>
         ))}
       </div>
-      <article className="nb-cert" data-look={look} aria-label={t("cert.heading")}>
-        <div className="nb-cert-in">
-          {look === "corners" &&
-            [1, 2, 3, 4].map((n) => <Clay key={n} name="corner" width={104} className="nb-cert-corner" />)}
-          {look === "ribbon" && <Clay name="rosette" width={110} height={160} className="nb-cert-rosette" />}
-          {look === "kids" && (
-            <>
-              <span className="nb-cert-dots" aria-hidden="true">
-                {Array.from({ length: 10 }, (_, n) => (
-                  <i key={n} />
-                ))}
+      <div className="nb-cert-frame">
+        <article
+          className="nb-cert"
+          data-look={look}
+          aria-label={t("cert.heading")}
+          style={{ "--name": nameSize(me.name) } as CSSProperties}
+        >
+          <div className="nb-cert-in">
+            {look === "corners" &&
+              [1, 2, 3, 4].map((n) => <Clay key={n} name="corner" width={104} className="nb-cert-corner" />)}
+            {look === "ribbon" && <Clay name="rosette" width={110} height={160} className="nb-cert-rosette" />}
+            {look === "kids" && (
+              <>
+                <span className="nb-cert-dots" aria-hidden="true">
+                  {Array.from({ length: 10 }, (_, n) => (
+                    <i key={n} />
+                  ))}
+                </span>
+                <Clay name="giraffe" width={140} className="nb-cert-giraffe" />
+                <Clay name="butterfly" width={92} className="nb-cert-butterfly" />
+              </>
+            )}
+            <p className="nb-cert-brand">{t("brand.name")}</p>
+            <h1 className="nb-cert-h">{t("cert.heading")}</h1>
+            <p className="nb-cert-line">{t("cert.givenTo")}</p>
+            <p className="nb-cert-name" dir="auto">
+              {me.name}
+            </p>
+            <p className="nb-cert-line">{t("cert.for")}</p>
+            <p className="nb-cert-stage nb-book-text" lang="ar">
+              {stage.title}
+            </p>
+            <p className="nb-cert-line">
+              {t("cert.stats", {
+                pages: t.num(stage.pages.length),
+                stars: t.num(stage.stars),
+                max: t.num(stage.pages.length * maxStars),
+              })}
+            </p>
+            <p className="nb-cert-dua">{t("cert.dua")}</p>
+            <div className="nb-cert-foot">
+              <div>
+                <span className="nb-cert-sign" dir="auto">
+                  {teacher ?? " "}
+                </span>
+                <span className="nb-muted">{t("cert.teacher")}</span>
+              </div>
+              <span className="nb-cert-seal" aria-hidden="true">
+                {look === "laurel" && <Clay name="laurel" width={170} height={160} className="nb-cert-laurel" />}
+                <Clay name="star" width={84} className="nb-cert-star" />
               </span>
-              <Clay name="giraffe" width={140} className="nb-cert-giraffe" />
-              <Clay name="butterfly" width={92} className="nb-cert-butterfly" />
-            </>
-          )}
-          <p className="nb-cert-brand">{t("brand.name")}</p>
-          <h1 className="nb-cert-h">{t("cert.heading")}</h1>
-          <p className="nb-cert-line">{t("cert.givenTo")}</p>
-          <p className="nb-cert-name" dir="auto">
-            {me.name}
-          </p>
-          <p className="nb-cert-line">{t("cert.for")}</p>
-          <p className="nb-cert-stage nb-book-text" lang="ar">
-            {stage.title}
-          </p>
-          <p className="nb-cert-line">
-            {t("cert.stats", {
-              pages: t.num(stage.pages.length),
-              stars: t.num(stage.stars),
-              max: t.num(stage.pages.length * maxStars),
-            })}
-          </p>
-          <p className="nb-cert-dua">{t("cert.dua")}</p>
-          <div className="nb-cert-foot">
-            <div>
-              <span className="nb-cert-sign" dir="auto">
-                {teacher ?? " "}
-              </span>
-              <span className="nb-muted">{t("cert.teacher")}</span>
-            </div>
-            <span className="nb-cert-seal" aria-hidden="true">
-              {look === "laurel" && <Clay name="laurel" width={170} height={160} />}
-              <Clay name="star" width={84} />
-            </span>
-            <div>
-              <span className="nb-cert-sign">{date.format(new Date())}</span>
-              <span className="nb-muted">{t("cert.date")}</span>
+              <div>
+                <span className="nb-cert-sign">{date.format(new Date())}</span>
+                <span className="nb-muted">{t("cert.date")}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </>
   );
 }

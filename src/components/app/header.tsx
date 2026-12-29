@@ -35,11 +35,11 @@ const TABS = [CARDS, ...STUDENT];
 
 /**
  * The site header, the same on every screen for everyone, the teacher's dashboard included: the book's name; the
- * book's pages, the dashboard (staff) and the "Student" menu (games, my words (the mistake bank and the album),
- * badges, with the learner's stars on its button); then a "Help" menu (the guide, reporting a problem, the language)
- * and, for a reader, the settings and their avatar (with their level) that opens the profile; for a teacher, the
- * chip that picks the student they read with and their account (signing out). On narrow screens the two sections
- * drop to a second row. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
+ * book's pages and the "Student" menu (games, my words (the mistake bank and the album), badges, with the learner's
+ * stars on its button), which for a teacher are four tabs side by side, as on their boards; then a "Help" menu (the
+ * guide, reporting a problem, the language) and, for a reader, the settings and their avatar (with their level) that opens the profile; for a teacher, the
+ * chip that picks the student they read with, their dashboard and their account (signing out). On narrow screens the
+ * two sections drop to a second row. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
  */
 export function Header({
   viewer,
@@ -107,48 +107,40 @@ export function Header({
 
   return (
     <header className="nb-header nb-hd" role="banner" ref={bar}>
-      <Brand />
-      <nav className="nb-hd-nav" aria-label={t("nav.label")} ref={strip}>
+      <Brand tag={staff ? t(staff.roleKey === "admin" ? "nav.tagAdmin" : "nav.tagTeacher") : undefined} />
+      <nav className={`nb-hd-nav${staff ? " nb-hd-nav-staff" : ""}`} aria-label={t("nav.label")} ref={strip}>
         <Link
           href={t.href(CARDS.path)}
           className="nb-hd-tab nb-tr-state nb-tr-press"
           data-tour="cards-tab"
           aria-current={current === CARDS ? "page" : undefined}
         >
-          <Icon
-            name={CARDS.icon}
-            size={22}
-            tone={current === CARDS ? undefined : "gray"}
-            colours={current === CARDS ? ON_ACTION : undefined}
-          />
+          {!staff && (
+            <Icon
+              name={CARDS.icon}
+              size={22}
+              tone={current === CARDS ? undefined : "gray"}
+              colours={current === CARDS ? ON_ACTION : undefined}
+            />
+          )}
           <span>{t(CARDS.key)}</span>
         </Link>
-        {staff && dashboard && (
-          <Link
-            href={t.href(dashboard)}
-            className="nb-hd-tab nb-tr-state nb-tr-press"
-            data-tour="dashboard-tab"
-            aria-current={inDashboard ? "page" : undefined}
-          >
-            <Icon
-              name="tools"
-              size={22}
-              tone={inDashboard ? undefined : "gray"}
-              colours={inDashboard ? ON_ACTION : undefined}
-            />
-            <span>
-              {t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}
-            </span>
-          </Link>
-        )}
-        {/* On a teacher's device the "Student" sections are the picked student's, named so; with none picked, none. */}
-        {(!staff || me) && (
+        {staff &&
+          STUDENT.map((x) => (
+            <Link
+              key={x.path}
+              href={t.href(x.path)}
+              className="nb-hd-tab nb-tr-state nb-tr-press"
+              aria-current={current === x ? "page" : undefined}
+            >
+              <span>
+                {t(x.key === "nav.games" ? x.key : `${x.key}Staff`)}
+              </span>
+            </Link>
+          ))}
+        {!staff && (
           <Dropdown
-            label={
-              staff && me
-                ? t("nav.studentOf", { name: me.name })
-                : t("nav.studentMenu")
-            }
+            label={t("nav.studentMenu")}
             className={`nb-hd-menu${inStudent ? " on" : ""}`}
             trigger={
               <>
@@ -157,7 +149,7 @@ export function Header({
                   size={22}
                   tone={inStudent ? undefined : "gray"}
                 />
-                <span>{staff && me ? me.name : t("nav.student")}</span>
+                <span>{t("nav.student")}</span>
                 {!hideScores && (
                   <span className="nb-hd-stars">
                     <Icon name="star" size={16} />
@@ -173,42 +165,17 @@ export function Header({
             }
             groups={[
               {
-                items: [
-                  ...STUDENT.map((x) => ({
-                    key: x.key,
-                    // For a teacher the menu bears the student's name: "Words", not "My words".
-                    label: t(
-                      staff && x.key !== "nav.games" ? `${x.key}Staff` : x.key,
-                    ),
-                    icon: <Icon name={x.icon} size={22} />,
-                    hint:
-                      x.path === "/badges" && !hideScores
-                        ? t("nav.starsN", { n: t.num(stars) })
-                        : undefined,
-                    current: x === current,
-                    onSelect: () => router.push(t.href(x.path)),
-                  })),
-                  // A teacher reaches the picked student's profile (name, letter, colour) here.
-                  ...(staff && me
-                    ? [
-                        {
-                          key: "profile",
-                          label: t("nav.profileOf", { name: me.name }),
-                          icon: <Icon name="profile" size={22} />,
-                          current: rest.startsWith("/profile"),
-                          onSelect: () => router.push(t.href("/profile")),
-                        },
-                        // The placement test, for the picked student, whenever the teacher wants it.
-                        {
-                          key: "placement",
-                          label: t("placement.forName", { name: me.name }),
-                          icon: <Icon name="flag" size={22} />,
-                          current: rest.startsWith("/placement"),
-                          onSelect: () => router.push(t.href("/placement")),
-                        },
-                      ]
-                    : []),
-                ],
+                items: STUDENT.map((x) => ({
+                  key: x.key,
+                  label: t(x.key),
+                  icon: <Icon name={x.icon} size={22} />,
+                  hint:
+                    x.path === "/badges" && !hideScores
+                      ? t("nav.starsN", { n: t.num(stars) })
+                      : undefined,
+                  current: x === current,
+                  onSelect: () => router.push(t.href(x.path)),
+                })),
               },
             ]}
           />
@@ -236,6 +203,18 @@ export function Header({
                 inDashboard ? () => router.push(t.href("/cards")) : undefined
               }
             />
+            {dashboard && (
+              <Link
+                href={t.href(dashboard)}
+                className="nb-hd-dash nb-tr-press"
+                data-tour="dashboard-tab"
+                aria-current={inDashboard ? "page" : undefined}
+                title={t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}
+              >
+                <Icon name="grid-3" size={20} />
+                <span>{t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}</span>
+              </Link>
+            )}
             <AccountMenu name={staff.name} avatar={staff.avatar ?? null} />
           </>
         ) : (
@@ -336,9 +315,12 @@ function AccountMenu({
 export function Brand({
   href = "/cards",
   className,
+  tag,
 }: {
   href?: string;
   className?: string;
+  /** Whose view of the site this is, beside the name (a teacher's, an admin's). */
+  tag?: string;
 }) {
   const t = useT();
   return (
@@ -352,6 +334,7 @@ export function Brand({
       <span className="nb-hd-brand-text">
         <span className="nb-hd-name">{t("brand.name")}</span>
       </span>
+      {tag && <span className="nb-hd-tag">{tag}</span>}
     </Link>
   );
 }

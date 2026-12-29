@@ -74,6 +74,13 @@ export function ReaderChip({ inBar = false, onPicked }: { inBar?: boolean; onPic
   // Without classes, a name not on the list is added as a new student of the teacher's, and read with at once.
   const own = viewer?.ownGroup ?? null;
   const actions: ComboOption[] = [
+    // The picked student's own page and the placement test, whenever the teacher wants them.
+    ...(me
+      ? [
+          { value: "profile", label: t("nav.profileOf", { name: me.name }), icon: <Icon name="profile" size={22} /> },
+          { value: "placement", label: t("placement.forName", { name: me.name }), icon: <Icon name="flag" size={22} /> },
+        ]
+      : []),
     ...(me
       ? [{ value: "end", label: t("reader.end"), hint: t("reader.endHint"), icon: <Icon name="stop" size={22} /> }]
       : []),
@@ -112,6 +119,7 @@ export function ReaderChip({ inBar = false, onPicked }: { inBar?: boolean; onPic
   const pick = (value: string) => {
     if (value.startsWith("add:")) return void addStudent(value.slice(4));
     if (value === "end") return writeDevice({ ...readDevice(), activeId: NO_READER });
+    if (value === "profile" || value === "placement") return router.push(t.href(`/${value}`));
     if (value === "classes") return router.push(t.href("/teacher/classes"));
     const [kind, classroomId, studentId] = value.split(":");
     if (kind !== "class") {

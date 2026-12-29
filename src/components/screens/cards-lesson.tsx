@@ -16,6 +16,7 @@ import {
 import { Companion } from "@/components/app/farida";
 import { useShortcuts, ReadGrade, SoloGrade } from "@/components/app/keys";
 import { useTeachView } from "@/components/app/teach-view";
+import { TeachingNote } from "@/components/staff/teaching-note";
 import { Celebrate } from "@/components/book/celebrate";
 import { Dropdown, Seg } from "@/components/book/controls";
 import { Icon, ON_YELLOW } from "@/components/book/icon";
@@ -43,7 +44,6 @@ import { hasShapes } from "@/modules/shapes/shapes";
 
 import { useCardSession, useLessonSetting } from "./card-session";
 import {
-  ClassReadingBanner,
   ClassSessionEnd,
   useClassReader, useSoloReader,
 } from "./class-reading";
@@ -717,13 +717,7 @@ export function CardsLesson({
         />
       )}
 
-      {withStudent && (stage === "menu" || stage === "page") && (
-        <ClassReadingBanner
-          room={withStudent.room}
-          name={withStudent.name}
-          own={withStudent.own}
-        />
-      )}
+      {(stage === "menu" || stage === "page") && !homework && <TeachingNote note="teach.note.lesson" />}
       {stage === "menu" && (
         <section
           className="nb-lm nb-anim-rise"

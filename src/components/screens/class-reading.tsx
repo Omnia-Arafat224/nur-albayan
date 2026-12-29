@@ -70,19 +70,6 @@ export function useSoloReader() {
   return !useClassReader() && !staff;
 }
 
-/** Said above the lesson while a teacher reads with a student: whose record it goes to. */
-export function ClassReadingBanner({ room, name, own }: { room: Room; name: string; own: boolean }) {
-  const t = useT();
-  return (
-    <div className="nb-card nb-class-reading" role="note">
-      <p className="nb-m0">
-        <b>{own ? t("classReading.withOwn", { name }) : t("classReading.with", { name, class: room.className })}</b>{" "}
-        {t("classReading.saved")}
-      </p>
-    </div>
-  );
-}
-
 /**
  * The end of a session read with a class student: saved to the student's record as graded by the teacher (once),
  * then the teacher's note on this page. The student's progress itself follows with the device's sync.

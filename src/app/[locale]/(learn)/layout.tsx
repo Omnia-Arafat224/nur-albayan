@@ -5,6 +5,7 @@ import { EffortClock } from "@/components/app/effort-clock";
 import { ScrollRoom } from "@/components/app/scroll-room";
 import { ProgressSync } from "@/components/app/sync";
 import { TeachTools } from "@/components/app/teach-tools";
+import { TeachingNote } from "@/components/staff/teaching-note";
 
 /**
  * The learner's screens share the book header with its section tabs, keep a linked profile saved, count reading time,
@@ -14,6 +15,7 @@ export default function LearnLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <Header />
+      <TeachingNote />
       <ProgressSync />
       <EffortClock />
       <ShortcutsHelp />

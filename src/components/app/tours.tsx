@@ -38,14 +38,14 @@ const STEPS: Record<string, TourStep[]> = {
     { target: mark("lesson-start") },
     { target: mark("lesson-more") },
     { target: ".nb-homework-assign" },
-    { target: ".nb-teach-toggle" },
+    { target: ".nb-teach" },
   ],
   games: [{ target: mark("games-source") }, { target: mark("games-list") }, { target: "#nb-tab-break" }, {}],
   tools: [
     { target: ".nb-teach-list" },
-    { target: mark("teach-curtain") },
-    { target: ".nb-teach-lights" },
-    { target: ".nb-teach-foot" },
+    { target: mark("teach-more") },
+    { target: mark("teach-blank") },
+    { target: mark("teach-light") },
   ],
 };
 

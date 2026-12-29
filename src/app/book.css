@@ -1147,7 +1147,6 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 :root[data-float-away] .nb-teach,:root[data-float-away] .nb-timer-open{translate:0 calc(100% + 24px);opacity:0;pointer-events:none}
 :root[data-float-away] .nb-teach:focus-within,:root[data-float-away] .nb-timer-open:focus{translate:none;opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.nb-teach,.nb-timer,.nb-timer-open{transition:none}}
-.nb-teach-toggle{flex:none;display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:16px;background:var(--nb-color-pill-lavender-fill);border:3px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-soft);cursor:pointer}
 .nb-teach-bar{min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;overflow:hidden;border-radius:20px;background:var(--nb-color-surface);border:3px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-soft)}
 /* The traffic light (teaching tools): two round lamps, and the screen's glow in the lamp's colour. */
 .nb-teach-lights{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -1165,15 +1164,11 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 .nb-teach-btn[aria-pressed="true"]{background:var(--nb-color-pill-lavender-fill);border-color:var(--nb-color-purple-deep)}
 .nb-teach-btn:disabled{opacity:.35;cursor:default}
 .nb-teach-sep{flex:none;width:28px;height:2px;border-radius:2px;background:var(--nb-color-divider)}
-.nb-teach-inks{display:grid;grid-template-columns:repeat(2,18px);gap:6px}
-.nb-teach-sub{position:absolute;inset-inline-end:calc(100% + 8px);bottom:60px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--nb-color-surface);border:3px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-soft)}
 .nb-teach-ink{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid var(--nb-color-surface);box-shadow:0 0 0 2px var(--nb-color-divider);cursor:pointer}
 .nb-teach-ink[aria-checked="true"]{box-shadow:0 0 0 3px var(--nb-color-ink)}
 .nb-teach-width span{display:block;width:26px;border-radius:9px}
 .nb-teach-type{position:fixed;z-index:75;min-width:160px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:2px 6px;font:inherit;font-weight:700;line-height:1.3;background:var(--nb-color-surface);border:2px dashed var(--nb-color-purple-deep);border-radius:8px;resize:both}
 @media (max-width:640px){
-.nb-teach{inset-inline-end:6px}
-.nb-teach-toggle{width:44px;height:44px;border-radius:14px}
 .nb-teach-btn{width:38px;height:38px}
 }
 
@@ -1568,16 +1563,12 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-listen{padding-inline:0}.nb-listen-label{display:none}.nb-listen-note{font-size:13px}
 :root:has(.nb-teach,.nb-timer-open) .nb-cards-play{--nb-float-room:0px}
 :root:has(.nb-teach,.nb-timer-open) .nb-cards-play .nb-focus-btns{width:auto;align-self:stretch;margin-inline-end:56px}
-:root:has(.nb-teach):has(.nb-timer-open) .nb-cards-play .nb-focus-btns{margin-inline-end:106px}
-:root:has(.nb-teach):has(.nb-timer-open) .nb-cards-play .nb-focus-btns .nb-btn-big{font-size:16px}
 }
 /* A verse or sentence takes the room the card now has; the fit by height shrinks it when it would overflow. */
 .nb-cards-play .nb-bigcard-long:not(.nb-bigcard-para){font-size:.62em}
 /* The teaching bar: its tools scroll on a short screen while undo and clear stay at its foot; the shapes open
    into a group of three while one is in hand. */
 .nb-teach-list{min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;scrollbar-width:thin}
-.nb-teach-foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-block-start:6px;border-block-start:2px solid var(--nb-color-divider)}
-.nb-teach-group{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px;border-radius:14px;background:var(--nb-color-paper)}
 /* On the big card a word cut into cells (pp. 8-20) is one box: the kashida of each letter runs on into the next. */
 .nb-bigcard{--nb-cell-gap:0;--nb-cell-join:0;--nb-cell-join-pad:0;--nb-cell-join-r:0}
 /* Outside board mode the teacher's praise pops at the top of the screen, under the lesson bar, smaller and quicker,
@@ -1589,20 +1580,9 @@ ol.nb-ladder{list-style:none;margin-block:0}
    lies along the foot of the screen with its tools scrolling sideways, undo and clear at its end, and the timer's
    button above it. In the challenge the card makes room for it, so it covers neither the word nor the buttons. */
 @media (max-width: 640px){
-.nb-teach[data-open]{inset-inline:calc(6px + max(env(safe-area-inset-left),env(safe-area-inset-right)));bottom:calc(8px + env(safe-area-inset-bottom));flex-direction:row-reverse;align-items:stretch;max-height:none}
-.nb-teach[data-open] .nb-teach-bar{flex:1 1 auto;min-width:0;flex-direction:row;gap:4px;padding:3px 6px;border-radius:16px}
-.nb-teach[data-open] .nb-teach-list{flex:1 1 auto;min-width:0;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden}
-.nb-teach[data-open] .nb-teach-foot{flex-direction:row;gap:4px;padding-block-start:0;border-block-start:0;padding-inline-start:4px;border-inline-start:2px solid var(--nb-color-divider)}
-.nb-teach[data-open] .nb-teach-group{flex-direction:row}
-.nb-teach[data-open] .nb-teach-lights{flex-direction:row}
-.nb-teach[data-open] .nb-teach-sep{width:2px;height:28px;align-self:center}
-.nb-teach[data-open] .nb-teach-inks{flex:none;grid-template-columns:repeat(6,18px);align-content:center}
-.nb-teach[data-open] .nb-teach-sub{inset-inline-end:auto;inset-inline-start:0;bottom:calc(100% + 8px);flex-direction:row;padding:4px 8px}
-:root:has(.nb-teach[data-open]) .nb-timer-open,:root:has(.nb-teach[data-open]) .nb-timer{bottom:calc(66px + env(safe-area-inset-bottom));inset-inline-end:calc(6px + max(env(safe-area-inset-left),env(safe-area-inset-right)))}
 :root:has(.nb-teach[data-open]) main{padding-block-end:120px}
-:root:has(.nb-teach[data-open]) main.nb-cards-play{padding-block-end:62px}
+:root:has(.nb-teach[data-open]) main.nb-cards-play{padding-block-end:76px}
 :root:has(.nb-teach[data-open]) .nb-cards-play .nb-focus-btns{margin-inline-end:0}
-:root:has(.nb-teach[data-open]):has(.nb-timer-open) .nb-cards-play .nb-focus-btns{margin-inline-end:56px}
 }
 /* A tablet or a narrow window: the open bar stands at the side of the screen, so the challenge's card makes room. */
 @media (min-width: 641px) and (max-width: 1420px){
@@ -1795,7 +1775,6 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-details[open]>summary{margin-block-end:12px}
 .nb-fold-inner>.nb-card{border:0;padding:0;box-shadow:none;background:transparent}
 /* A teacher reading with a class student: whose record it goes to, beside the board button. */
-.nb-class-reading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 
 /* A book page's menu, one family: the challenge is the one solid tile, with its game-breaks switch right under it;
    every other tile has the same size and plain face, told apart by its icon's colour. A tile that opens another
@@ -2067,20 +2046,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-frame .nb-sidenav[data-open] a,.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))) a{flex-direction:row;justify-content:flex-start;min-height:48px;padding:6px 10px;font-size:15px;text-align:start}
 .nb-frame .nb-sidenav[data-open] .group{display:block}
 }
-@container nb (max-width: 640px){
-/* A teacher's three tabs (the book, the dashboard, the student's menu) share one row on a phone, a third each. */
-.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @container nb (max-width: 900px){
 /* The dashboard's menu hangs from its button over the page, instead of pushing the page down. */
 .nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){position:absolute;inset-inline:0;top:58px;z-index:20;max-height:min(70vh,520px);overflow:auto;box-shadow:var(--nb-shadow-lift),var(--nb-shadow-pop,var(--nb-shadow-lift))}
-}
-@container nb (max-width: 640px){
-/* Three tabs on a phone: each as wide as its words, on one line, without the page icons (the chosen tab is still filled). */
-.nb-hd-nav:has(>:nth-child(3)){grid-template-columns:auto auto auto;justify-content:space-between}
-.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab{white-space:nowrap;padding-inline:12px}
-.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>.nb-icon,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>svg,.nb-hd-nav:has(>:nth-child(3))>.nb-hd-tab>img{display:none}
-.nb-hd-nav:has(>:nth-child(3)) .nb-hd-menu .nb-dropdown-btn{white-space:nowrap;padding-inline:8px}
 }
 /* My students' head: below 1000px the actions leave their narrow column for a row under the title, so the head
    neither stacks four controls in a tall column nor leaves a gap beside them. */
@@ -2122,7 +2090,6 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-cards-play .nb-solo-btns{width:min(780px,calc(100% - 2 * var(--nb-float-room)))}
 @container nb (max-width: 640px){
 :root:has(.nb-teach,.nb-timer-open) .nb-cards-play .nb-solo-btns{width:auto;align-self:stretch;margin-inline-end:56px}
-:root:has(.nb-teach):has(.nb-timer-open) .nb-cards-play .nb-solo-btns{margin-inline-end:106px}
 .nb-solo-btns .nb-solo-read{min-height:58px;font-size:20px}
 .nb-solo-later{font-size:15px}
 }
@@ -2729,3 +2696,108 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 .nb-cert-frame{margin:0;max-width:none}
 .nb-cert{box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- a teacher's teaching screens (TPage, TCard, TGames, TWords, TBadges boards) ---------- */
+/* The header: whose view it is beside the name, the four sections as one pill of tabs, and the dashboard's button. */
+.nb-hd-tag{flex:none;padding:2px 10px;border-radius:999px;background:var(--nb-color-pill-mint-fill);color:var(--nb-color-ink);font-size:12px;font-weight:800;white-space:nowrap}
+.nb-hd-nav-staff{flex:0 1 auto;padding:4px;margin-inline:auto;border-radius:999px;background:var(--nb-color-pill-lavender-fill)}
+.nb-hd-nav-staff>.nb-hd-tab{height:40px;padding-inline:16px;border:0;color:var(--nb-color-purple-deep)}
+.nb-hd-nav-staff>.nb-hd-tab:hover:not([aria-current]){background:var(--nb-color-surface)}
+.nb-hd-nav-staff>.nb-hd-tab[aria-current="page"]{color:var(--nb-color-action-ink)}
+.nb-hd-dash{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;height:42px;box-sizing:border-box;padding-inline:14px;border-radius:999px;border:1.5px solid var(--nb-color-purple-deep);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none}
+.nb-hd-dash[aria-current="page"]{background:var(--nb-color-pill-lavender-fill)}
+.nb-hd:has(.nb-hd-dash) .nb-hd-menu-help .nb-hd-menu-word{display:none}
+@container nb (max-width:1240px){
+.nb-hd:has(.nb-reader-chip)>.nb-hd-nav-staff{order:3;flex:1 0 100%;display:flex;flex-wrap:nowrap;justify-content:center;margin-inline:0;padding:4px;overflow:visible}
+.nb-hd-nav-staff>.nb-hd-tab{flex:0 1 160px;justify-content:center}
+}
+@container nb (max-width:760px){.nb-hd-dash{padding:0;width:42px}.nb-hd-dash>span:last-child{display:none}}
+@container nb (max-width:640px){
+.nb-hd-nav-staff>.nb-hd-tab{flex:1 1 0;min-width:0;min-height:40px;padding-inline:4px;font-size:14px;white-space:nowrap}
+.nb-hd-tag{display:none}
+.nb-hd-dash{width:38px;min-width:38px;height:38px}
+}
+/* The line under the header: who the teacher reads with, and what counts for them. */
+.nb-teach-note{background:var(--nb-color-pill-lavender-fill);border-block-end:1px solid var(--nb-color-border);color:var(--nb-color-purple-deep)}
+.nb-teach-note>p{display:flex;align-items:center;gap:10px;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:5px 16px;font-size:14px;font-weight:700;line-height:1.6}
+.nb-teach-note img{flex:none}
+.nb-page>.nb-teach-note{border:0;border-radius:18px}
+:root[data-board] .nb-teach-note{display:none}
+
+/* The teaching bar: one floating white pill at the side of the screen (along its foot on a phone). */
+.nb-teach{inset-inline-end:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));inset-block:calc(var(--nb-header-h,0px) + 12px) 12px;height:fit-content;margin-block:auto;max-height:calc(100svh - var(--nb-header-h,0px) - 24px);flex-direction:row;align-items:stretch;gap:10px;pointer-events:none}
+.nb-teach>*{pointer-events:auto}
+.nb-teach-bar{order:2;gap:4px;padding:8px 6px;border:1px solid var(--nb-color-border);border-radius:26px;background:var(--nb-color-surface);box-shadow:0 5px 0 var(--nb-color-border),var(--nb-shadow-lift)}
+.nb-teach-bar::before{content:"";flex:none;width:22px;height:4px;border-radius:4px;background:var(--nb-color-pill-lavender-line)}
+.nb-teach-list{gap:4px;scrollbar-width:none}
+.nb-teach-list::-webkit-scrollbar{display:none}
+.nb-teach-btn{border-radius:14px;color:var(--nb-color-purple-deep)}
+.nb-teach-btn[aria-pressed="true"]{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep)}
+.nb-teach-btn[aria-expanded="true"]:not([aria-pressed="true"]):not(.nb-teach-hide){background:var(--nb-color-pill-lavender-fill)}
+.nb-teach-btn:focus-visible,.nb-teach-chip:focus-visible,.nb-teach-toggle:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:-1px}
+.nb-teach-btn>b{font-size:24px;line-height:1}
+.nb-teach-dot{height:38px}
+.nb-teach-dot>span{width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:var(--c);border:3px solid var(--nb-color-surface);box-shadow:0 0 0 2px var(--c)}
+/* Its arrow points at the edge the bar hides in: the side, or the foot on a phone. */
+.nb-teach-hide{height:32px}
+.nb-teach-hide>i{width:9px;height:9px;margin-inline-end:4px;border:solid var(--nb-color-purple-deep);border-width:0;border-inline-end-width:3px;border-block-end-width:3px;rotate:-45deg}
+:dir(rtl)>.nb-teach-hide>i{rotate:45deg}
+.nb-teach-clock{flex:none;font-size:13px;line-height:1.2;color:var(--nb-color-purple-deep)}
+.nb-teach-lamp{flex-direction:column;gap:3px}
+.nb-teach-lamp>i{display:block;width:7px;height:7px;border-radius:50%;background:var(--nb-color-danger)}
+.nb-teach-lamp>i:nth-child(2){background:var(--nb-color-highlight)}
+.nb-teach-lamp>i:nth-child(3){background:var(--nb-color-success)}
+.nb-teach-sub{order:1;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%;box-sizing:border-box;overflow:auto;padding:8px;border:1px solid var(--nb-color-border);border-radius:20px;background:var(--nb-color-surface);box-shadow:var(--nb-shadow-lift)}
+.nb-teach-inks{display:grid;grid-template-columns:repeat(2,32px);gap:8px}
+.nb-teach-ink{width:32px;height:32px}
+.nb-teach-more{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.nb-teach-sizes{display:flex;flex-direction:column;gap:2px}
+.nb-teach-chip{font:inherit;min-height:44px;max-width:92px;padding:4px 10px;border-radius:14px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);font-size:13px;font-weight:800;line-height:1.35;cursor:pointer}
+.nb-teach-chip[aria-pressed="true"]{background:var(--nb-color-pill-lavender-fill);border-color:var(--nb-color-purple-deep);color:var(--nb-color-purple-deep)}
+/* Closed, a small handle at the screen's edge. */
+.nb-teach-toggle{order:2;align-self:center;display:grid;place-items:center;width:36px;height:84px;margin-inline-end:calc(-1*max(14px,env(safe-area-inset-left),env(safe-area-inset-right)));padding:0;border:1px solid var(--nb-color-border);border-inline-end:0;border-start-start-radius:18px;border-end-start-radius:18px;border-start-end-radius:0;border-end-end-radius:0;background:var(--nb-color-surface);box-shadow:var(--nb-shadow-lift);cursor:pointer}
+/* The bar carries the timer's button; the timer's own shows only where there is no bar. */
+:root:has(.nb-teach[data-open]) .nb-timer-open{display:none}
+/* The page makes room for the open bar, so it never lies over a word or a button. */
+@media (min-width:641px){
+:root:has(.nb-teach[data-open]) :is(main,.nb-teach-note>p){padding-inline-end:86px}
+:root:has(.nb-teach[data-open]) main .nb-teach-note>p{padding-inline-end:16px}
+}
+/* Written text is in the book's own font. */
+.nb-teach-type.book{font-family:var(--nb-font-naskh);line-height:1.7;field-sizing:content;min-width:3em;max-width:calc(100vw - 24px);resize:none;overflow:hidden}
+/* The blank board: a clean squared sheet over the page, under the drawing layer. */
+.nb-blank{position:fixed;inset:0;z-index:69;background-color:var(--nb-color-page);background-image:linear-gradient(var(--nb-color-border) 1px,transparent 1px),linear-gradient(90deg,var(--nb-color-border) 1px,transparent 1px);background-size:40px 40px}
+.nb-blank-bar{position:fixed;inset-inline:16px;top:max(14px,env(safe-area-inset-top));z-index:75;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.nb-blank-bar>*{pointer-events:auto}
+.nb-blank-bar>b{padding:6px 16px;border-radius:999px;border:1px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);font-size:18px}
+:root:has(.nb-blank){overflow:hidden}
+@media (min-width:641px){:root:has(.nb-blank) .nb-teach{top:76px;max-height:calc(100svh - 90px)}}
+@media print{.nb-blank,.nb-blank-bar{display:none}}
+@media (max-width:640px){
+.nb-teach[data-open]{inset-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));inset-block:auto calc(10px + env(safe-area-inset-bottom));flex-direction:column;margin:0}
+.nb-teach[data-open] .nb-teach-bar{flex-direction:row;padding:5px 6px;border-radius:20px}
+.nb-teach[data-open] .nb-teach-bar::before{display:none}
+.nb-teach[data-open] .nb-teach-list{flex:1 1 auto;min-width:0;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+.nb-teach[data-open] .nb-teach-btn{width:42px;height:42px}
+.nb-teach[data-open] .nb-teach-sep{width:2px;height:28px}
+.nb-teach[data-open] .nb-teach-hide{width:34px;align-self:center}
+.nb-teach[data-open] .nb-teach-hide>i{margin:0 0 5px;rotate:45deg}
+.nb-teach[data-open] .nb-teach-bar:dir(rtl) .nb-teach-hide>i{rotate:-45deg}
+.nb-teach[data-open] .nb-teach-sub{align-self:flex-start;flex-direction:row;max-width:100%}
+.nb-teach[data-open] :is(.nb-teach-sizes,.nb-teach-lights){flex-direction:row}
+.nb-teach[data-open] .nb-teach-inks{grid-template-columns:repeat(6,32px)}
+.nb-teach[data-open] .nb-teach-more{grid-template-columns:repeat(6,42px)}
+.nb-teach-toggle{height:64px;width:32px}
+.nb-teach:not([data-open]){inset-block:auto calc(76px + env(safe-area-inset-bottom))}
+:root:has(.nb-teach[data-open]) .nb-timer{bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+/* The student's badges for a teacher: beside the level, what the teacher gives and what the student earns. */
+.nb-badges-top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.nb-badges-top:has(>.nb-stickers-card){grid-template-columns:minmax(0,1fr) 320px}
+.nb-badges-top>div{display:flex;flex-direction:column;gap:20px;min-width:0}
+.nb-stickers-card{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.nb-stickers-card>p{margin:0;font-size:14px;line-height:1.7;color:var(--nb-color-ink-muted)}
+.nb-stickers-row{display:flex;gap:6px}
+.nb-stickers-row>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--fill);border:2px solid var(--line)}
+.nb-stickers-card>.nb-btn{inline-size:100%;box-sizing:border-box}
+@container nb (max-width:1060px){.nb-badges-top:has(>.nb-stickers-card){grid-template-columns:minmax(0,1fr)}}

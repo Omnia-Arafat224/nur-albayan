@@ -434,6 +434,17 @@ export function CardsLesson({
         </h1>
       )}
       {/* The lesson bar: back to every lesson, score, learner, the page box and (in the challenge) the card box. */}
+      {solo && stage === "deck" && !session.onBreak && cards.length > 0 ? (
+        <SoloBar
+          title={lesson.title}
+          page={lesson.bookPage}
+          done={cards.map((c) => reads.some((r) => r.itemId === c.it.id))}
+          at={drill ? -1 : i}
+          score={session.points}
+          onClose={stepBack}
+          closeLabel={drill ? t("cards.drill.back", { n: t.num(i + 1) }) : t("cards.backToMenu")}
+        />
+      ) : (
       <StageBar
         homework={Boolean(homework)}
         back={
@@ -538,6 +549,7 @@ export function CardsLesson({
             : undefined
         }
       />
+      )}
 
       {withStudent && (stage === "menu" || stage === "page") && (
         <ClassReadingBanner room={withStudent.room} name={withStudent.name} own={withStudent.own} />
@@ -936,14 +948,7 @@ export function CardsLesson({
                 </span>
               )}
               <span className="nb-bigcard-corner nb-bigcard-kind">
-                {solo ? (
-                  <>
-                    <Tag palette="lime">{t("cards.free")}</Tag>
-                    <span className="nb-bigcard-count">{t("cards.progress", { n: i + 1, total: cards.length })}</span>
-                  </>
-                ) : (
-                  <KindTag kind={kind} worth={worth} noPenalty={noPenalty} />
-                )}
+                {!solo && <KindTag kind={kind} worth={worth} noPenalty={noPenalty} />}
                 {session.timed && !solo && (
                   <span
                     className="nb-cards-timer"
@@ -1011,5 +1016,58 @@ function FullButton({ on, onClick }: { on: boolean; onClick: () => void }) {
     >
       <Icon name="fullscreen" size={22} />
     </button>
+  );
+}
+
+/**
+ * The bar over a learner's free practice (Card board): close, the lesson and its page with «تدريب حر», a dot per card
+ * (read, here, still to read), where the reader is, and the score. Replaces the lesson bar only for a learner alone.
+ */
+function SoloBar({
+  title,
+  page,
+  done,
+  at,
+  score,
+  onClose,
+  closeLabel,
+}: {
+  title: string;
+  page: number;
+  done: boolean[];
+  at: number;
+  score: number;
+  onClose: () => void;
+  closeLabel: string;
+}) {
+  const t = useT();
+  const read = done.filter(Boolean).length;
+  return (
+    <header className="nb-solo-bar">
+      <button type="button" className="nb-solo-close nb-tr-press" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
+        <Icon name="close" size={22} />
+      </button>
+      <div className="nb-solo-bar-mid">
+        <p className="nb-solo-bar-title">
+          <b lang="ar">{title}</b>
+          <span aria-hidden="true"> · </span>
+          <span>{t("lesson.pageTag", { page: t.num(page) })}</span>
+          <Tag palette="lime">{t("cards.free")}</Tag>
+        </p>
+        <span className="nb-solo-dots" role="img" aria-label={t("cards.readOf", { n: read, total: done.length })}>
+          {done.map((d, k) => (
+            <i key={k} data-done={d ? "" : undefined} data-here={k === at ? "" : undefined} />
+          ))}
+        </span>
+      </div>
+      <span className="nb-solo-count">
+        {at >= 0 ? t("cards.progress", { n: at + 1, total: done.length }) : t("cards.drill.title")}
+      </span>
+      <span className="nb-solo-score">
+        <Icon name="star" size={20} />
+        <span>{t("cards.score")}</span>
+        <b>{t.num(score)}</b>
+      </span>
+    </header>
   );
 }

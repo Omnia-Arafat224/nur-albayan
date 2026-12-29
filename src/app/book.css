@@ -2173,3 +2173,26 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @keyframes nb-sk-sweep{from{background-position:150% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion: reduce){.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{animation:none}}
 [data-motion="less"] :is(.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after){animation:none}
+/* The free-practice bar (Card board): close at the start, the lesson with its page and «تدريب حر» over a row of dots (read green, here yellow, still to read empty), the count and the score at the end. */
+.nb-solo-bar{display:flex;align-items:center;gap:14px;width:min(100%,1100px);margin-inline:auto;padding:10px 4px 14px;box-sizing:border-box}
+.nb-solo-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);cursor:pointer}
+.nb-solo-close:hover{background:var(--nb-color-pill-lavender-fill)}
+.nb-solo-close:focus-visible,.nb-solo-bar :focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
+.nb-solo-bar-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nb-solo-bar-title{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px;font-weight:800;color:var(--nb-color-ink);line-height:1.5}
+.nb-solo-bar-title b{font-weight:900}
+.nb-solo-bar-title .nb-tag{height:28px;font-size:13px}
+.nb-solo-dots{display:flex;flex-wrap:wrap;gap:5px}
+.nb-solo-dots i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--nb-color-border);background:var(--nb-color-surface)}
+.nb-solo-dots i[data-done]{border-color:var(--nb-color-green);background:var(--nb-color-green)}
+.nb-solo-dots i[data-here]{border-color:var(--nb-color-gold);background:var(--nb-color-gold);transform:scale(1.2)}
+.nb-solo-count{flex:none;font-size:14px;font-weight:800;color:var(--nb-color-ink-muted);white-space:nowrap}
+.nb-solo-score{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:14px;border-radius:14px;background:var(--nb-color-pill-yellow-fill);color:var(--nb-color-ink);font-weight:900;white-space:nowrap}
+@container nb (max-width: 640px){
+.nb-solo-bar{flex-wrap:wrap;gap:8px 10px;padding:6px 0 10px}
+.nb-solo-bar-mid{order:3;flex:1 0 100%}
+.nb-solo-count{margin-inline-start:auto}
+.nb-solo-bar-title{font-size:15px}
+.nb-solo-dots i{width:10px;height:10px}
+.nb-solo-score{min-height:40px;padding-inline:10px}
+}

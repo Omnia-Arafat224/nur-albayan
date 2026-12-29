@@ -1930,6 +1930,26 @@
           "width": 1.9
         }
       ]
+    },
+    {
+      "key": "close",
+      "label": {
+        "ar": "إغلاق",
+        "en": "Close"
+      },
+      "defaults": {
+        "fill": "color.surface",
+        "line": "color.ink",
+        "accent": "color.ink"
+      },
+      "parts": [
+        {
+          "d": "M6.5 6.5l11 11M17.5 6.5l-11 11",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.4
+        }
+      ]
     }
   ]
 }

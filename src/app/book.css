@@ -2404,3 +2404,77 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-lm-pic-sheet .nb-lm-sheet{top:26px;inset-inline:22px}
 .nb-lm-way>.nb-lm-pic .nb-lm-pic-badge{display:none}
 }
+/* Session summary, as on the Summary board: a purple head with the cup, the cheer and «التالي»; four white figure cards, each with its «+n on last time»; then the comparison table, this session's row standing out. */
+.nb-sum{display:flex;flex-direction:column;gap:18px}
+.nb-sum-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;padding:34px 30px 26px;border-radius:28px;background:var(--nb-color-purple-deep);color:var(--nb-color-surface)}
+.nb-sum-hero::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-highlight) 0 20%,var(--nb-color-blue) 20% 40%,var(--nb-color-green) 40% 60%,var(--nb-color-red) 60% 80%,var(--nb-color-purple) 80%)}
+.nb-sum-cup{flex:none;display:grid;place-items:center;width:86px;height:86px;border-radius:24px;background:var(--nb-color-highlight);box-shadow:0 5px 0 var(--nb-color-highlight-shadow);animation:nb-lm-jump 2.6s ease-in-out 1s infinite}
+.nb-sum-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nb-sum-eyebrow{font-size:14px;font-weight:800;opacity:.85}
+.nb-sum-title{font-size:30px;font-weight:900;line-height:1.35;color:var(--nb-color-surface);outline-offset:6px}
+.nb-sum-stars{display:flex;gap:4px}
+.nb-sum-next{flex:none;align-self:center}
+.nb-kpis-card .nb-kpi{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i l" "n n" "s s";row-gap:8px;align-items:center;padding:16px 18px;border-radius:22px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border)}
+.nb-kpis-card .nb-kpi>:first-child{grid-area:i;width:22px;height:22px;padding:6px;border-radius:10px;background:var(--fill);border:2px solid var(--line);box-sizing:content-box}
+.nb-kpis-card .nb-kpi>span:not(.nb-muted,.nb-icon){grid-area:l;color:color-mix(in srgb,var(--line) 45%,var(--nb-color-ink));font-size:15px;font-weight:900}
+.nb-kpis-card .nb-kpi b{grid-area:n;font-size:34px;line-height:1}
+.nb-kpis-card .nb-kpi>.nb-muted{grid-area:s}
+.nb-sum-up{display:inline-flex;align-items:center;gap:6px;color:var(--nb-color-green-deep);font-weight:900}
+.nb-sum-up::before{content:"";width:8px;height:8px;border-top:3px solid currentColor;border-left:3px solid currentColor;transform:translateY(2px) rotate(45deg)}
+.nb-sum-table{display:flex;flex-direction:column;gap:8px}
+.nb-sum-table .nb-table tbody tr:first-child>*{background:var(--nb-color-action-soft);border-color:var(--nb-color-pill-lavender-line)}
+.nb-sum-table .nb-table tbody th{font-size:16px}
+.nb-sum-table .nb-cmp-bar{block-size:10px;border:0;background:var(--nb-color-purple-deep)}
+.nb-sum-table .nb-cmp-cell{flex-direction:row-reverse}
+@container nb (max-width: 640px){
+.nb-sum-hero{flex-direction:column;align-items:flex-start;padding:30px 20px 22px;gap:14px}
+.nb-sum-cup{width:64px;height:64px;border-radius:18px}
+.nb-sum-title{font-size:23px}
+.nb-sum-next{align-self:stretch}
+.nb-kpis-card .nb-kpi b{font-size:28px}
+}
+@media (prefers-reduced-motion: reduce){.nb-sum-cup{animation:none}}
+:root[data-motion="less"] .nb-sum-cup{animation:none}
+.nb-kpis-card .nb-kpi>:first-child svg{width:100%;height:100%}
+/* A page head drawn on the page itself, with a square back button before its title (the Shapes and Review boards). */
+.nb-page-head-bare{display:block}
+.nb-page-head-back{display:flex;align-items:flex-start;gap:14px}
+.nb-page-head-back>.nb-page-head-text{flex:1 1 auto;min-width:0}
+.nb-page-head-bare .nb-h1{font-size:30px;margin:0}
+.nb-page-head-bare .nb-sub{margin:4px 0 0}
+.nb-back-square{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);text-decoration:none}
+.nb-back-square:hover{background:var(--nb-color-action-soft)}
+/* Letter shapes, as on the Shapes board: every letter and quiz in one strip, then one card with the letter, its three places and the way on. */
+.nb-shapes{display:flex;flex-direction:column;gap:16px}
+.nb-shapes-steps{display:flex;flex-direction:column;gap:10px}
+.nb-shapes-steps-label{font-size:14px;font-weight:900;color:var(--nb-color-ink-muted)}
+.nb-shapes-steps-list{display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:20px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);scrollbar-width:thin}
+.nb-shapes-steps-list>li{flex:1 0 auto}
+.nb-shapes-step{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:64px;min-height:46px;padding:4px 16px;border:0;border-radius:14px;background:none;color:var(--nb-color-ink);font:inherit;font-weight:900;font-size:16px;cursor:pointer;white-space:nowrap}
+.nb-shapes-step>[lang="ar"]{font-family:var(--nb-font-quran);font-size:24px;line-height:1}
+.nb-shapes-step:hover{background:var(--nb-color-action-soft)}
+.nb-shapes-step[aria-current]{background:var(--nb-color-purple-deep);color:var(--nb-color-surface)}
+.nb-shapes-main{display:flex;flex-direction:column;gap:18px;padding:22px}
+.nb-shapes-headrow{display:flex;align-items:center;gap:16px}
+.nb-shapes-tile{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:24px;background:var(--nb-color-pill-pink-fill);color:var(--nb-color-red);font-family:var(--nb-font-quran);font-size:50px;line-height:1}
+.nb-shapes-headtext{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nb-shapes .nb-shapes-col{gap:6px;padding:18px 14px 16px;border-radius:22px;border:2px solid var(--nb-color-pill-yellow-line);background:color-mix(in srgb,var(--nb-color-pill-yellow-fill) 35%,var(--nb-color-surface))}
+.nb-shapes-pos{font-size:15px;font-weight:900;color:var(--nb-color-purple-deep)}
+.nb-shapes .nb-shapes-big{color:var(--nb-color-red)}
+.nb-shapes .nb-shapes-word{color:color-mix(in srgb,var(--nb-color-ink) 45%,var(--nb-color-surface))}
+.nb-shapes-join{font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-shapes .nb-shapes-main>.nb-shapes-bar{position:static;width:auto;margin:0;padding:16px 0 0;border-radius:0;border-top:2px solid var(--nb-color-border);background:none;box-shadow:none}
+.nb-shapes-count{font-weight:900;color:var(--nb-color-ink-muted)}
+.nb-shapes-bar-end{display:flex;gap:10px;align-items:center}
+.nb-shapes .nb-shapes-quiz{border:0;padding:0;box-shadow:none;background:none}
+@container nb (max-width: 640px){
+.nb-page-head-bare .nb-h1{font-size:23px}
+.nb-shapes-main{padding:14px;gap:14px}
+.nb-shapes-tile{width:60px;height:60px;border-radius:18px;font-size:36px}
+.nb-shapes .nb-shapes-col{padding:10px}
+.nb-shapes-join{grid-column:1/-1}
+.nb-shapes .nb-shapes-main>.nb-shapes-bar{flex-wrap:wrap}
+.nb-shapes-bar-end{gap:6px}
+}
+.nb-page-head-bare .nb-h1{color:var(--nb-color-ink)}
+.nb-page-head-bare .nb-sub{color:var(--nb-color-ink-muted);font-weight:700}

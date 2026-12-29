@@ -77,7 +77,7 @@ Each page opens on its menu:
 - **Word games:** with this page's words.
 - **Worksheet:** the page's words in random order to print, as a marking table or as cards to cut out.
 - **Printed book scan:** the page as printed, with zoom.
-- **Letter shapes** (on pages 2 and 6): each letter at the start, middle and end of a word, with a quiz after every five letters.
+- **Letter shapes** (on pages 2 and 6): each letter at the start, middle and end of a word, with a quiz after every five letters. A strip at the top holds every letter and quiz, so any letter is one tap away, and «إلى الاختبار» (To the quiz) goes straight to the next quiz.
 - **Assign as homework:** sends this page as homework (see "Homework").
 - **Guidance for teachers and parents:** what the book's author wrote on the page. Your settings can show it folded.
 
@@ -115,7 +115,7 @@ The site asks nothing when you leave; the challenge saves itself according to yo
 
 ### The result screen
 - **Stars:** three for 90% or more, two for 70% to 89%, one below that.
-- The share read right, the points, and the words read right.
+- **Session summary:** its title is an honest cheer (a best session, more points than last time…), then four figures: points, words read right, the share read right, and mistakes. Under each figure, «+3 on last time» shows only when it is better, so a child never reads a step back. Then a table compares the session with the last one and with the week's and month's averages.
 - The words that need review, now in the practice box.
 - **Teacher's note:** write a note on the student's reading, with a rating out of five stars; notes gather in **"Teacher's notes"** on their page.
 - **Short sessions:** if the session length is set to 10 or 20 cards, the page counts as read only after the last session that completes its cards.

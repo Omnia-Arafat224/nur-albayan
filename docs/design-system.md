@@ -145,6 +145,8 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Picture-word photos** (pp. 3 to 5): realistic cut-out photos on white (dates, house, camel, sheep, Al-Aqsa mosque, fridge). Each one illustrates a word that starts with the target letter.
 - **People**: cartoon clip-art of children and families in modest Islamic dress, praying, reading, visiting the sick, giving. These carry the values in the stories (prayer, zakat, fasting, hajj, kindness to parents).
 - **Cover**: open mushaf showing «اقرأ باسم ربك» and «ورتل القرآن ترتيلا», a globe on green grass with flowers, a sky gradient, and red calligraphic «نور البيان» with a purple subtitle «لتعليم القراءة وترتيل القرآن». The audience appears on the cover: kindergartens, weak readers at school, Quran memorization centers, literacy classes, Arabs and non-Arabs.
+- **Avatars**: slim, realistic busts in the clay 3D look (public/avatars, drawn by scripts/clay-avatars.mjs; the keys and groups in seed/people-avatars.json): eight children for learners (an `asset` row in `avatars`), six parents and six teachers for the grown-ups' accounts (`profiles.avatar`). Picked instead of a photo, which the site never stores; until one is picked, the initial on its colour shows.
+- **Lesson menu** (Lesson board): each way to read the page shows a small working copy of its screen, and it moves (`nb-lm-*` in book.css): the card fan with the giraffe and «أحسنت!», a word glowing under a tapping hand, a memory card turning over, a worksheet, the printed page. All still under reduced motion.
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 
 ## 9. How the site carries it

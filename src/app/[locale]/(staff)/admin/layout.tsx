@@ -15,15 +15,29 @@ const NAV: NavEntry[] = [
   { path: "/admin/design", label: "staff.design", icon: "star" },
   { group: "staff.groupPeople" },
   { path: "/admin/people", label: "staff.people", icon: "profile" },
-  { path: "/admin/settings", label: "staff.platformSettings", icon: "settings" },
+  {
+    path: "/admin/settings",
+    label: "staff.platformSettings",
+    icon: "settings",
+  },
   { group: "staff.groupClass" },
   { path: "/teacher", label: "staff.teacher", icon: "journey" },
 ];
 
-export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
+export default async function AdminLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]/admin">) {
   const { viewer } = await requireStaff((await params).locale, "content.edit");
   return (
-    <StaffShell viewer={{ displayName: viewer.displayName, roleKey: viewer.roleKey }} nav={NAV}>
+    <StaffShell
+      viewer={{
+        displayName: viewer.displayName,
+        roleKey: viewer.roleKey,
+        avatar: viewer.avatar ?? null,
+      }}
+      nav={NAV}
+    >
       {children}
     </StaffShell>
   );

@@ -11,20 +11,41 @@ const NAV: NavEntry[] = [
   { path: "/teacher/settings", label: "staff.settings", icon: "settings" },
 ];
 
-export default async function TeacherLayout({ children, params }: LayoutProps<"/[locale]/teacher">) {
-  const { db, viewer } = await requireStaff((await params).locale, "classrooms.manage");
+export default async function TeacherLayout({
+  children,
+  params,
+}: LayoutProps<"/[locale]/teacher">) {
+  const { db, viewer } = await requireStaff(
+    (await params).locale,
+    "classrooms.manage",
+  );
   // A teacher who works without classes has no classes page in the list (it still opens from settings).
   const on = await classesOn(db, viewer);
   const mine = on
     ? NAV
     : NAV.flatMap((e): NavEntry[] =>
-        "group" in e ? [{ group: "teacher.myReaders" }] : e.path === "/teacher/classes" ? [] : [e],
+        "group" in e
+          ? [{ group: "teacher.myReaders" }]
+          : e.path === "/teacher/classes"
+            ? []
+            : [e],
       );
   const nav = viewer.permissions.includes("content.edit")
-    ? [...mine, { group: "staff.groupPlatform" }, { path: "/admin/overview", label: "staff.admin", icon: "book" }]
+    ? [
+        ...mine,
+        { group: "staff.groupPlatform" },
+        { path: "/admin/overview", label: "staff.admin", icon: "book" },
+      ]
     : mine;
   return (
-    <StaffShell viewer={{ displayName: viewer.displayName, roleKey: viewer.roleKey }} nav={nav}>
+    <StaffShell
+      viewer={{
+        displayName: viewer.displayName,
+        roleKey: viewer.roleKey,
+        avatar: viewer.avatar ?? null,
+      }}
+      nav={nav}
+    >
       <TeacherNoticesHost />
       {children}
     </StaffShell>

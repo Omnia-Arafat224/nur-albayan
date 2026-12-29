@@ -21,7 +21,7 @@ export function StaffShell({
   nav,
   children,
 }: {
-  viewer: { displayName: string; roleKey: string };
+  viewer: { displayName: string; roleKey: string; avatar?: string | null };
   nav: NavEntry[];
   children: React.ReactNode;
 }) {

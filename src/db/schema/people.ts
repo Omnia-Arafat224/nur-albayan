@@ -45,6 +45,8 @@ export const profiles = pgTable("profiles", {
   roleKey: text("role_key")
     .notNull()
     .references(() => roles.key, { onUpdate: "cascade" }),
+  /** The person avatar a teacher, parent or admin picked: a key in seed/people-avatars.json; null shows their initial. */
+  avatar: text("avatar"),
   status: profileStatus("status").notNull().default("active"),
   ...timestamps(),
 }).enableRLS();

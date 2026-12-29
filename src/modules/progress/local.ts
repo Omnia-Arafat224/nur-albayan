@@ -68,7 +68,7 @@ export const draftEntry = z.object({
 export const localProfile = z.object({
   id: z.string(),
   name: z.string(),
-  avatar: z.object({ kind: z.enum(["letter", "icon"]), value: z.string() }),
+  avatar: z.object({ kind: z.enum(["letter", "icon", "asset"]), value: z.string() }),
   colorTokenKey: z.string(),
   createdAt: z.string(),
   records: z.record(z.string(), record).default({}),

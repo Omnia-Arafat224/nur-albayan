@@ -414,7 +414,7 @@ export async function progressSnapshot(db: Db, studentId: string, today = new Da
     id: st.deviceProfileId ?? st.id,
     name: st.displayName,
     avatar:
-      st.avatarKind && st.avatarValue && st.avatarKind !== "asset" && !st.useFirstLetter
+      st.avatarKind && st.avatarValue && !st.useFirstLetter
         ? { kind: st.avatarKind, value: st.avatarValue }
         : { kind: "letter", value: initialOf(st.displayName) },
     colorTokenKey: st.colour ?? "color.blue",

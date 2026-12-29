@@ -342,6 +342,18 @@ export function CardsLesson({
   const record = active(useDevice())?.records[String(lesson.bookPage)];
   const readN = half ? half.n : record?.completedCount ? cards.length : 0;
   const sample = cards.slice(0, 6);
+  // The card on top of the fan: where the reader is, or the first.
+  const focusN = Math.min(readN, Math.max(0, cards.length - 1));
+  const focus = cards[focusN] as (typeof cards)[number];
+  // Three letters (with their marks) of the page's first word, for the memory game's picture.
+  const gameLetters = (() => {
+    const g = sample[0]
+      ? (spoken(sample[0].it.segments)
+          .replace(/\s/g, "")
+          .match(/[^\u064B-\u065F\u0670][\u064B-\u065F\u0670]*/g) ?? [])
+      : [];
+    return [g[0] ?? "", g[1] ?? g[0] ?? "", g[2] ?? g[0] ?? ""];
+  })();
   const goOn = () => {
     session.takeUp();
     show("deck");
@@ -778,34 +790,38 @@ export function CardsLesson({
           <h2 className="nb-lm-ask">{t("cards.howTo")}</h2>
           <div className="nb-lm-ways" role="group" aria-label={t("cards.menu")}>
             {cards.length > 0 && (
-              // The challenge is the page's main step: the one most fit to start with.
+              // The challenge is the page's main step: the one most fit to start with. Its picture is the card
+              // screen itself: a fan of the page's cards, the next one on top, and the giraffe cheering.
               <div className="nb-lm-main" data-tour="lesson-start">
                 <div className="nb-lm-main-text">
                   <span className="nb-lm-best">{t("cards.bestStart")}</span>
-                  <b className="nb-lm-main-title">
-                    {t(half ? "cards.goOn" : "cards.byCard")}
-                  </b>
-                  <small>
-                    {half
-                      ? t("cards.goOnHint", {
-                          n: t.num(half.n),
-                          total: t.num(half.total),
-                        })
-                      : t("cards.byCardHint", { n: cards.length })}
-                  </small>
+                  <b className="nb-lm-main-title">{t("cards.byCard")}</b>
+                  <small>{t("cards.byCardLead", { n: cards.length })}</small>
                   <span className="nb-lm-dots" aria-hidden="true">
                     {cards.map((c, k) => (
-                      <i key={c.it.id} data-done={k < readN ? "" : undefined} />
+                      <i
+                        key={c.it.id}
+                        data-done={k < readN ? "" : undefined}
+                        data-here={k === readN ? "" : undefined}
+                      />
                     ))}
                   </span>
+                  <small>
+                    {t("cards.readOf", {
+                      n: t.num(readN),
+                      total: t.num(cards.length),
+                    })}
+                  </small>
                   <div className="nb-row nb-lm-main-btns">
                     <button
                       type="button"
-                      className="nb-btn nb-btn-yellow nb-btn-big nb-w-auto nb-tr-press"
+                      className="nb-btn nb-btn-yellow nb-btn-big nb-w-auto nb-tr-press nb-lm-cta"
                       onClick={half ? goOn : start}
                     >
-                      {t(half ? "cards.goOn" : "cards.start")}{" "}
-                      <Icon name="forward" size={22} />
+                      <Icon name="play" size={20} />
+                      {half
+                        ? t("cards.goOnFrom", { n: t.num(half.n + 1) })
+                        : t("cards.start")}
                     </button>
                     {half && (
                       <button
@@ -818,27 +834,70 @@ export function CardsLesson({
                     )}
                   </div>
                 </div>
-                {/* A stack of cards with the page's first word on top, so the mode reads as "card by card". */}
-                <div className="nb-lm-stack" aria-hidden="true">
-                  <span className="nb-lm-stack-back" />
-                  <span className="nb-lm-stack-mid" />
-                  <span className="nb-lm-stack-top">
-                    {sample[0] && (
+                <div className="nb-lm-fan" aria-hidden="true">
+                  {[2, 1].map((back) => {
+                    const c = cards[Math.min(cards.length - 1, focusN + back)];
+                    return (
+                      <span
+                        key={back}
+                        className="nb-lm-fan-card"
+                        data-back={back}
+                      >
+                        <small>
+                          {t("cards.progress", {
+                            n: t.num(Math.min(cards.length, focusN + back + 1)),
+                            total: t.num(cards.length),
+                          })}
+                        </small>
+                        <span className="nb-lm-fan-word">
+                          <Word
+                            segments={c.it.segments}
+                            card={c.it.card}
+                            kind={c.kind}
+                          />
+                        </span>
+                      </span>
+                    );
+                  })}
+                  <span className="nb-lm-fan-card nb-lm-fan-top">
+                    <span className="nb-lm-fan-head">
+                      <small>
+                        {t("cards.progress", {
+                          n: t.num(focusN + 1),
+                          total: t.num(cards.length),
+                        })}
+                      </small>
+                      <span className="nb-lm-fan-sound">
+                        <Icon name="sound" size={16} />
+                      </span>
+                    </span>
+                    <span className="nb-lm-fan-disc">
                       <Word
-                        segments={sample[0].it.segments}
-                        card={sample[0].it.card}
-                        kind={sample[0].kind}
+                        segments={focus.it.segments}
+                        card={focus.it.card}
+                        kind={focus.kind}
                       />
-                    )}
+                    </span>
+                    <span className="nb-lm-fan-btns">
+                      <span data-ok="">
+                        {t(solo ? "cards.readIt" : "lesson.right")}
+                      </span>
+                      {!solo && <span>{t("lesson.again")}</span>}
+                    </span>
                   </span>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
-                  <img
-                    src="/clay/giraffe.svg"
-                    alt=""
-                    width={96}
-                    height={96}
-                    className="nb-lm-stack-pal"
-                  />
+                  <i className="nb-lm-tw" data-n="1" />
+                  <i className="nb-lm-tw" data-n="2" />
+                  <i className="nb-lm-tw" data-n="3" />
+                  <span className="nb-lm-peek">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
+                    <img
+                      src="/clay/giraffe.svg"
+                      alt=""
+                      width={104}
+                      height={104}
+                    />
+                    <span className="nb-lm-bubble">{t("cards.wellDone")}</span>
+                  </span>
                 </div>
               </div>
             )}
@@ -847,21 +906,54 @@ export function CardsLesson({
               className="nb-lm-way nb-tr-press"
               onClick={() => show("page")}
             >
+              {/* The interactive page: the page's words as in the book, one glowing under a tapping hand. */}
               <span
                 className="nb-lm-pic nb-lm-pic-page"
                 aria-hidden="true"
                 dir="rtl"
               >
-                {sample.slice(0, 4).map((c) => (
-                  <span key={c.it.id} className="nb-lm-chip">
-                    <Word
-                      segments={c.it.segments}
-                      card={c.it.card}
-                      kind={c.kind}
-                      readable
-                    />
-                  </span>
-                ))}
+                <span className="nb-lm-mini-head" lang="ar">
+                  {lesson.lessonTag && (
+                    <span className="nb-lm-mini-tag">{lesson.lessonTag}</span>
+                  )}
+                  <b>{lesson.title}</b>
+                </span>
+                <span className="nb-lm-mini-words">
+                  {sample.slice(0, 4).map((c, k) => (
+                    <span
+                      key={c.it.id}
+                      className="nb-lm-chip"
+                      data-on={k === 0 ? "" : undefined}
+                    >
+                      <Word
+                        segments={c.it.segments}
+                        card={c.it.card}
+                        kind={c.kind}
+                        readable
+                      />
+                      {k === 0 && (
+                        <>
+                          <span className="nb-lm-chip-sound">
+                            <Icon
+                              name="sound"
+                              size={14}
+                              colours={{
+                                fill: "color.surface",
+                                line: "color.surface",
+                              }}
+                            />
+                          </span>
+                          <span className="nb-lm-tap">
+                            <Icon name="hand" size={30} />
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  ))}
+                </span>
+                <span className="nb-lm-pic-badge" data-tone="purple">
+                  {t("cards.tapHear")}
+                </span>
               </span>
               <b>{t("cards.fullPage")}</b>
               <small>{t("cards.fullPageHint")}</small>
@@ -872,29 +964,36 @@ export function CardsLesson({
                 className="nb-lm-way nb-tr-press"
                 data-tour="lesson-more"
               >
+                {/* The memory game: letters of the page's first word, one card turning over, a matched pair. */}
                 <span
                   className="nb-lm-pic nb-lm-pic-games"
                   aria-hidden="true"
                   dir="rtl"
                   lang="ar"
                 >
-                  {Array.from(
-                    sample[0]
-                      ? spoken(sample[0].it.segments).replace(
-                          /[\s\u064B-\u065F\u0670]/g,
-                          "",
-                        )
-                      : "",
-                  )
-                    .slice(0, 5)
-                    .map((ch, k) => (
-                      <span key={k} data-on={k === 1 ? "" : undefined}>
-                        {ch}
-                      </span>
-                    ))}
-                  <span data-on="">
-                    <Icon name="star" size={22} />
+                  <span className="nb-lm-mem" data-tone="a">
+                    {gameLetters[0]}
                   </span>
+                  <span className="nb-lm-mem nb-lm-mem-flip">
+                    <Icon
+                      name="star"
+                      size={20}
+                      colours={{
+                        fill: "color.surface",
+                        line: "color.pill.pink.line",
+                      }}
+                    />
+                  </span>
+                  <span className="nb-lm-mem" data-tone="b">
+                    {gameLetters[1]}
+                  </span>
+                  <span className="nb-lm-mem" data-pair="" data-tone="a">
+                    {gameLetters[2]}
+                  </span>
+                  <span className="nb-lm-mem" data-pair="" data-tone="a">
+                    {gameLetters[2]}
+                  </span>
+                  <span className="nb-lm-mem nb-lm-mem-back" />
                 </span>
                 <b>{t("lesson.wordGames")}</b>
                 <small>{t("cards.gamesHint")}</small>
@@ -905,10 +1004,21 @@ export function CardsLesson({
                 href={t.href(`/cards/${lesson.bookPage}/worksheet`)}
                 className="nb-lm-way nb-tr-press"
               >
+                {/* The worksheet: a printed sheet with the page's words and a line to write each, the last to trace. */}
                 <span className="nb-lm-pic nb-lm-pic-sheet" aria-hidden="true">
                   <span className="nb-lm-sheet" dir="rtl">
-                    {sample.slice(0, 3).map((c) => (
-                      <span key={c.it.id} className="nb-lm-sheet-row">
+                    <span className="nb-lm-sheet-head">
+                      <b>
+                        {t("cards.sheetOf", { page: t.num(lesson.bookPage) })}
+                      </b>
+                      <span>{t("cards.sheetName")}</span>
+                    </span>
+                    {sample.slice(1, 4).map((c, k) => (
+                      <span
+                        key={c.it.id}
+                        className="nb-lm-sheet-row"
+                        data-trace={k === 2 ? "" : undefined}
+                      >
                         <Word
                           segments={c.it.segments}
                           card={c.it.card}

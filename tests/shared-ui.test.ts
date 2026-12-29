@@ -37,7 +37,8 @@ const rules: { what: string; marker: string; owners: string[]; use: string }[] =
   {
     what: "the right/again pair",
     marker: 't("lesson.again")',
-    owners: ["components/app/keys.tsx"],
+    // The lesson menu draws a picture of a card with its two buttons (hidden from screen readers), not buttons.
+    owners: ["components/app/keys.tsx", "components/screens/cards-lesson.tsx"],
     use: "GradeButtons or ReadGrade",
   },
   {

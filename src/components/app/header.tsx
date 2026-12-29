@@ -10,6 +10,8 @@ import { active, totalStars } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
 
 import { initialOf } from "@/lib/initial";
+import { avatarImage } from "@/modules/avatars";
+import { AdultAvatarDialog } from "./avatar-picker";
 
 import { lastStaff, rememberStaff, signOut, useMe } from "./account";
 import { useApp, useT } from "./app-data";
@@ -39,7 +41,11 @@ const TABS = [CARDS, ...STUDENT];
  * chip that picks the student they read with and their account (signing out). On narrow screens the two sections
  * drop to a second row. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
  */
-export function Header({ viewer }: { viewer?: { displayName: string; roleKey: string } } = {}) {
+export function Header({
+  viewer,
+}: {
+  viewer?: { displayName: string; roleKey: string; avatar?: string | null };
+} = {}) {
   const { locale } = useApp();
   const t = useT();
   const path = usePathname();
@@ -56,20 +62,37 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
   const asked = account?.viewer;
   // While the account is being asked (on every screen change), the teacher last seen is still the one signed in.
   const staff = viewer
-    ? { name: viewer.displayName, roleKey: viewer.roleKey }
+    ? {
+        name: viewer.displayName,
+        roleKey: viewer.roleKey,
+        avatar: viewer.avatar ?? null,
+      }
     : asked?.staff
-      ? { name: asked.name, roleKey: asked.roleKey }
+      ? {
+          name: asked.name,
+          roleKey: asked.roleKey,
+          avatar: asked.avatar ?? null,
+        }
       : account === null
         ? lastStaff()
         : null;
   const staffName = staff?.name ?? null;
   const staffRole = staff?.roleKey ?? null;
+  const staffAvatar = staff?.avatar ?? null;
   useEffect(() => {
     if (account !== null || viewer)
-      rememberStaff(staffName && staffRole ? { name: staffName, roleKey: staffRole } : null);
-  }, [account, viewer, staffName, staffRole]);
+      rememberStaff(
+        staffName && staffRole
+          ? { name: staffName, roleKey: staffRole, avatar: staffAvatar }
+          : null,
+      );
+  }, [account, viewer, staffName, staffRole, staffAvatar]);
   // The dashboard is a tab of its own: the admin's area, or the teacher's.
-  const dashboard = staff ? (staff.roleKey === "admin" ? "/admin" : "/teacher") : null;
+  const dashboard = staff
+    ? staff.roleKey === "admin"
+      ? "/admin"
+      : "/teacher"
+    : null;
   const inDashboard = /^\/(teacher|admin)(\/|$)/.test(rest);
   const router = useRouter();
   const inStudent = STUDENT.includes(current as (typeof STUDENT)[number]);
@@ -92,7 +115,12 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
           data-tour="cards-tab"
           aria-current={current === CARDS ? "page" : undefined}
         >
-          <Icon name={CARDS.icon} size={22} tone={current === CARDS ? undefined : "gray"} colours={current === CARDS ? ON_ACTION : undefined} />
+          <Icon
+            name={CARDS.icon}
+            size={22}
+            tone={current === CARDS ? undefined : "gray"}
+            colours={current === CARDS ? ON_ACTION : undefined}
+          />
           <span>{t(CARDS.key)}</span>
         </Link>
         {staff && dashboard && (
@@ -102,18 +130,33 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
             data-tour="dashboard-tab"
             aria-current={inDashboard ? "page" : undefined}
           >
-            <Icon name="tools" size={22} tone={inDashboard ? undefined : "gray"} colours={inDashboard ? ON_ACTION : undefined} />
-            <span>{t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}</span>
+            <Icon
+              name="tools"
+              size={22}
+              tone={inDashboard ? undefined : "gray"}
+              colours={inDashboard ? ON_ACTION : undefined}
+            />
+            <span>
+              {t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}
+            </span>
           </Link>
         )}
         {/* On a teacher's device the "Student" sections are the picked student's, named so; with none picked, none. */}
         {(!staff || me) && (
           <Dropdown
-            label={staff && me ? t("nav.studentOf", { name: me.name }) : t("nav.studentMenu")}
+            label={
+              staff && me
+                ? t("nav.studentOf", { name: me.name })
+                : t("nav.studentMenu")
+            }
             className={`nb-hd-menu${inStudent ? " on" : ""}`}
             trigger={
               <>
-                <Icon name="profile" size={22} tone={inStudent ? undefined : "gray"} />
+                <Icon
+                  name="profile"
+                  size={22}
+                  tone={inStudent ? undefined : "gray"}
+                />
                 <span>{staff && me ? me.name : t("nav.student")}</span>
                 {!hideScores && (
                   <span className="nb-hd-stars">
@@ -121,7 +164,9 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
                     <b aria-hidden="true">
                       <Num n={stars} />
                     </b>
-                    <span className="nb-sr-only">{t("nav.starsN", { n: t.num(stars) })}</span>
+                    <span className="nb-sr-only">
+                      {t("nav.starsN", { n: t.num(stars) })}
+                    </span>
                   </span>
                 )}
               </>
@@ -132,9 +177,14 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
                   ...STUDENT.map((x) => ({
                     key: x.key,
                     // For a teacher the menu bears the student's name: "Words", not "My words".
-                    label: t(staff && x.key !== "nav.games" ? `${x.key}Staff` : x.key),
+                    label: t(
+                      staff && x.key !== "nav.games" ? `${x.key}Staff` : x.key,
+                    ),
                     icon: <Icon name={x.icon} size={22} />,
-                    hint: x.path === "/badges" && !hideScores ? t("nav.starsN", { n: t.num(stars) }) : undefined,
+                    hint:
+                      x.path === "/badges" && !hideScores
+                        ? t("nav.starsN", { n: t.num(stars) })
+                        : undefined,
                     current: x === current,
                     onSelect: () => router.push(t.href(x.path)),
                   })),
@@ -181,8 +231,12 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
         {staff ? (
           <>
             {/* Picking a student in the dashboard opens the book, where their next page waits. */}
-            <ReaderChip onPicked={inDashboard ? () => router.push(t.href("/cards")) : undefined} />
-            <AccountMenu name={staff.name} />
+            <ReaderChip
+              onPicked={
+                inDashboard ? () => router.push(t.href("/cards")) : undefined
+              }
+            />
+            <AccountMenu name={staff.name} avatar={staff.avatar ?? null} />
           </>
         ) : (
           <Link
@@ -202,48 +256,96 @@ export function Header({ viewer }: { viewer?: { displayName: string; roleKey: st
   );
 }
 
-/** A teacher's or admin's account in the header: their initial and name, and signing out. */
-function AccountMenu({ name }: { name: string }) {
+/** A teacher's or admin's account in the header: their avatar (or initial) and name, picking the avatar, and signing out. */
+function AccountMenu({
+  name,
+  avatar,
+}: {
+  name: string;
+  avatar: string | null;
+}) {
   const t = useT();
+  // The picked avatar shows at once; the account is told in the background.
+  const [face, setFace] = useState(avatar);
+  const [picking, setPicking] = useState(false);
+  // A new avatar from the account (another screen asked again) replaces the one shown.
+  const [seen, setSeen] = useState(avatar);
+  if (seen !== avatar) {
+    setSeen(avatar);
+    setFace(avatar);
+  }
   // A full load of the book after signing out: every part of the screen then starts as a visitor's.
   const leave = async () => {
     await signOut();
     window.location.assign(t.href("/cards"));
   };
   return (
-    <Dropdown
-      label={t("staff.account")}
-      className="nb-hd-menu nb-hd-account"
-      title={name}
-      trigger={
-        <>
-          <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
-            <span className="nb-avatar-letter">{initialOf(name)}</span>
-          </span>
-          <span className="nb-hd-menu-word">{name}</span>
-        </>
-      }
-      groups={[
-        {
-          items: [
-            {
-              key: "out",
-              label: t("staff.signOut"),
-              icon: <Icon name="back" size={22} />,
-              onSelect: () => void leave(),
-            },
-          ],
-        },
-      ]}
-    />
+    <>
+      <Dropdown
+        label={t("staff.account")}
+        className="nb-hd-menu nb-hd-account"
+        title={name}
+        trigger={
+          <>
+            <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
+              {face ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a small local SVG
+                <img
+                  className="nb-avatar-person"
+                  src={avatarImage(face)}
+                  alt=""
+                />
+              ) : (
+                <span className="nb-avatar-letter">{initialOf(name)}</span>
+              )}
+            </span>
+            <span className="nb-hd-menu-word">{name}</span>
+          </>
+        }
+        groups={[
+          {
+            items: [
+              {
+                key: "face",
+                label: t("avatar.mine"),
+                icon: <Icon name="profile" size={22} />,
+                onSelect: () => setPicking(true),
+              },
+              {
+                key: "out",
+                label: t("staff.signOut"),
+                icon: <Icon name="back" size={22} />,
+                onSelect: () => void leave(),
+              },
+            ],
+          },
+        ]}
+      />
+      {picking && (
+        <AdultAvatarDialog
+          value={face}
+          onPick={setFace}
+          onClose={() => setPicking(false)}
+        />
+      )}
+    </>
   );
 }
 
 /** The book's name and logo, linking home. */
-export function Brand({ href = "/cards", className }: { href?: string; className?: string }) {
+export function Brand({
+  href = "/cards",
+  className,
+}: {
+  href?: string;
+  className?: string;
+}) {
   const t = useT();
   return (
-    <Link href={t.href(href)} className={`nb-hd-brand${className ? ` ${className}` : ""}`}>
+    <Link
+      href={t.href(href)}
+      className={`nb-hd-brand${className ? ` ${className}` : ""}`}
+    >
       <span className="nb-hd-logo">
         <Icon name="book" size={26} />
       </span>
@@ -264,7 +366,8 @@ export function HelpMenu() {
   const others = locales.filter((l) => l.code !== locale.code);
   const [reporting, setReporting] = useState(false);
   // The projector board fills the screen and has no bar; the administrator may switch reports off.
-  const canReport = !/\/board(\/|$)/.test(path) && catalog.settings["issues.enabled"] !== false;
+  const canReport =
+    !/\/board(\/|$)/.test(path) && catalog.settings["issues.enabled"] !== false;
   return (
     <>
       <Dropdown
@@ -323,7 +426,7 @@ export function HelpMenu() {
   );
 }
 
-/** The learner's letter tile (or book icon) in their colour, with the level badge. */
+/** The learner's letter tile, book icon or person avatar in their colour, with the level badge. */
 export function Avatar({
   profile,
   level,
@@ -346,6 +449,13 @@ export function Avatar({
     >
       {!profile ? (
         <Icon name="profile" size={big ? 40 : 26} tone="sky" />
+      ) : profile.avatar.kind === "asset" ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a small local SVG
+        <img
+          className="nb-avatar-person"
+          src={avatarImage(profile.avatar.value)}
+          alt=""
+        />
       ) : profile.avatar.kind === "icon" ? (
         <Icon name={profile.avatar.value} size={big ? 40 : 24} />
       ) : (

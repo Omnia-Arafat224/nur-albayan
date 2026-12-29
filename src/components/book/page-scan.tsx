@@ -39,6 +39,7 @@ export function PageScanTile({ page, look }: { page: number; look?: "way" }) {
           <span className="nb-lm-pic nb-lm-pic-scan" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={pageScan(page, true)!} alt="" />
+            <span className="nb-lm-pic-badge">{t("scan.asPrinted")}</span>
           </span>
           <b>{t("scan.open")}</b>
           <small>{t("scan.hint")}</small>

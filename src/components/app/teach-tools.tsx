@@ -4,15 +4,17 @@ import { markStart } from "@/components/app/tour";
 import { ToolsTour } from "@/components/app/tours";
 import { track } from "@/components/app/usage";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import { freehand, freshCanvas } from "@/components/book/freehand";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_ACTION } from "@/components/book/icon";
 import { useToolCursor } from "@/components/book/tool-cursor";
 import { tokenVar } from "@/components/book/word";
 import { TrafficLight } from "./traffic-light";
+import { openTimer, useTimerState } from "./timer-store";
 import { usePresent } from "./present";
+import { isVowelled, joinsNext, syllables } from "@/modules/teach/syllables";
 import { TEACH_TOOLS, type TeachTool, type TeachToolsView } from "@/modules/teach/tools";
 import { cssVar } from "@/modules/theme/css";
 import { opening } from "@/components/app/opening";
@@ -23,6 +25,10 @@ const INKS = ["color.red", "color.blue", "color.green.deep", "color.purple.deep"
 const WIDTHS = [4, 9] as const;
 /** The highlighter's thin and thick widths. */
 const HIGHLIGHTS = [16, 28] as const;
+/** The sizes of written text, in CSS pixels, stepped through by its two buttons. */
+const SIZES = [24, 34, 46, 64, 88] as const;
+/** The two colours a word's syllables take turns in, as on the book's pages. */
+const TURNS = ["color.red", "color.blue"] as const;
 const LASER_MS = 900;
 /** Room left around a lit or marked word, in CSS pixels. */
 const PAD = 6;
@@ -40,16 +46,20 @@ type Tool = TeachTool | "pointer" | "select";
 type Anchor = "book" | "main";
 const UNITS = 1000;
 const ANCHOR: Record<Anchor, string> = { book: ".nb-book", main: "main" };
+/** The blank board while it is open. */
+const blankBoard = () => document.querySelector(".nb-blank");
 /** An anchor on the screen now: its top-left corner (screen pixels) and screen pixels per unit. */
 type Frame = { x: number; y: number; k: number };
 function frameOf(a: Anchor): Frame | null {
-  const r = document.querySelector(ANCHOR[a])?.getBoundingClientRect();
+  // The blank board lies over the page: what is written on it is kept in its own units.
+  const r = (blankBoard() ?? document.querySelector(ANCHOR[a]))?.getBoundingClientRect();
   if (r && r.width >= 1) return { x: r.left, y: r.top, k: r.width / UNITS };
   // A screen with no main content: the document itself, one unit to a pixel.
   return a === "main" ? { x: -window.scrollX, y: -window.scrollY, k: 1 } : null;
 }
 /** The anchor under a point of the screen: the book page when the point is on it. */
 function anchorAt(cx: number, cy: number): Anchor {
+  if (blankBoard()) return "main";
   const r = document.querySelector(ANCHOR.book)?.getBoundingClientRect();
   return r && r.width && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom ? "book" : "main";
 }
@@ -95,8 +105,22 @@ type Box = Pinned & {
   x2: number;
   y2: number;
 };
-/** Written text: `x` is where its lines start, their right end in Arabic (`dir` "rtl") and their left end otherwise. */
-type Text = Pinned & { t: "text"; ink: string; size: number; x: number; y: number; s: string; dir?: "rtl" | "ltr" };
+/**
+ * Written text: `x` is where its lines start, their right end in Arabic (`dir` "rtl") and their left end otherwise.
+ * `book` is text in the book's own font (older drawings are in the site's), `vowels` text whose syllables take turns
+ * in the book's two colours.
+ */
+type Text = Pinned & {
+  t: "text";
+  ink: string;
+  size: number;
+  x: number;
+  y: number;
+  s: string;
+  dir?: "rtl" | "ltr";
+  book?: boolean;
+  vowels?: boolean;
+};
 /** A curtain: an opaque cover over part of the page, pulled open edge by edge. Kept with l < r and t < b. */
 type Cover = Pinned & { t: "cover"; l: number; top: number; r: number; b: number };
 /** A word coloured in, like a highlighter pen over it (page coordinates). */
@@ -105,11 +129,30 @@ type Mark = Pinned & { t: "mark"; ink: string; l: number; top: number; r: number
 type Area = { l: number; top: number; r: number; b: number };
 type Shape = Line | Box | Text | Cover | Mark;
 type Edge = "l" | "top" | "r" | "b";
-type Shape3 = Box["t"];
-const SHAPES: Shape3[] = ["arrow", "square", "ellipse"];
-const isShape = (x: Tool): x is Shape3 => (SHAPES as Tool[]).includes(x);
 /** The tools that draw in a colour: the colours and the line width show only while one of them is in hand. */
 const INKED: Tool[] = ["pen", "highlighter", "arrow", "square", "ellipse", "text", "mark"];
+
+/** The tools that stand in the bar itself, in its order. */
+const MAIN: Tool[] = ["pen", "highlighter", "select", "text", "eraser"];
+
+/** Whether the bar stands open, kept on this device. Until the teacher says, it is open where the screen has room. */
+const OPEN_KEY = "nur-albayan.teach.open";
+function openAtFirst(): boolean {
+  try {
+    const kept = window.localStorage.getItem(OPEN_KEY);
+    if (kept) return kept === "1";
+  } catch {
+    // Private mode: as on a first visit.
+  }
+  return window.matchMedia("(min-width: 1024px)").matches;
+}
+function keepOpen(on: boolean) {
+  try {
+    window.localStorage.setItem(OPEN_KEY, on ? "1" : "0");
+  } catch {
+    // Private mode: the choice lasts for this screen only.
+  }
+}
 
 const ICON: Record<Tool, string> = {
   pointer: "pointer",
@@ -173,15 +216,49 @@ function saveShapes(path: string, shapes: Shape[]) {
 }
 
 const colour = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(cssVar(token)).trim();
-const fontOf = (size: number) => `700 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+const bookFamily = () => getComputedStyle(document.documentElement).getPropertyValue("--nb-font-naskh").trim();
+const fontOf = (size: number, book?: boolean) =>
+  `700 ${size}px ${(book && bookFamily()) || getComputedStyle(document.body).fontFamily}`;
+/** A text's line height as a share of its size: the book's font needs room for the marks over and under a letter. */
+const lineOf = (s: { book?: boolean }) => (s.book ? 1.7 : 1.3);
+/** An invisible joiner: a piece of a word measured with it keeps the form it has inside the word. */
+const JOIN = "\u200D";
+
+/** One line in the book's font: its syllables in turn in the two colours, or whole in its ink. */
+function paintBookLine(ctx: CanvasRenderingContext2D, s: Text, line: string, top: number) {
+  const m = ctx.measureText(line);
+  const up = m.fontBoundingBoxAscent;
+  const y = top + (lineOf(s) * s.size - up - m.fontBoundingBoxDescent) / 2 + up;
+  if (!s.vowels || !isVowelled(line)) return ctx.fillText(line, s.x, y);
+  // The line is drawn whole once for each syllable and shown only where that syllable is, so its letters stay joined.
+  const parts = syllables(line);
+  const way = s.dir === "rtl" ? -1 : 1;
+  const far = s.size;
+  let before = "";
+  let from = 0;
+  parts.forEach((p, i) => {
+    before += p.s;
+    const to = i === parts.length - 1 ? m.width : ctx.measureText(before + (joinsNext(before) ? JOIN : "")).width;
+    const a = s.x + way * (i ? from : -far);
+    const b = s.x + way * (i === parts.length - 1 ? to + far : to);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(Math.min(a, b), top - s.size, Math.abs(b - a), s.size * 4);
+    ctx.clip();
+    ctx.fillStyle = colour(p.turn < 0 ? s.ink : TURNS[p.turn]);
+    ctx.fillText(line, s.x, y);
+    ctx.restore();
+    from = to;
+  });
+}
 
 /** The box a text covers (its anchor's units): it runs left of its point in Arabic, right of it otherwise. */
 function textBox(s: Text, ctx: CanvasRenderingContext2D): Area {
-  ctx.font = fontOf(s.size);
+  ctx.font = fontOf(s.size, s.book);
   const lines = s.s.split("\n");
   const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
   const l = s.dir === "rtl" ? s.x - w : s.x;
-  return { l, top: s.y, r: l + w, b: s.y + lines.length * s.size * 1.3 };
+  return { l, top: s.y, r: l + w, b: s.y + lines.length * s.size * lineOf(s) };
 }
 
 function paint(ctx: CanvasRenderingContext2D, s: Shape, done = true) {
@@ -238,12 +315,16 @@ function paint(ctx: CanvasRenderingContext2D, s: Shape, done = true) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   if (s.t === "text") {
-    ctx.font = fontOf(s.size);
-    ctx.textBaseline = "top";
+    ctx.font = fontOf(s.size, s.book);
+    ctx.textBaseline = s.book ? "alphabetic" : "top";
     // Set outright: the canvas would otherwise take the page's direction, while the box round it is reckoned here.
     ctx.direction = s.dir ?? "ltr";
     ctx.textAlign = s.dir === "rtl" ? "right" : "left";
-    s.s.split("\n").forEach((line, i) => ctx.fillText(line, s.x, s.y + i * s.size * 1.3));
+    s.s.split("\n").forEach((line, i) => {
+      const top = s.y + i * s.size * lineOf(s);
+      if (s.book) paintBookLine(ctx, s, line, top);
+      else ctx.fillText(line, s.x, top);
+    });
     return;
   }
   if (s.t === "pen" || s.t === "highlighter") {
@@ -544,12 +625,46 @@ type Typing = {
   value?: string;
   ink?: string;
   size?: number;
+  book?: boolean;
+  vowels?: boolean;
 };
 /** The room between a typing box's edge and its text (border and padding), so the text stays where it was typed. */
 const TYPE_IN = { x: 8, y: 4 };
 
 /** The grip at a chosen shape's corner that resizes it, in screen pixels. */
 const HANDLE = 14;
+
+type BtnMore = { tip?: string; keys?: string; on?: boolean; opens?: boolean; off?: boolean; tour?: string };
+
+/** One button of the bar or of its panel: `on` for a tool in hand, `opens` for one that opens a panel. */
+function TeachBtn({
+  icon,
+  label,
+  onClick,
+  tip,
+  keys,
+  on,
+  opens,
+  off,
+  tour,
+}: BtnMore & { icon: string; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="nb-teach-btn"
+      data-tour={tour}
+      aria-pressed={on}
+      aria-expanded={opens}
+      title={tip ?? label}
+      aria-label={label}
+      aria-keyshortcuts={keys}
+      disabled={off}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={24} colours={on ? ON_ACTION : undefined} />
+    </button>
+  );
+}
 
 /**
  * Teaching tools in a side bar, like a video call's annotation: a teacher or an admin writes, highlights,
@@ -563,14 +678,23 @@ export function TeachTools() {
   const pathname = usePathname();
   // Each screen keeps its own drawings, and within a lesson each stage and card its own.
   const scope = useTeachScope();
-  const path = scope ? `${pathname}#${scope}` : pathname;
+  // The blank board has its own drawings too, one board for each screen; another screen puts it away.
+  const [blankOn, setBlankOn] = useState<string | null>(null);
+  const blank = blankOn === pathname;
+  const path = blank ? `${pathname}#blank` : scope ? `${pathname}#${scope}` : pathname;
   const [view, setView] = useState<TeachToolsView | null>(null);
   const [open, setOpen] = useState(false);
   const [tool, setTool] = useState<Tool>("pointer");
   const [ink, setInk] = useState<string>(INKS[0]);
-  /** The shape the shapes button takes up again: the last one used. */
-  const [lastShape, setLastShape] = useState<Shape3>("arrow");
   const [width, setWidth] = useState<number>(WIDTHS[0]);
+  /** Written text: its size, and whether its syllables take the book's two colours. */
+  const [size, setSize] = useState<number>(SIZES[2]);
+  const [vowels, setVowels] = useState(true);
+  /** The small panel open beside the bar, if any. */
+  const [panel, setPanel] = useState<"ink" | "more" | "light" | null>(null);
+  /** The bar was opened by hand on this visit: only then does its first tour start. */
+  const [asked, setAsked] = useState(false);
+  const timer = useTimerState();
   // This page's drawings as last left here (the canvas is drawn only in the browser, so the server's empty list
   // never shows).
   const [shapes, setShapes] = useState<Shape[]>(() => (typeof window === "undefined" ? [] : loadShapes(path)));
@@ -618,7 +742,10 @@ export function TeachTools() {
         .then(setView)
         .catch(() => setView(null));
     // First with the page's opening request; after a change (the teacher's own choice), on its own.
-    void opening<TeachToolsView>("teachTools", "/api/v1/me/teach-tools").then(setView);
+    void opening<TeachToolsView>("teachTools", "/api/v1/me/teach-tools").then((v) => {
+      setView(v);
+      setOpen(openAtFirst());
+    });
     window.addEventListener("nb-teach-tools", load);
     return () => window.removeEventListener("nb-teach-tools", load);
   }, []);
@@ -843,6 +970,8 @@ export function TeachTools() {
           value: s.s,
           ink: s.ink,
           size: s.size * f.k,
+          book: s.book,
+          vowels: s.vowels,
         });
         return;
       }
@@ -1133,7 +1262,9 @@ export function TeachTools() {
         a,
         dir: box.dir,
         ink,
-        size: (width === WIDTHS[0] ? 24 : 36) / scaleOf(a),
+        size: size / scaleOf(a),
+        book: true,
+        vowels,
         x: p.x,
         y: p.y,
         s: text,
@@ -1171,11 +1302,14 @@ export function TeachTools() {
     commit(shapes.map((s, i) => (i === chosen ? mapShape(s, (x, y) => [x + dx / k, y + dy / k]) : s)));
   };
   const usable = (x: Tool) => x === "pointer" || x === "select" || tools.includes(x as TeachTool);
-  const pick = (x: Tool) => {
+  const pick = (next: Tool) => {
+    // The tool in hand, pressed again, is put down: the page's own buttons work once more.
+    const x = next === tool ? "pointer" : next;
+    markStart("tools");
     setTool(x);
+    setPanel(null);
     if (x !== "select") setSel(null);
     if (x !== "pointer") track(`teach.${x}`);
-    if (isShape(x)) setLastShape(x);
   };
 
   // While the bar is open: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes, one letter takes each tool, Esc lets
@@ -1205,7 +1339,9 @@ export function TeachTools() {
     else if (mod || e.altKey) done = false;
     else if (e.key === "Escape") {
       if (chosen !== null) setSel(null);
+      else if (panel) setPanel(null);
       else if (active !== "pointer") setTool("pointer");
+      else if (blank) setBlankOn(null);
       else done = false;
     } else if (chosen !== null && (e.key === "Delete" || e.key === "Backspace")) removeChosen();
     else if (chosen !== null && arrows[e.key]) {
@@ -1228,34 +1364,62 @@ export function TeachTools() {
 
   if (!view?.enabled || !tools.length) return null;
 
+  const toggleOpen = (on: boolean) => {
+    setOpen(on);
+    setPanel(null);
+    keepOpen(on);
+    if (on) {
+      setAsked(true);
+      markStart("tools");
+    } else {
+      setTool("pointer");
+      setBlankOn(null);
+    }
+  };
+  const openBlank = () => {
+    setPanel(null);
+    if (blank) return setBlankOn(null);
+    setBlankOn(pathname);
+    if (active === "pointer" && tools.includes("pen")) setTool("pen");
+    track("teach.blank");
+  };
+
   /** A tool's name with its key, for the button's tooltip. */
   const keyed = (label: string, key?: string) => (key ? `${label} (${key.toUpperCase()})` : label);
-  const tool3 = (x: Tool) => (
-    <button
-      key={x}
-      type="button"
-      className="nb-teach-btn"
-      data-tour={x === "curtain" ? "teach-curtain" : undefined}
-      aria-pressed={active === x}
-      title={keyed(
-        t.has(`teach.hint.${x}`) ? t(`teach.hint.${x}`) : t(`teach.tool.${x}`),
-        x === "pointer" ? "Esc" : KEYS[x],
-      )}
-      aria-label={t(`teach.tool.${x}`)}
-      aria-keyshortcuts={x === "pointer" ? "Escape" : KEYS[x]?.toUpperCase()}
-      onClick={() => pick(x)}
-    >
-      <Icon name={ICON[x]} size={24} />
-    </button>
+  const btn = (icon: string, label: string, onClick: () => void, more: BtnMore = {}) => (
+    <TeachBtn key={label} icon={icon} label={label} onClick={onClick} {...more} />
   );
-  // The bar's order, with the shapes the site and the teacher keep folded into one place (where the first was).
-  const shapes3 = tools.filter(isShape);
-  const bar: (Tool | "shapes")[] = (["pointer", "select", ...tools] as Tool[]).flatMap((x) =>
-    !isShape(x) ? [x] : x === shapes3[0] ? (["shapes"] as const) : [],
-  );
+  const tool3 = (x: Tool) =>
+    btn(ICON[x], t(`teach.tool.${x}`), () => pick(x), {
+      tip: keyed(t.has(`teach.hint.${x}`) ? t(`teach.hint.${x}`) : t(`teach.tool.${x}`), KEYS[x]),
+      keys: KEYS[x]?.toUpperCase(),
+      on: active === x,
+    });
+  // The five tools of every lesson stand in the bar; the others wait in its "more" panel.
+  const others = tools.filter((x) => !MAIN.includes(x));
+  const inPanel = others.includes(active as TeachTool);
+  const inked = INKED.includes(active);
+  const flip = (p: "ink" | "more" | "light") => setPanel(panel === p ? null : p);
+  const step = (d: 1 | -1) => setSize(SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size as 24) + d))]);
+  // The size and colour buttons change the text being written: pressing them must not end it.
+  const keepTyping = (e: ReactMouseEvent) => {
+    if (typing) e.preventDefault();
+  };
+  const beside = panel ?? (chosen !== null ? "chosen" : active === "text" ? "text" : null);
 
   return (
     <>
+      {blank && (
+        <>
+          <div className="nb-blank" />
+          <div className="nb-blank-bar" role="region" aria-label={t("teach.blank")}>
+            <b>{t("teach.blank")}</b>
+            <button type="button" className="nb-btn nb-btn-ok nb-w-auto" onClick={() => setBlankOn(null)}>
+              {t("teach.blankExit")}
+            </button>
+          </div>
+        </>
+      )}
       <canvas
         ref={canvas}
         className="nb-teach-canvas"
@@ -1270,7 +1434,7 @@ export function TeachTools() {
       {typing && (
         <textarea
           ref={typeBox}
-          className="nb-teach-type"
+          className={`nb-teach-type${typing.value === undefined || typing.book ? " book" : ""}`}
           // A new box for each click, so it opens with its own text and takes the keyboard.
           key={typing.id}
           autoFocus
@@ -1284,7 +1448,7 @@ export function TeachTools() {
             ...(typing.dir === "rtl" ? { right: document.documentElement.clientWidth - typing.x } : { left: typing.x }),
             top: typing.y,
             color: tokenVar(typing.ink ?? ink),
-            fontSize: typing.size ?? (width === WIDTHS[0] ? 24 : 36),
+            fontSize: typing.size ?? size,
           }}
           onBlur={(e) => place(typing.id, e.currentTarget.value)}
           onKeyDown={(e) => {
@@ -1299,144 +1463,183 @@ export function TeachTools() {
         />
       )}
       <aside className="nb-teach" data-open={open ? "" : undefined} aria-label={t("teach.title")}>
-        <button
-          type="button"
-          className="nb-teach-toggle nb-tr-press"
-          aria-expanded={open}
-          title={open ? t("teach.hide") : t("teach.title")}
-          aria-label={open ? t("teach.hide") : t("teach.title")}
-          onClick={() => {
-            setOpen(!open);
-            if (open) setTool("pointer");
-            else markStart("tools");
-          }}
-        >
-          <Icon name={open ? "forward" : "tools"} size={26} />
-        </button>
-        {/* The first time the bar opens, a short tour of its tools (staff only). */}
-        {open && <ToolsTour />}
+        {!open && (
+          <button
+            type="button"
+            className="nb-teach-toggle nb-tr-press"
+            aria-expanded={false}
+            title={t("teach.title")}
+            aria-label={t("teach.title")}
+            onClick={() => toggleOpen(true)}
+          >
+            <Icon name="pen" size={24} />
+          </button>
+        )}
+        {/* The first time the bar is opened by hand, a short tour of its tools (staff only). */}
+        {open && asked && <ToolsTour />}
         {open && (
           <div className="nb-teach-bar" role="toolbar" aria-orientation="vertical" aria-label={t("teach.title")}>
-            {/* The tools scroll if the screen is short; undo and clear stay in reach at the foot. */}
+            {/* The tools scroll if the screen is short; hiding the bar stays in reach at its foot. */}
             <div className="nb-teach-list">
-              {bar.map((x) =>
-                x === "shapes" ? (
-                  // The three shapes are one button (the last shape used); while a shape is in hand all three show.
-                  isShape(active) ? (
-                    <div key={x} className="nb-teach-group" role="group" aria-label={t("teach.shapes")}>
-                      {shapes3.map((y) => tool3(y))}
-                    </div>
-                  ) : (
-                    tool3(shapes3.includes(lastShape) ? lastShape : shapes3[0])
-                  )
-                ) : (
-                  tool3(x)
-                ),
-              )}
-              {view.board && (
-                <button
-                  type="button"
-                  className="nb-teach-btn"
-                  aria-pressed={boardOn}
-                  title={boardOn ? t("teach.boardExit") : t("teach.board")}
-                  aria-label={boardOn ? t("teach.boardExit") : t("teach.board")}
-                  onClick={() => setBoard(!boardOn)}
-                >
-                  <Icon name="board" size={24} />
-                </button>
-              )}
-              {/* The screen-sharing view: what is meant for adults steps aside while the child watches. */}
+              {MAIN.filter((x) => x === "select" || tools.includes(x as TeachTool)).map((x) => tool3(x))}
               <button
                 type="button"
-                className="nb-teach-btn"
-                aria-pressed={present}
-                title={present ? t("present.off") : t("present.on")}
-                aria-label={present ? t("present.off") : t("present.on")}
-                onClick={() => setPresent(!present)}
+                className="nb-teach-btn nb-teach-dot"
+                title={t("teach.colour")}
+                aria-label={`${t("teach.colour")}: ${t(`teach.ink.${ink}`)}`}
+                aria-expanded={panel === "ink"}
+                onMouseDown={keepTyping}
+                onClick={() => flip("ink")}
               >
-                <Icon name="share" size={24} />
+                <span style={{ "--c": tokenVar(ink) } as CSSProperties} />
               </button>
+              {btn("undo", t("teach.undo"), undo, {
+                tip: keyed(t("teach.undo"), "Ctrl+Z"),
+                keys: "Control+Z",
+                off: !past.length,
+              })}
+              {btn("tools", t("teach.more"), () => flip("more"), {
+                opens: panel === "more",
+                on: inPanel || undefined,
+                tour: "teach-more",
+              })}
               <span className="nb-teach-sep" aria-hidden="true" />
-              <TrafficLight />
-              {chosen !== null && (
-                <button
-                  type="button"
-                  className="nb-teach-btn"
-                  title={keyed(t("teach.deleteChosen"), "Delete")}
-                  aria-label={t("teach.deleteChosen")}
-                  aria-keyshortcuts="Delete"
-                  onClick={removeChosen}
-                >
-                  <Icon name="eraser" size={24} />
-                </button>
+              {btn("board", t("teach.blank"), openBlank, { on: blank, tip: t("teach.blankHint"), tour: "teach-blank" })}
+              {timer.ready && (
+                <>
+                  {btn("timer", t("timer.title"), openTimer, { on: timer.left !== null || undefined })}
+                  {timer.left && (
+                    <b className="nb-teach-clock" dir="ltr" aria-hidden="true">
+                      {timer.left}
+                    </b>
+                  )}
+                </>
               )}
-            </div>
-            <div className="nb-teach-foot">
               <button
                 type="button"
-                className="nb-teach-btn"
-                title={keyed(t("teach.undo"), "Ctrl+Z")}
-                aria-label={t("teach.undo")}
-                aria-keyshortcuts="Control+Z"
-                disabled={!past.length}
-                onClick={undo}
+                className="nb-teach-btn nb-teach-lamp"
+                data-tour="teach-light"
+                title={t("teach.light")}
+                aria-label={t("teach.light")}
+                aria-expanded={panel === "light"}
+                onClick={() => flip("light")}
               >
-                <Icon name="undo" size={24} />
-              </button>
-              <button
-                type="button"
-                className="nb-teach-btn"
-                title={keyed(t("teach.redo"), "Ctrl+Y")}
-                aria-label={t("teach.redo")}
-                aria-keyshortcuts="Control+Y Control+Shift+Z"
-                disabled={!future.length}
-                onClick={redo}
-              >
-                <Icon name="redo" size={24} />
-              </button>
-              <button
-                type="button"
-                className="nb-teach-btn"
-                title={t("teach.clear")}
-                aria-label={t("teach.clear")}
-                disabled={!shapes.length}
-                onClick={clear}
-              >
-                <Icon name="trash" size={24} />
+                <i />
+                <i />
+                <i />
               </button>
             </div>
+            <button
+              type="button"
+              className="nb-teach-btn nb-teach-hide"
+              aria-expanded
+              title={t("teach.hide")}
+              aria-label={t("teach.hide")}
+              onClick={() => toggleOpen(false)}
+            >
+              <i aria-hidden="true" />
+            </button>
           </div>
         )}
-        {open && INKED.includes(active) && (
-          // Colours and width beside the bar, always in sight: not at the end of its scrolling list.
-          <div className="nb-teach-sub">
-            <div className="nb-teach-inks" role="radiogroup" aria-label={t("teach.colour")}>
-              {INKS.map((c) => (
+        {open && beside && (
+          <div className="nb-teach-sub" data-panel={beside} onMouseDown={keepTyping}>
+            {beside === "ink" && (
+              <>
+                <div className="nb-teach-inks" role="radiogroup" aria-label={t("teach.colour")}>
+                  {INKS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={ink === c}
+                      aria-label={t(`teach.ink.${c}`)}
+                      title={t(`teach.ink.${c}`)}
+                      className="nb-teach-ink"
+                      style={{ background: tokenVar(c) }}
+                      onClick={() => {
+                        setInk(c);
+                        setPanel(null);
+                        // Choosing a colour with nothing in hand to use it takes the pen up.
+                        if (!inked && tools.includes("pen")) setTool("pen");
+                      }}
+                    />
+                  ))}
+                </div>
                 <button
-                  key={c}
                   type="button"
-                  role="radio"
-                  aria-checked={ink === c}
-                  aria-label={t(`teach.ink.${c}`)}
-                  title={t(`teach.ink.${c}`)}
-                  className="nb-teach-ink"
-                  style={{ background: tokenVar(c) }}
-                  onClick={() => setInk(c)}
-                />
-              ))}
-            </div>
-            {/* A coloured word has no width to choose. */}
-            {active !== "mark" && (
-              <button
-                type="button"
-                className="nb-teach-btn nb-teach-width"
-                aria-pressed={width === WIDTHS[1]}
-                title={t("teach.thick")}
-                aria-label={t("teach.thick")}
-                onClick={() => setWidth(width === WIDTHS[0] ? WIDTHS[1] : WIDTHS[0])}
-              >
-                <span style={{ height: width, background: tokenVar(ink) }} />
-              </button>
+                  className="nb-teach-btn nb-teach-width"
+                  aria-pressed={width === WIDTHS[1]}
+                  title={t("teach.thick")}
+                  aria-label={t("teach.thick")}
+                  onClick={() => setWidth(width === WIDTHS[0] ? WIDTHS[1] : WIDTHS[0])}
+                >
+                  <span style={{ height: width, background: tokenVar(ink) }} />
+                </button>
+              </>
+            )}
+            {beside === "text" && (
+              <>
+                <span className="nb-teach-sizes" role="group" aria-label={t("teach.size")}>
+                  <button
+                    type="button"
+                    className="nb-teach-btn"
+                    aria-label={t("teach.smaller")}
+                    title={t("teach.smaller")}
+                    disabled={size === SIZES[0]}
+                    onClick={() => step(-1)}
+                  >
+                    <b aria-hidden="true">−</b>
+                  </button>
+                  <button
+                    type="button"
+                    className="nb-teach-btn"
+                    aria-label={t("teach.larger")}
+                    title={t("teach.larger")}
+                    disabled={size === SIZES[SIZES.length - 1]}
+                    onClick={() => step(1)}
+                  >
+                    <b aria-hidden="true">+</b>
+                  </button>
+                </span>
+                <button
+                  type="button"
+                  className="nb-teach-chip"
+                  aria-pressed={vowels}
+                  title={t("teach.vowelsHint")}
+                  onClick={() => setVowels(!vowels)}
+                >
+                  {t("teach.vowels")}
+                </button>
+              </>
+            )}
+            {beside === "light" && <TrafficLight />}
+            {beside === "chosen" && (
+              <TeachBtn
+                icon="trash"
+                label={t("teach.deleteChosen")}
+                tip={keyed(t("teach.deleteChosen"), "Delete")}
+                keys="Delete"
+                onClick={removeChosen}
+              />
+            )}
+            {beside === "more" && (
+              <div className="nb-teach-more">
+                {others.map((x) => tool3(x))}
+                {btn("redo", t("teach.redo"), redo, {
+                  tip: keyed(t("teach.redo"), "Ctrl+Y"),
+                  keys: "Control+Y Control+Shift+Z",
+                  off: !future.length,
+                })}
+                <TeachBtn icon="trash" label={t("teach.clear")} off={!shapes.length} onClick={clear} />
+                {view.board &&
+                  btn("fullscreen", boardOn ? t("teach.boardExit") : t("teach.board"), () => setBoard(!boardOn), {
+                    on: boardOn,
+                  })}
+                {/* The screen-sharing view: what is meant for adults steps aside while the child watches. */}
+                {btn("share", present ? t("present.off") : t("present.on"), () => setPresent(!present), {
+                  on: present,
+                })}
+              </div>
             )}
           </div>
         )}

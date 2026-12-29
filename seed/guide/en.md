@@ -34,8 +34,9 @@ The platform does not listen to the child. The child reads aloud and you decide:
 ## 3. The top bar
 
 - **Cards:** the book's index, where the site opens.
-- **Teacher dashboard:** your students, homework and settings.
-- **The student menu:** shown under the student's name once you pick one: **Games**, **Words**, **Badges**, **the student's profile** (name, character or letter, and colour) and the **placement test**.
+- **Games**, **Words** and **Badges:** the sections of the student you are reading with, beside Cards. A line under the bar reminds you who that is and what counts for them.
+- **Teacher dashboard:** a button at the end of the bar, with your students, homework and settings.
+- **The student menu:** press the student's name once you have picked one, for **the student's profile** (name, character or letter, and colour), the **placement test**, and changing the student.
 - **Your character:** from your name at the top of the dashboard pick **«My character»**, and it shows beside your name instead of your first letter. A student picks from the children's characters in their profile. The site keeps no photos.
 - **Help:** this guide, the team and review board, reporting a problem, and switching language.
 - **The "Pick a student" box:** type in it to find a student, or to add a new one by name. **"End the reading"** stops saving for any student.
@@ -125,8 +126,11 @@ The site asks nothing when you leave; the challenge saves itself according to yo
 
 ## 6. Teaching tools and the class timer
 
-The **"Teaching tools"** button at the foot of the screen opens a bar to write and point on any page or card. The first time you open it, a short tour shows its tools.
-- **Write and point:** select and move (choose a drawing to move or resize it; Delete removes it), pen, highlighter, arrow, rectangle, circle, text, laser pointer and eraser, with colours and thickness. The mouse pointer takes the shape of the chosen tool. Each tool has a letter key, and Esc goes back to the pointer.
+The **"Teaching tools"** bar stands at the side of the screen (along its foot on a phone), to write and point on any page or card. The arrow at its end hides it, a small handle at the edge brings it back, and it stays as you left it. The first time you open it yourself, a short tour shows its tools.
+- **Write and point:** pen, highlighter, select (choose a drawing to move or resize it; Delete removes it), text and eraser, with colours and thickness. Press a tool again to put it down. The mouse pointer takes the shape of the chosen tool. Each tool has a letter key, and Esc goes back to the pointer.
+- **Text in the book's font:** press "Text", then the place, and write. The + and − buttons change its size, and **"Syllable colours"** paints vowelled words syllable by syllable in red and blue, as in the book.
+- **Blank board:** a clean sheet to write on, one for each page. Go back to the page and return: what you wrote is still there.
+- **More tools:** one button for the arrow, rectangle, circle and laser pointer, the word highlight, spotlight and curtain below, board mode and sharing view, redo and clear all.
 - **Highlight a word:** one press colours that word alone; a second press removes the colour.
 - **Light up, dim the rest:** press a word to light it and dim everything else, or drag around a line to light it.
 - **Curtain:** draw a cover, then drag its edge to reveal line by line.
@@ -138,7 +142,7 @@ The **"Teaching tools"** button at the foot of the screen opens a bar to write a
 Your settings choose which tools you see, or hide the bar altogether.
 
 ### The class timer
-The timer button sits beside the tools button: a countdown for the activity, with ready-made times you can adjust, pause and resume, and an extra minute. When time is up, it either alerts you or ends the activity. Drag the timer anywhere on the screen.
+The timer button is in the tools bar, with the time left under it: a countdown for the activity, with ready-made times you can adjust, pause and resume, and an extra minute. When time is up, it either alerts you or ends the activity. Drag the timer anywhere on the screen.
 
 ### Teaching online (Zoom and the like)
 Share the lesson's own window: the student sees the card you see, and you mark with the buttons or the keyboard. Turn on **"Sharing view"** so what is meant for you is hidden, and **"Board mode"** to enlarge the card. It works the same with a classroom projector.
@@ -147,7 +151,7 @@ Share the lesson's own window: the student sees the card you see, and you mark w
 
 ## 7. Games
 
-Open the games from **"Word games"** on a lesson's menu, or from **"Games"** in the student menu. Every game has a **"How to play"** button at the top that gives its rules in a few lines, and the game's name in its bar switches to another game of the same kind without going back.
+Open the games from **"Word games"** on a lesson's menu, or from **"Games"** in the top bar. Every game has a **"How to play"** button at the top that gives its rules in a few lines, and the game's name in its bar switches to another game of the same kind without going back.
 
 The games page has three parts: **word games**, **break games** and **movement games** (Cop and Robber, Teacher Says). Each game has a picture that moves when you point at it, and **"Start the tour"** at the foot of the page explains them.
 
@@ -174,7 +178,7 @@ Your settings turn the game breaks during the challenge on or off, choose where 
 
 ## 8. The practice box and words
 
-- Every word a student stumbles on in the challenge or a game goes into their box; find it under **"Words"** in the student menu.
+- Every word a student stumbles on in the challenge or a game goes into their box; find it under **"Words"** in the top bar.
 - A word leaves the box only when it is read right **three times in a row** (you can change the number in your settings); a slip in between sets the count back to zero.
 - **Ways to review:** a repeating round until every word is right (the default), a single pass, or repeating a word at once until it is right.
 - If you have checked their mastery aloud, clear their words from the box on their page in your dashboard.

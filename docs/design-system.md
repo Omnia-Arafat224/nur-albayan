@@ -178,6 +178,13 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Row colours** come from each section's own `rowColors` in `seed/content`; `seed/pill-palettes.json` is used where there are none.
 - **Cursor of a tool.** While a drawing tool is in hand (the page pen, the teaching bar) the mouse is the tool's own icon in
   the chosen ink, with its working point on the spot: `useToolCursor` (tool-cursor.ts). A new tool adds its point there.
+- **A teacher's screens.** The header shows four tabs in one pill (cards, games, words, badges) and the dashboard's button;
+  `TeachingNote` (staff/teaching-note.tsx) is the lavender line that says who the teacher reads with. The teaching bar
+  (teach-tools.tsx) floats at the inline end, along the foot on a phone, and the page reserves its room, so it covers nothing.
+  The five main tools, the colour, undo, the blank board, the timer and the traffic light stand in it; any other tool goes in
+  its "more" panel. The timer keeps its own button only where the bar is closed (`timer-store.ts` joins the two).
+- **Written text** on the screen is in the book's Naskh font; `syllables.ts` cuts it so its syllables take turns in
+  `color.red` and `color.blue`. The blank board has the page's off-white (`color.page`), never the cream of `color.paper`.
 - **Icons, motion and sounds** are data too: `seed/icons.json`, `seed/motion.json`, `seed/sounds.json`.
 
 ## 10. Main tokens

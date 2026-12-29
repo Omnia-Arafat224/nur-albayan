@@ -1,6 +1,7 @@
 /** The clay pictures drawn for the site (public/clay). Decoration only: the text beside it says what it means. */
 export type ClayName =
   | "giraffe"
+  | "teacher"
   | "pencil"
   | "candle"
   | "letter"

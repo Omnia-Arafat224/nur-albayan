@@ -9,7 +9,8 @@ import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
 import { CardListen, stopCardSound, toggleCardSound, useCardSoundAllowed } from "@/components/app/card-sound";
 import { Companion } from "@/components/app/farida";
-import { useShortcuts, ReadGrade } from "@/components/app/keys";
+import { useShortcuts, ReadGrade, SoloGrade } from "@/components/app/keys";
+import { useStaffViewer } from "@/components/staff/reader-chip";
 import { useTeachView } from "@/components/app/teach-view";
 import { Celebrate } from "@/components/book/celebrate";
 import { Dropdown, Seg } from "@/components/book/controls";
@@ -76,6 +77,10 @@ export function CardsLesson({
   // A teacher reading with a class student: the session goes to the student's record, with the teacher's note.
   const reader = useClassReader();
   const withStudent = homework ? null : reader;
+  // A learner reading alone: free practice, with "I read it" and "Hard? Bring it back later" in place of a grade.
+  const staff = useStaffViewer();
+  const solo = !homework && !withStudent && !staff;
+  const Grade = solo ? SoloGrade : ReadGrade;
   // A page with no words to read (an introduction) opens on the page itself.
   // A homework has no menu: the page itself is its home, with the challenge one button away.
   const home: Stage = homework ? "page" : "menu";
@@ -213,6 +218,17 @@ export function CardsLesson({
   // The card keeps the keyboard focus, so Enter and space grade it instead of pressing the last button clicked.
   // The review of mistakes does the same, as it opens and at each of its words.
   const deck = useRef<HTMLElement>(null);
+  // Full screen keeps only the card and its buttons (the card's corner button; Esc leaves).
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement !== null && document.fullscreenElement === deck.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+    else void deck.current?.requestFullscreen?.().catch(() => {});
+  };
   const drillStep = drill && `${drill.queue[0]}:${drill.queue.length}:${drill.right}`;
   useEffect(() => {
     if (stage === "deck" && !document.activeElement?.closest(".nb-numnav"))
@@ -840,6 +856,7 @@ export function CardsLesson({
           ref={deck}
           tabIndex={-1}
           className="nb-cards nb-cards-focus nb-cards-deck nb-cards-drill nb-anim-rise"
+          data-solo={solo ? "" : undefined}
           aria-label={t("cards.drill.title")}
         >
           {drillCard ? (
@@ -860,9 +877,9 @@ export function CardsLesson({
                   </Tag>
                 </span>
                 <BigWord segments={drillCard.it.segments} card={drillCard.it.card} kind={drillCard.kind} />
-                {soundOf(drillCard.it.id) && <CardListen url={soundOf(drillCard.it.id)!} />}
+                {soundOf(drillCard.it.id) && <CardListen url={soundOf(drillCard.it.id)!} solid={solo} />}
               </div>
-              <ReadGrade onGrade={drillGrade} />
+              <Grade onGrade={drillGrade} />
             </>
           ) : (
             <div className="nb-band nb-center nb-anim-pop" role="status" style={pillVars("lime")}>
@@ -885,6 +902,7 @@ export function CardsLesson({
           ref={deck}
           tabIndex={-1}
           className="nb-cards nb-cards-focus nb-cards-deck nb-anim-rise"
+          data-solo={solo ? "" : undefined}
           aria-label={t("lesson.cards")}
         >
           {/* The card fills the screen between the bar and the buttons. Its corners carry where the child is in
@@ -912,11 +930,20 @@ export function CardsLesson({
                 fontFamily: card.it.script === "uthmani" ? "var(--nb-font-quran)" : undefined,
               }}
             >
-              <span className="nb-bigcard-corner nb-bigcard-count">
-                {t("cards.progress", { n: i + 1, total: cards.length })}
-              </span>
+              {!solo && (
+                <span className="nb-bigcard-corner nb-bigcard-count">
+                  {t("cards.progress", { n: i + 1, total: cards.length })}
+                </span>
+              )}
               <span className="nb-bigcard-corner nb-bigcard-kind">
-                <KindTag kind={kind} worth={worth} noPenalty={noPenalty} />
+                {solo ? (
+                  <>
+                    <Tag palette="lime">{t("cards.free")}</Tag>
+                    <span className="nb-bigcard-count">{t("cards.progress", { n: i + 1, total: cards.length })}</span>
+                  </>
+                ) : (
+                  <KindTag kind={kind} worth={worth} noPenalty={noPenalty} />
+                )}
                 {session.timed && (
                   <span
                     className="nb-cards-timer"
@@ -931,7 +958,8 @@ export function CardsLesson({
                 )}
               </span>
               <BigWord segments={card.it.segments} card={card.it.card} kind={card.kind} />
-              {soundOf(card.it.id) && <CardListen url={soundOf(card.it.id)!} />}
+              {soundOf(card.it.id) && <CardListen url={soundOf(card.it.id)!} solid={solo} />}
+              <FullButton on={full} onClick={toggleFull} />
               {timed && left <= 0 && (
                 <p className="nb-late-note nb-anim-pop" role="status">
                   <Icon name="timer" size={20} tone="salmon" />{" "}
@@ -960,9 +988,28 @@ export function CardsLesson({
             </span>
           </div>
           {celebrate && burst > 0 && <Celebrate burst={burst} />}
-          <ReadGrade onGrade={grade} />
+          <Grade onGrade={grade} />
         </section>
       )}
     </main>
+  );
+}
+
+/** The card's corner button for full screen: only the card and its buttons stay (Esc leaves). */
+function FullButton({ on, onClick }: { on: boolean; onClick: () => void }) {
+  const t = useT();
+  const label = t(on ? "cards.fullscreenExit" : "cards.fullscreen");
+  return (
+    <button
+      type="button"
+      className="nb-bigcard-full nb-tr-press"
+      aria-label={label}
+      title={label}
+      aria-pressed={on}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+    >
+      <Icon name="fullscreen" size={22} />
+    </button>
   );
 }

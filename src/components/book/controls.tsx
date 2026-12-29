@@ -778,7 +778,7 @@ export function PinInput({
  * than `room` below and more above; never taller than `tallest` or the space it has. It follows the button while the
  * page scrolls, and a press outside the button's box and the list closes it. `fit` gives its left edge and width.
  */
-function useFloating(
+export function useFloating(
   open: boolean,
   close: () => void,
   box: React.RefObject<HTMLElement | null>,

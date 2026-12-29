@@ -9,12 +9,12 @@ import { Icon, ON_ACTION } from "@/components/book/icon";
 import { Header } from "@/components/app/header";
 
 /** Menu entries name message keys, so the server can pass them without translating. */
-export type NavEntry = { group: string } | { path: string; label: string; icon: string };
+export type NavEntry = { group: string } | { line: true } | { path: string; label: string; icon: string };
 
 /**
  * The teacher's and admin's areas: the site's one header (the dashboard is a tab of it, beside the book), then the
- * side menu and the page. On a phone the menu folds behind a "Menu" button (the Teacher.m and Admin.m boards), which
- * says the page open now, and folds again on picking a page.
+ * side menu and the page. On a phone the menu folds behind a "Menu" button in the header (the Teacher.m and Admin.m
+ * boards), and folds again on picking a page.
  */
 export function StaffShell({
   viewer,
@@ -61,16 +61,17 @@ export function StaffShell({
 
   return (
     <div className="nb-frame">
-      <Header viewer={viewer} />
-      {/* The menu stands outside <main>, so "skip to content" lands on the page itself and not on the menu. */}
-      <div className="nb-page nb-staff-page">
-        <div className="nb-dash">
+      <Header
+        viewer={viewer}
+        menu={
           <button
             type="button"
             ref={toggle}
             className="nb-menu-toggle nb-tr-press"
             aria-expanded={open}
             aria-controls="nb-staff-menu"
+            aria-label={t("cards.menu")}
+            title={t("cards.menu")}
             onClick={() => setOpen((o) => !o)}
           >
             <span className="nb-menu-bars" aria-hidden="true">
@@ -78,9 +79,12 @@ export function StaffShell({
               <i />
               <i />
             </span>
-            <b>{t("cards.menu")}</b>
-            {current && <span className="nb-menu-now">{t(current.label)}</span>}
           </button>
+        }
+      />
+      {/* The menu stands outside <main>, so "skip to content" lands on the page itself and not on the menu. */}
+      <div className="nb-page nb-staff-page">
+        <div className="nb-dash">
           <nav
             id="nb-staff-menu"
             className="nb-sidenav"
@@ -89,7 +93,9 @@ export function StaffShell({
             ref={menu}
           >
             {nav.map((n, i) =>
-              "group" in n ? (
+              "line" in n ? (
+                <hr key={i} className="nb-sidenav-line" />
+              ) : "group" in n ? (
                 <span key={i} className="group">
                   {t(n.group)}
                 </span>

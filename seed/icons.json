@@ -1950,6 +1950,71 @@
           "width": 2.4
         }
       ]
+    },
+    {
+      "key": "bell",
+      "label": {
+        "ar": "التنبيهات",
+        "en": "Notifications"
+      },
+      "defaults": {
+        "fill": "color.pill.yellow.fill",
+        "line": "color.purple.deep",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4z",
+          "paint": "fill",
+          "stroke": "line"
+        },
+        {
+          "d": "M10 20.6a2.2 2.2 0 0 0 4 0",
+          "paint": "none",
+          "stroke": "line"
+        },
+        {
+          "d": "M12 5V3.4",
+          "paint": "none",
+          "stroke": "accent",
+          "width": 2.2
+        }
+      ]
+    },
+    {
+      "key": "print",
+      "label": {
+        "ar": "طباعة",
+        "en": "Print"
+      },
+      "defaults": {
+        "fill": "color.pill.lavender.fill",
+        "line": "color.purple.deep",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M7 8.5V3.8h10v4.7",
+          "paint": "none",
+          "stroke": "line"
+        },
+        {
+          "d": "M4.6 8.5h14.8a1.6 1.6 0 0 1 1.6 1.6v6.4h-4v-2.7H7v2.7H3v-6.4a1.6 1.6 0 0 1 1.6-1.6z",
+          "paint": "fill",
+          "stroke": "line"
+        },
+        {
+          "d": "M7 13.8h10v6.4H7z",
+          "paint": "none",
+          "stroke": "line"
+        },
+        {
+          "d": "M17.6 11.2h.01",
+          "paint": "none",
+          "stroke": "accent",
+          "width": 2.4
+        }
+      ]
     }
   ]
 }

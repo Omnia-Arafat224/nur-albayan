@@ -228,7 +228,11 @@ colour has a `.fill` and a `.line`.
   Arabic, right in English; `back` goes before the text and points the other way. `Button` places them so.
 - The teacher, parent and admin areas sit in one frame (`StaffShell`): a cream header box, a cream side menu and a white page
   box. The chosen tab or menu item is filled purple with a white icon (`ON_ACTION` in `icon.tsx`). On a phone the side menu
-  folds behind one "Menu" button (three bars and the page open now) and folds again when a page is picked.
+  folds behind one three-bar button in the header and folds again when a page is picked. The teacher's header also has
+  the notifications bell (`staff/alerts.tsx`) and "Open the cards".
+- The dashboard's shared parts: `.nb-my-head` (title, then controls that wrap whole), `.nb-my-cols` (main and side column,
+  one column on narrow pages), `.nb-unfold` (a card that folds), `ClassCode`, `ClassPicker`, `Kpis look="plain"`, and the
+  class pictures in `modules/classroom/pictures.ts`. Login cards print as one A4 sheet, white with dark ink in both looks.
 - The book's front page (`cards-home.tsx`) is one per way of reading: a teacher gets `teacher-home.tsx` (who they read
   with, then the units of page tiles), a learner `learner-home.tsx` (the page to go on from, the placement and account
   cards, the journey of unit stops), a class student the units for now. Their shared parts are in `home-parts.tsx`.

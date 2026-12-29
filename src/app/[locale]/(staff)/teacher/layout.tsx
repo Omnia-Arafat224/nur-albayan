@@ -4,12 +4,16 @@ import { type NavEntry, StaffShell } from "@/components/staff/shell";
 import { TeacherNoticesHost } from "@/components/staff/teacher-notices";
 
 const NAV: NavEntry[] = [
-  { group: "staff.groupClass" },
   { path: "/teacher", label: "staff.myStudents", icon: "profile" },
   { path: "/teacher/classes", label: "staff.classes", icon: "grid-3" },
   { path: "/teacher/homework", label: "staff.homework", icon: "certificate" },
+  { path: "/teacher/login-cards", label: "logins.title", icon: "print" },
   { path: "/teacher/settings", label: "staff.settings", icon: "settings" },
+  { line: true },
+  { path: "/guide", label: "guide.open", icon: "question" },
 ];
+/** What only a teacher with classes has. */
+const CLASS_PAGES = ["/teacher/classes", "/teacher/login-cards"];
 
 export default async function TeacherLayout({
   children,
@@ -19,17 +23,11 @@ export default async function TeacherLayout({
     (await params).locale,
     "classrooms.manage",
   );
-  // A teacher who works without classes has no classes page in the list (it still opens from settings).
+  // A teacher who works without classes has no class pages in the list (the classes page still opens from settings).
   const on = await classesOn(db, viewer);
   const mine = on
     ? NAV
-    : NAV.flatMap((e): NavEntry[] =>
-        "group" in e
-          ? [{ group: "teacher.myReaders" }]
-          : e.path === "/teacher/classes"
-            ? []
-            : [e],
-      );
+    : NAV.filter((e) => !("path" in e) || !CLASS_PAGES.includes(e.path));
   const nav = viewer.permissions.includes("content.edit")
     ? [
         ...mine,

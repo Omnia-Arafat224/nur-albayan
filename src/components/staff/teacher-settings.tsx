@@ -10,15 +10,24 @@ import { useState } from "react";
 import { useT } from "@/components/app/app-data";
 import { ReplayToursButton, SettingsTour } from "@/components/app/tours";
 import { Switch, Tabs } from "@/components/book/controls";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_ACTION } from "@/components/book/icon";
 import type { TimerView } from "@/modules/teach/timer";
 import type { TeachToolsView } from "@/modules/teach/tools";
 
 import { ClassPicker } from "./class-picker";
-import { byGroup, SettingControl, type SettingView } from "./setting-control";
+import { byGroup, GROUP_ICON, SettingControl, type SettingView } from "./setting-control";
 import { LessonScreenSettings, TeachToolsSettings } from "./teach-tools-settings";
 import { TAB_GROUPS, tabsFor, type Tab } from "./settings-tabs";
 import { TimerSettings } from "./timer-settings";
+
+const TAB_ICON: Record<Tab, string> = {
+  lesson: "book",
+  games: "cards",
+  display: "highlighter",
+  tools: "pen",
+  classes: "grid-3",
+  about: "profile",
+};
 
 /**
  * A teacher's settings in short tabs, one at a time: the lesson, games and sound, display (each with their settings
@@ -74,7 +83,7 @@ export function TeacherSettings({
   const mine = groups ? byGroup(defaults.filter((d) => groups.includes(d.group))) : [];
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("staff.settings")} intro={t("teacher.settingsIntro")}>
+      <PageHead bare title={t("staff.settings")} intro={t("teacher.settingsIntro")}>
         <ReplayToursButton />
       </PageHead>
       <Tabs
@@ -82,18 +91,33 @@ export function TeacherSettings({
         tabs={tabsFor(classesAllowed)}
         value={tab}
         onChange={pick}
-        name={(v) => t(`teacher.tab.${v}`)}
+        name={(v) => (
+          <>
+            <Icon
+              name={TAB_ICON[v]}
+              size={22}
+              tone={v === tab ? undefined : "gray"}
+              colours={v === tab ? ON_ACTION : undefined}
+            />
+            {t(`teacher.tab.${v}`)}
+          </>
+        )}
       />
       <div className="nb-stack-lg" role="tabpanel" id="nb-settings-panel" aria-labelledby={`nb-tab-${tab}`}>
         {mine.length > 0 && (
           <section className="nb-card nb-anim-rise nb-overflow-visible" aria-labelledby="nb-my-defaults">
             <h2 className="nb-h2 nb-m0" id="nb-my-defaults">
-              {t("teacher.myDefaults")}
+              {t(`teacher.tab.${tab}`)}
             </h2>
-            <p className="nb-muted nb-m0">{t("teacher.myDefaultsIntro")}</p>
-            <div className="nb-settings-grid nb-settings-inner">
+            <p className="nb-set-note">
+              <Icon name="profile" size={20} />
+              <span>
+                <b>{t("teacher.myDefaults")}</b> {t("teacher.myDefaultsIntro")}
+              </span>
+            </p>
+            <div className="nb-stack-lg">
               {mine.map(({ group, items }) => (
-                <div key={group} className="nb-settings-group">
+                <div key={group} className="nb-set-list">
                   {mine.length > 1 && <h3 className="nb-h3 nb-m0">{t(`setting.group.${group}`)}</h3>}
                   {items.map((s) => (
                     <SettingControl key={s.key} setting={s} endpoint="/api/v1/me/defaults" nested={mine.length > 1} />
@@ -137,24 +161,27 @@ export function TeacherSettings({
                     </span>
                   )}
                 </div>
-                <details className="nb-details">
-                  <summary>{t("teacher.classSettingsOpen", { name: current.name })}</summary>
-                  <div className="nb-settings-grid nb-settings-inner">
-                    {byGroup(settings).map(({ group, items }) => (
-                      <div key={group} className="nb-settings-group">
-                        <h3 className="nb-h3 nb-m0">{t(`setting.group.${group}`)}</h3>
-                        {items.map((s) => (
-                          <SettingControl
-                            key={`${current.id}:${s.key}`}
-                            setting={s}
-                            endpoint={`/api/v1/classrooms/${current.id}/settings`}
-                            nested
-                          />
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </details>
+                {byGroup(settings).map(({ group, items }) => (
+                  <details key={group} className="nb-unfold nb-unfold-row">
+                    <summary>
+                      <span className="nb-panel-icon" aria-hidden="true">
+                        <Icon name={GROUP_ICON[group] ?? "settings"} size={24} />
+                      </span>
+                      <h3 className="nb-h3 nb-m0">{t(`setting.group.${group}`)}</h3>
+                      <span className="nb-start-chev" aria-hidden="true" />
+                    </summary>
+                    <div className="nb-set-list">
+                      {items.map((s) => (
+                        <SettingControl
+                          key={`${current.id}:${s.key}`}
+                          setting={s}
+                          endpoint={`/api/v1/classrooms/${current.id}/settings`}
+                          nested
+                        />
+                      ))}
+                    </div>
+                  </details>
+                ))}
               </section>
             ) : (
               <section className="nb-card nb-anim-rise">

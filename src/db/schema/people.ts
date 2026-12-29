@@ -138,6 +138,8 @@ export const classrooms = pgTable("classrooms", {
     .references(() => profiles.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   joinCode: text("join_code").notNull().unique(),
+  /** The clay picture the teacher picked for it (modules/classroom/pictures); none: one is chosen from its id. */
+  picture: text("picture"),
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   ...timestamps(),
 }).enableRLS();

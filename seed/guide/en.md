@@ -7,7 +7,7 @@ A guide for the teacher, and for any parent who sits with the child as a teacher
 ## 1. Start in five minutes
 
 1. **Sign in:** with Google, with your email and a password, or with a sign-in link sent to your email. Every new account is a teacher's account.
-2. **Add your student:** type their name in the **"Pick a student"** box at the top of the page, then choose **"Add … as a new student"**. Or, on your **Teacher dashboard**, press **"Add a student"** and type just their name.
+2. **Add your student:** type their name in the **"Pick a student"** box at the top of the page, then choose **"Add … as a new student"**. Or, on your **Teacher dashboard**, press **"+ Add student"** and type just their name.
 3. **Pick the student** in the same box before you read, so everything they read is saved to their record.
 4. **Open their page** from **"Cards"**, and start **"Card by card"**.
 5. **Mark their reading:** "Correct" or "Try again", then write your note at the end of the challenge.
@@ -209,28 +209,40 @@ For a new student who can already read a little: thirty cards from the whole boo
 
 ## 11. The teacher dashboard
 
+At the top are the **notifications bell** and **"Open the cards"**, back to the book. The side menu has My students, Homework and Settings, with Classes and Login cards if you work with classes. On a phone, the menu opens from its button at the top.
+
 ### My students
 The first page of your dashboard:
-- **Start here:** five first steps that tick themselves: add a student, read a page with a student, try a game, open the teaching tools, and send homework. Hide it whenever you like.
-- **Open the book**, **Sharing view**, and **print a report** of your students.
+- **Start here:** five first steps that tick themselves: add a student, read a page with a student, try a game, open the teaching tools, and send homework. Press its title to open or fold it, and hide it whenever you like.
+- **Sharing view**, **print a report** of your students, and the class code with copying it.
 - **Your figures:** average accuracy, lessons done, words in the practice boxes, and who read today.
 - **+ Add student:** by name only.
-- **The students' table:** where each has reached, how accurately they read, and their waiting words. A name opens their page.
+- **The students' table:** where each has reached, how accurately they read, their waiting words, and when they last read; search by name above it. A name opens their page.
 - **Most missed words:** what most of your students missed, to review.
-- **Messages from the admin:** what the admin sent you.
+
+### Notifications
+The bell at the top gathers homework recordings waiting for you to hear and the admin's messages to you, with how many are new. **"All notifications"** opens them on a page of their own.
+
+### Classes and login cards
+If you work with classes, each has a card with its picture and code, who read today, the hard words, and homework waiting for your review.
+- **+ New class:** type its name and pick its picture; its code then appears, to give your students.
+- **Edit the class** from the button at the top of its card: its name, its picture, and archiving it.
+- **Login cards:** pick the students, even just one, and print each a card with the class code, their username and room for the PIN. An old PIN cannot be shown; to print one, turn on **"Print a new PIN"**, and the old one stops working.
 
 ### Reading with a student
-Pick the student in the **"Pick a student"** box; on your dashboard, picking opens the book straight on their next page. The lesson page shows who you are reading with, and everything they read is saved to their record with your marks. At the end of the challenge you write your note.
+Pick the student in the **"Pick a student"** box on the cards' pages. The lesson page shows who you are reading with, and everything they read is saved to their record with your marks. At the end of the challenge you write your note.
 
 ### The student's page
 Opened from their name in "My students", in this order:
-- Where they have reached, their accuracy, points, reading time and words learned; with **print the report** for the parent and **Sharing view**.
+- **The student's settings:** a page with what differs for them, everything you can change for them alone, such as larger text or no speed timer, and moving them to another class.
+- Their name, with **print the report** for the parent, **Sharing view**, and the **PIN** of a class student.
+- Words read, current page, stars, words to review, accuracy, points, words learned and reading time.
+- **Last 14 days:** a bar for each day, what they read right and what was hard.
 - **Words to review**, with marking them all learned in one press.
 - **Their homework:** waiting to be heard, then late, then waiting, then done; for each, copy its link, or listen to its recording and review it.
 - **Teacher's notes:** your notes with their dates, and adding a note for any page.
 - **The pages they have read** with their stars, with **"Start over"** to read a page again as if new.
-- **Comparison:** the last session against the one before, and the last week and month against the ones before, then the last 14 days.
-- **This student's settings:** what they alone need, such as larger text or no speed timer.
+- **Comparison:** the last session against the one before, and the last week and month against the ones before.
 
 ---
 
@@ -259,7 +271,7 @@ From **Teacher dashboard → Settings**, in tabs you move between with a press o
 - **Tools and timer:** the teaching tools you see, board mode, and the class timer.
 - **About your teaching:** optional answers only the admin sees, to know the teachers and improve the site for them.
 
-To change something for one student, open their page from "My students". At the top of the settings is **"Replay the tours"**.
+To change something for one student, open their page from "My students", then **the student's settings**. At the top of the settings is **"Replay the tours"**.
 
 ---
 

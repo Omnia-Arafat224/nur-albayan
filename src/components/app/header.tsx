@@ -19,6 +19,7 @@ import { useStickyHeader } from "./sticky-header";
 import { ReportDialog } from "@/components/app/report-issue";
 import { Dropdown } from "@/components/book/controls";
 import { useSkillLevel } from "@/components/app/skill-level";
+import { AlertsBell } from "@/components/staff/alerts";
 import { ReaderChip } from "@/components/staff/reader-chip";
 import { useHideScores } from "@/components/app/sound";
 import { Num } from "@/components/book/parts";
@@ -39,12 +40,16 @@ const TABS = [CARDS, ...STUDENT];
  * stars on its button), which for a teacher are four tabs side by side, as on their boards; then a "Help" menu (the
  * guide, reporting a problem, the language) and, for a reader, the settings and their avatar (with their level) that opens the profile; for a teacher, the
  * chip that picks the student they read with, their dashboard and their account (signing out). On narrow screens the
- * two sections drop to a second row. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
+ * two sections drop to a second row. Inside a dashboard the sections and the chip give way to its name, the
+ * notifications and a button that opens the cards. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
  */
 export function Header({
   viewer,
+  menu,
 }: {
   viewer?: { displayName: string; roleKey: string; avatar?: string | null };
+  /** The dashboard's "Menu" button, shown in the header where its side menu folds. */
+  menu?: React.ReactNode;
 } = {}) {
   const { locale } = useApp();
   const t = useT();
@@ -94,6 +99,8 @@ export function Header({
       : "/teacher"
     : null;
   const inDashboard = /^\/(teacher|admin)(\/|$)/.test(rest);
+  // In a dashboard the header is the dashboard's own: its name, the notifications and the way back to the cards.
+  const board = staff && inDashboard;
   const router = useRouter();
   const inStudent = STUDENT.includes(current as (typeof STUDENT)[number]);
 
@@ -108,80 +115,85 @@ export function Header({
   return (
     <header className="nb-header nb-hd" role="banner" ref={bar}>
       <Brand tag={staff ? t(staff.roleKey === "admin" ? "nav.tagAdmin" : "nav.tagTeacher") : undefined} />
-      <nav className={`nb-hd-nav${staff ? " nb-hd-nav-staff" : ""}`} aria-label={t("nav.label")} ref={strip}>
-        <Link
-          href={t.href(CARDS.path)}
-          className="nb-hd-tab nb-tr-state nb-tr-press"
-          data-tour="cards-tab"
-          aria-current={current === CARDS ? "page" : undefined}
-        >
+      {board && <b className="nb-hd-title">{t("nav.dashboard")}</b>}
+      {!board && (
+        <nav className={`nb-hd-nav${staff ? " nb-hd-nav-staff" : ""}`} aria-label={t("nav.label")} ref={strip}>
+          <Link
+            href={t.href(CARDS.path)}
+            className="nb-hd-tab nb-tr-state nb-tr-press"
+            data-tour="cards-tab"
+            aria-current={current === CARDS ? "page" : undefined}
+          >
+            {!staff && (
+              <Icon
+                name={CARDS.icon}
+                size={22}
+                tone={current === CARDS ? undefined : "gray"}
+                colours={current === CARDS ? ON_ACTION : undefined}
+              />
+            )}
+            <span>{t(CARDS.key)}</span>
+          </Link>
+          {staff &&
+            STUDENT.map((x) => (
+              <Link
+                key={x.path}
+                href={t.href(x.path)}
+                className="nb-hd-tab nb-tr-state nb-tr-press"
+                aria-current={current === x ? "page" : undefined}
+              >
+                <span>
+                  {t(x.key === "nav.games" ? x.key : `${x.key}Staff`)}
+                </span>
+              </Link>
+            ))}
           {!staff && (
-            <Icon
-              name={CARDS.icon}
-              size={22}
-              tone={current === CARDS ? undefined : "gray"}
-              colours={current === CARDS ? ON_ACTION : undefined}
+            <Dropdown
+              label={t("nav.studentMenu")}
+              className={`nb-hd-menu${inStudent ? " on" : ""}`}
+              trigger={
+                <>
+                  <Icon
+                    name="profile"
+                    size={22}
+                    tone={inStudent ? undefined : "gray"}
+                  />
+                  <span>{t("nav.student")}</span>
+                  {!hideScores && (
+                    <span className="nb-hd-stars">
+                      <Icon name="star" size={16} />
+                      <b aria-hidden="true">
+                        <Num n={stars} />
+                      </b>
+                      <span className="nb-sr-only">
+                        {t("nav.starsN", { n: t.num(stars) })}
+                      </span>
+                    </span>
+                  )}
+                </>
+              }
+              groups={[
+                {
+                  items: STUDENT.map((x) => ({
+                    key: x.key,
+                    label: t(x.key),
+                    icon: <Icon name={x.icon} size={22} />,
+                    hint:
+                      x.path === "/badges" && !hideScores
+                        ? t("nav.starsN", { n: t.num(stars) })
+                        : undefined,
+                    current: x === current,
+                    onSelect: () => router.push(t.href(x.path)),
+                  })),
+                },
+              ]}
             />
           )}
-          <span>{t(CARDS.key)}</span>
-        </Link>
-        {staff &&
-          STUDENT.map((x) => (
-            <Link
-              key={x.path}
-              href={t.href(x.path)}
-              className="nb-hd-tab nb-tr-state nb-tr-press"
-              aria-current={current === x ? "page" : undefined}
-            >
-              <span>
-                {t(x.key === "nav.games" ? x.key : `${x.key}Staff`)}
-              </span>
-            </Link>
-          ))}
-        {!staff && (
-          <Dropdown
-            label={t("nav.studentMenu")}
-            className={`nb-hd-menu${inStudent ? " on" : ""}`}
-            trigger={
-              <>
-                <Icon
-                  name="profile"
-                  size={22}
-                  tone={inStudent ? undefined : "gray"}
-                />
-                <span>{t("nav.student")}</span>
-                {!hideScores && (
-                  <span className="nb-hd-stars">
-                    <Icon name="star" size={16} />
-                    <b aria-hidden="true">
-                      <Num n={stars} />
-                    </b>
-                    <span className="nb-sr-only">
-                      {t("nav.starsN", { n: t.num(stars) })}
-                    </span>
-                  </span>
-                )}
-              </>
-            }
-            groups={[
-              {
-                items: STUDENT.map((x) => ({
-                  key: x.key,
-                  label: t(x.key),
-                  icon: <Icon name={x.icon} size={22} />,
-                  hint:
-                    x.path === "/badges" && !hideScores
-                      ? t("nav.starsN", { n: t.num(stars) })
-                      : undefined,
-                  current: x === current,
-                  onSelect: () => router.push(t.href(x.path)),
-                })),
-              },
-            ]}
-          />
-        )}
-      </nav>
+        </nav>
+      )}
       <div className="nb-hd-end">
+        {menu}
+        {board && rest.startsWith("/teacher") && <AlertsBell />}
         <HelpMenu />
         {/* A reader's settings are in "My profile"; a teacher's are in their dashboard's menu. */}
         {!staff && (
@@ -197,18 +209,18 @@ export function Header({
         {/* A teacher's chip picks the student they read with; a reader's avatar opens their profile. */}
         {staff ? (
           <>
-            {/* Picking a student in the dashboard opens the book, where their next page waits. */}
-            <ReaderChip
-              onPicked={
-                inDashboard ? () => router.push(t.href("/cards")) : undefined
-              }
-            />
-            {dashboard && (
+            {!board && <ReaderChip />}
+            {board && (
+              <Link href={t.href("/cards")} className="nb-btn nb-btn-primary nb-hd-open nb-tr-press">
+                <Icon name="book" size={20} colours={ON_ACTION} />
+                <span>{t("nav.openCards")}</span>
+              </Link>
+            )}
+            {dashboard && !board && (
               <Link
                 href={t.href(dashboard)}
                 className="nb-hd-dash nb-tr-press"
                 data-tour="dashboard-tab"
-                aria-current={inDashboard ? "page" : undefined}
                 title={t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}
               >
                 <Icon name="grid-3" size={20} />

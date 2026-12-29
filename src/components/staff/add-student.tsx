@@ -55,10 +55,10 @@ export function AddStudent({
   };
 
   return (
-    <div className="nb-stack-sm nb-no-print">
+    <div className="nb-add-student nb-no-print">
       <button
         type="button"
-        className="nb-btn nb-btn-soft nb-w-auto nb-self-start"
+        className="nb-btn nb-btn-primary nb-w-auto"
         aria-expanded={open}
         onClick={() => {
           asked.current = true;

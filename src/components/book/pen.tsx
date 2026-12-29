@@ -6,6 +6,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { useT } from "@/components/app/app-data";
 import { freehand, freshCanvas } from "@/components/book/freehand";
 import { Icon } from "@/components/book/icon";
+import { useToolCursor } from "@/components/book/tool-cursor";
 import { tokenVar } from "@/components/book/word";
 import { cssVar } from "@/modules/theme/css";
 
@@ -69,6 +70,7 @@ export function PenArea({ page, children }: { page: string; children: React.Reac
   const [on, setOn] = useState(false);
   const [ink, setInk] = useState<string>(INKS[0]);
   const [erase, setErase] = useState(false);
+  const cursor = useToolCursor(on ? (erase ? "eraser" : "pen") : null, erase ? undefined : ink);
   // Read once (the parent keys this by page); the server has no drawing, and the tools that show it only render with the pen on.
   const [strokes, setStrokes] = useState<Stroke[]>(() => (typeof window === "undefined" ? [] : load(page)));
   const drawing = useRef<Stroke | null>(null);
@@ -259,6 +261,7 @@ export function PenArea({ page, children }: { page: string; children: React.Reac
         <canvas
           ref={canvas}
           className="nb-pen-canvas"
+          style={{ cursor }}
           aria-hidden="true"
           onPointerDown={down}
           onPointerMove={move}

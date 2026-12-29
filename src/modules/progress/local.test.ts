@@ -5,6 +5,10 @@ import { scoringRules } from "@/modules/scoring/profile";
 
 import {
   addEffort,
+  addToAlbum,
+  dueWords,
+  forgetInAlbum,
+  nextDue,
   dayKey,
   effortTotals,
   gameRead,
@@ -141,5 +145,40 @@ describe("device progress", () => {
     expect(m.effort[k]).toEqual({ seconds: 300, words: 14 });
     expect(m.effort["2026-10-01"]).toEqual({ seconds: 60, words: 2 });
     expect(m.album).toEqual({ a: { page: 41, at: "2026-10-10" }, z: { page: 50, at: "2026-10-05" } });
+  });
+});
+
+describe("spaced review of learned words", () => {
+  const day = (d: string) => new Date(`${d}T10:00:00`);
+  const fresh = () => newProfile("p", "Reader", { kind: "letter", value: "R" }, "color.blue", day("2026-01-01"));
+  const base = () => addToAlbum(fresh(), [{ itemId: "w", bookPage: 3 }], day("2026-01-01"));
+
+  it("brings a new word back the next day, then after 3 days", () => {
+    let p = base();
+    expect(dueWords(p, day("2026-01-01"))).toHaveLength(0);
+    expect(nextDue(p, day("2026-01-01"))).toBe("2026-01-02");
+    expect(dueWords(p, day("2026-01-02")).map((w) => w.itemId)).toEqual(["w"]);
+    p = addToAlbum(p, [{ itemId: "w", bookPage: 3 }], day("2026-01-02"));
+    expect(p.album.w).toMatchObject({ at: "2026-01-01", box: 1, seen: "2026-01-02" });
+    expect(dueWords(p, day("2026-01-04"))).toHaveLength(0);
+    expect(dueWords(p, day("2026-01-05"))).toHaveLength(1);
+  });
+
+  it("does not move a word read right before its day", () => {
+    const p = base();
+    expect(addToAlbum(p, [{ itemId: "w", bookPage: 3 }], day("2026-01-01"))).toBe(p);
+  });
+
+  it("starts a word read wrong again from the next day", () => {
+    let p = addToAlbum(base(), [{ itemId: "w", bookPage: 3 }], day("2026-01-02"));
+    p = forgetInAlbum(p, ["w", "not-learned"], day("2026-01-03"));
+    expect(p.album.w).toMatchObject({ box: 0, seen: "2026-01-03" });
+    expect(p.album["not-learned"]).toBeUndefined();
+  });
+
+  it("keeps the first day and the schedule of the side that reviewed last", () => {
+    const local = addToAlbum(base(), [{ itemId: "w", bookPage: 3 }], day("2026-01-05"));
+    const remote = { ...base(), album: { w: { page: 3, at: "2025-12-30" } } };
+    expect(mergeRemote(local, remote).album.w).toMatchObject({ at: "2025-12-30", box: 1, seen: "2026-01-05" });
   });
 });

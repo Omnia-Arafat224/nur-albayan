@@ -41,7 +41,7 @@ body {
 @layer base {
   @supports not selector(::-webkit-scrollbar) {
     html {
-      scrollbar-color: var(--nb-color-pill-lavender-line) var(--nb-color-paper);
+      scrollbar-color: var(--nb-color-pill-lavender-line) var(--nb-color-page,var(--nb-color-paper));
       scrollbar-width: thin;
     }
   }
@@ -58,11 +58,11 @@ body {
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--nb-color-paper);
+    background: var(--nb-color-page,var(--nb-color-paper));
   }
   ::-webkit-scrollbar-thumb {
     background: var(--nb-color-purple-deep);
-    border: 2px solid var(--nb-color-paper);
+    border: 2px solid var(--nb-color-page,var(--nb-color-paper));
     border-radius: var(--nb-radius-pill);
   }
   select,

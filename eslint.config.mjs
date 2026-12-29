@@ -28,6 +28,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "db/migrations/**",
+    // Other checkouts of the project (git worktrees) made by the coding tools.
+    ".claude/**",
   ]),
 ]);
 

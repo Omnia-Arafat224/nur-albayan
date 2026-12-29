@@ -19,7 +19,7 @@ import { useDir, useShortcuts } from "@/components/app/keys";
 import { useScoring, useSetting, useSound } from "@/components/app/sound";
 import { Celebrate } from "@/components/book/celebrate";
 import { Seg } from "@/components/book/controls";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Num, PageHead, Tag } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
 import { PLAYABLE } from "@/modules/games/screens";
@@ -176,7 +176,7 @@ export function LetterShapes({ page }: { page: number }) {
   const quiet = step.kind === "quiz" && quiz !== "done";
   const nextClass = `nb-btn nb-w-auto ${!quiet && STEPS[at + 1]?.kind === "quiz" ? "nb-btn-yellow" : "nb-btn-soft"}`;
   // An icon on a light button needs its own colour to show.
-  const nextTone = quiet ? "lavender" : undefined;
+  const nextTone = "lavender";
 
   useShortcuts(
     {
@@ -390,7 +390,7 @@ export function LetterShapes({ page }: { page: number }) {
                 <Icon
                   name="star"
                   size={20}
-                  colours={{ fill: "color.surface", line: "color.ink" }}
+                  colours={ON_YELLOW}
                 />{" "}
                 {t("shapes.toQuiz")}
               </button>

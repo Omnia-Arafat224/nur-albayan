@@ -8,6 +8,12 @@
   "tokens": [
     {
       "group": "color",
+      "key": "color.page",
+      "value": "#17122A",
+      "description": "Night version of color.page"
+    },
+    {
+      "group": "color",
       "key": "color.paper",
       "value": "#17122A",
       "description": "Night version of color.paper"

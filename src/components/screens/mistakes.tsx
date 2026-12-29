@@ -7,9 +7,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
 import { Companion } from "@/components/app/farida";
-import { useShortcuts, ReadGrade } from "@/components/app/keys";
+import { useShortcuts, ReadGrade, SoloGrade } from "@/components/app/keys";
 import { useScoring, useSetting } from "@/components/app/sound";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Dots, Meter, Num, PageHead } from "@/components/book/parts";
 import { BigWord, Pill, pillVars, spoken } from "@/components/book/word";
 import {
@@ -25,6 +25,8 @@ import {
 } from "@/modules/progress/local";
 import { updateProfile, useDevice } from "@/modules/progress/store";
 
+import { useSoloReader } from "./class-reading";
+import { PracticeBand } from "./practice-parts";
 import { RoundEnd, StageBar, useStageFocus } from "./stage";
 import { StartReading } from "./start-reading";
 
@@ -51,6 +53,7 @@ export function Mistakes({ top }: { top?: ReactNode } = {}) {
   const t = useT();
   const me = active(useDevice());
   const rules = useScoring();
+  const Grade = useSoloReader() ? SoloGrade : ReadGrade;
   const need = rules?.mastery.consecutiveCorrect ?? 3;
   // The learner's own choice in their settings, else their class's, else the platform's.
   const chosen = useSetting<Mode>("lesson.remediationDrillMode", "loop");
@@ -213,7 +216,7 @@ export function Mistakes({ top }: { top?: ReactNode } = {}) {
                 <BigWord segments={w.segments} card={w.card} />
               </div>
             </div>
-            <ReadGrade onGrade={grade} />
+            <Grade onGrade={grade} />
             {won && (
               <p className="nb-band nb-center nb-anim-pop" role="status" style={pillVars("yellow")}>
                 <Icon name="crown" size={28} /> <b>{t("result.newBadge", { name: won })}</b>
@@ -246,9 +249,8 @@ export function Mistakes({ top }: { top?: ReactNode } = {}) {
 
   const startCard = (
     <section className="nb-card">
-      <h2 className="nb-h2">{t("mistakes.start")}</h2>
+      <h2 className="nb-h2">{t("mistakes.mode")}</h2>
       <div className="nb-field">
-        <span className="nb-label">{t("mistakes.mode")}</span>
         <div className="nb-choice" role="radiogroup" aria-label={t("mistakes.mode")}>
           {MODES.map((m) => (
             <button
@@ -268,20 +270,19 @@ export function Mistakes({ top }: { top?: ReactNode } = {}) {
           ))}
         </div>
       </div>
-      <button
-        type="button"
-        className="nb-btn nb-btn-ok nb-anim-shine"
-        disabled={!open.length}
-        onClick={() => begin(open)}
-      >
-        {t("mistakes.review", { n: open.length })} <Icon name="forward" size={22} />
-      </button>
     </section>
   );
 
   return (
-    <main className="nb-page">
+    <main className={`nb-page${top ? " nb-practice" : ""}`}>
       {top}
+      {open.length > 0 && (
+        <PracticeBand tone="red" title={t("box.title", { n: t.num(open.length) })} lead={t("box.lead")}>
+          <button type="button" className="nb-btn nb-btn-yellow nb-w-auto nb-due-go" onClick={() => begin(open)}>
+            <Icon name="play" size={20} colours={ON_YELLOW} /> {t("box.start")}
+          </button>
+        </PracticeBand>
+      )}
       <div className="nb-cols">
         <div className="nb-col-main">
           <PageHead
@@ -305,8 +306,8 @@ export function Mistakes({ top }: { top?: ReactNode } = {}) {
               </span>
             </div>
           </PageHead>
-          {/* The way to review (and its start button) follows the intro on every screen, before the word lists, so a
-              screen reader reaches it without going through every word. */}
+          {/* The way to review follows the intro on every screen, before the word lists, so a screen reader reaches it
+              without going through every word (the start button is in the band above). */}
           {open.length > 0 && startCard}
           {removed && (
             <div className="nb-undo nb-anim-pop" role="status">

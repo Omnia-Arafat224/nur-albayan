@@ -8,7 +8,7 @@ import { useApp, useT } from "@/components/app/app-data";
 import { cheerFarida } from "@/components/app/farida";
 import { useSkillLevel } from "@/components/app/skill-level";
 import { useHideScores } from "@/components/app/sound";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Kpis, Meter, Tag } from "@/components/book/parts";
 import { Pill, pillVars } from "@/components/book/word";
 import { SessionRecap, useSessionCheer } from "@/components/app/records";
@@ -206,7 +206,7 @@ export function Result({
             aria-label={t("result.next", { page: next })}
             onClick={() => cheerFarida("next", { page: next })}
           >
-            {t("summary.next")} <Icon name="forward" size={22} />
+            {t("summary.next")} <Icon name="forward" size={22} colours={ON_YELLOW} />
           </Link>
         )}
       </section>
@@ -314,7 +314,7 @@ export function Result({
       )}
       <div className="nb-row nb-row-btns nb-center">
         {missed.length > 0 && !homework && (
-          <Link href={t.href("/words")} className="nb-btn nb-btn-soft">
+          <Link href={t.href("/words?part=practice")} className="nb-btn nb-btn-soft">
             <Icon name="box" size={24} /> {t("result.reviewWords")}
           </Link>
         )}

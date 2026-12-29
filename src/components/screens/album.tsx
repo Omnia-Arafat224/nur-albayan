@@ -5,16 +5,16 @@ import { useToolUse } from "@/components/app/usage";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import Link from "@/components/app/link";
 import { useApp, useT } from "@/components/app/app-data";
 import { Companion } from "@/components/app/farida";
 import { Seg } from "@/components/book/controls";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Tag, PageHead } from "@/components/book/parts";
 import { Pill } from "@/components/book/word";
-import { WORDS_PER_ASK } from "@/lib/rate-limit";
-import type { Word } from "@/modules/content/service";
 import { active, dayKey } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
+import { PracticeBand, useAlbumWords } from "./practice-parts";
 import { StartReading } from "./start-reading";
 
 /** Pages shown at first, then more on request (a full album holds the whole book). */
@@ -33,7 +33,6 @@ export function Album({ top }: { top?: ReactNode } = {}) {
   const t = useT();
   const me = active(useDevice());
   const of = useStaffReaderName();
-  const [words, setWords] = useState<Map<string, Word>>(new Map());
   const [recent, setRecent] = useState(false);
   const [shown, setShown] = useState(PAGES_AT_ONCE);
   const [firstNew, setFirstNew] = useState<number | null>(null);
@@ -43,31 +42,7 @@ export function Album({ top }: { top?: ReactNode } = {}) {
   }, [firstNew, shown]);
   const album = useMemo(() => me?.album ?? {}, [me?.album]);
   const ids = Object.keys(album);
-  const missing = ids.filter((id) => !words.has(id));
-
-  // Fetch the words not drawn yet (the album only grows, so earlier ones stay).
-  const ask = missing.join(",");
-  useEffect(() => {
-    if (!ask) return;
-    let live = true;
-    // The server gives at most WORDS_PER_ASK words a request, so a big album is asked for page by page.
-    const all = ask.split(",");
-    (async () => {
-      for (let i = 0; i < all.length && live; i += WORDS_PER_ASK) {
-        const r = await fetch("/api/v1/words", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ids: all.slice(i, i + WORDS_PER_ASK) }),
-        });
-        if (!r.ok) return;
-        const d = (await r.json()) as { words: Word[] };
-        if (live) setWords((was) => new Map([...was, ...d.words.map((w) => [w.id, w] as const)]));
-      }
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [ask]);
+  const words = useAlbumWords(ids);
 
   const weekAgo = new Date();
   weekAgo.setDate(weekAgo.getDate() - 6);
@@ -77,8 +52,15 @@ export function Album({ top }: { top?: ReactNode } = {}) {
   const pages = [...new Set(list.map((id) => album[id].page))].sort((a, b) => a - b);
 
   return (
-    <main className="nb-page">
+    <main className={`nb-page${top ? " nb-practice" : ""}`}>
       {top}
+      {ids.length > 0 && (
+        <PracticeBand tone="green" title={t("learned.title", { n: t.num(ids.length) })} lead={t("learned.lead")}>
+          <Link href={t.href("/games")} className="nb-btn nb-btn-yellow nb-w-auto nb-due-go">
+            <Icon name="play" size={20} colours={ON_YELLOW} /> {t("learned.play")}
+          </Link>
+        </PracticeBand>
+      )}
       <PageHead
         level={top ? 2 : 1}
         title={of ? t("album.titleOf", { name: of }) : t("album.title")}

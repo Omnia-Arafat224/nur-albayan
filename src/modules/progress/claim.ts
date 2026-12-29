@@ -216,15 +216,25 @@ export async function claimDeviceProgress(
     // ids that exist go in; a row is rewritten only when the device knows an earlier day.
     const album = Object.entries(device.album)
       .filter(([id, w]) => uuid.test(id) && /^\d{4}-\d{2}-\d{2}$/.test(w.at))
-      .map(([id, w]) => ({ id, at: w.at }));
+      .map(([id, w]) => ({
+        id,
+        at: w.at,
+        box: Math.min(Math.max(Math.trunc(w.box ?? 0), 0), 20),
+        seen: w.seen && /^\d{4}-\d{2}-\d{2}$/.test(w.seen) ? w.seen : null,
+      }));
     for (let i = 0; i < album.length; i += 1000)
       await tx.execute(sql`
-        insert into album_words (student_id, item_id, added_on)
-        select ${student.id}::uuid, i.id, v.at
-        from jsonb_to_recordset(${JSON.stringify(album.slice(i, i + 1000))}::jsonb) as v(id uuid, at date)
+        insert into album_words (student_id, item_id, added_on, box, seen_on)
+        select ${student.id}::uuid, i.id, v.at, v.box, v.seen
+        from jsonb_to_recordset(${JSON.stringify(album.slice(i, i + 1000))}::jsonb)
+          as v(id uuid, at date, box smallint, seen date)
         join items i on i.id = v.id
-        on conflict (student_id, item_id) do update set added_on = excluded.added_on
-        where excluded.added_on < album_words.added_on`);
+        on conflict (student_id, item_id) do update set
+          added_on = least(album_words.added_on, excluded.added_on),
+          box = case when coalesce(excluded.seen_on, excluded.added_on) > coalesce(album_words.seen_on, album_words.added_on)
+            then excluded.box else album_words.box end,
+          seen_on = case when coalesce(excluded.seen_on, excluded.added_on) > coalesce(album_words.seen_on, album_words.added_on)
+            then excluded.seen_on else album_words.seen_on end`);
 
     const current = streakOf(device, today);
     const last = [...device.days].sort().at(-1) ?? null;
@@ -377,7 +387,13 @@ export async function progressSnapshot(db: Db, studentId: string, today = new Da
       .from(s.effortDays)
       .where(eq(s.effortDays.studentId, studentId)),
     db
-      .select({ itemId: s.albumWords.itemId, at: s.albumWords.addedOn, page: s.lessons.bookPage })
+      .select({
+        itemId: s.albumWords.itemId,
+        at: s.albumWords.addedOn,
+        box: s.albumWords.box,
+        seen: s.albumWords.seenOn,
+        page: s.lessons.bookPage,
+      })
       .from(s.albumWords)
       .innerJoin(s.items, eq(s.items.id, s.albumWords.itemId))
       .innerJoin(s.lessonSections, eq(s.lessonSections.id, s.items.sectionId))
@@ -451,7 +467,9 @@ export async function progressSnapshot(db: Db, studentId: string, today = new Da
     days: [...days].sort(),
     gamePoints: Number(games?.n ?? 0),
     effort: Object.fromEntries(effort.map((e) => [e.day, { seconds: e.seconds, words: e.words }])),
-    album: Object.fromEntries(album.map((w) => [w.itemId, { page: w.page, at: w.at }])),
+    album: Object.fromEntries(
+      album.map((w) => [w.itemId, { page: w.page, at: w.at, ...(w.box ? { box: w.box } : {}), ...(w.seen ? { seen: w.seen } : {}) }]),
+    ),
     log,
   });
 }

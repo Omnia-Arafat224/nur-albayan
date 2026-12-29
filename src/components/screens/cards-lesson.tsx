@@ -15,11 +15,10 @@ import {
 } from "@/components/app/card-sound";
 import { Companion } from "@/components/app/farida";
 import { useShortcuts, ReadGrade, SoloGrade } from "@/components/app/keys";
-import { useStaffViewer } from "@/components/staff/reader-chip";
 import { useTeachView } from "@/components/app/teach-view";
 import { Celebrate } from "@/components/book/celebrate";
 import { Dropdown, Seg } from "@/components/book/controls";
-import { Icon } from "@/components/book/icon";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Meter, Tag } from "@/components/book/parts";
 import { RuleSlideView } from "@/components/book/rule-slide";
 import { PenArea } from "@/components/book/pen";
@@ -46,7 +45,7 @@ import { useCardSession, useLessonSetting } from "./card-session";
 import {
   ClassReadingBanner,
   ClassSessionEnd,
-  useClassReader,
+  useClassReader, useSoloReader,
 } from "./class-reading";
 import { NoteText, SectionView } from "./page-view";
 import { HomeworkAssign } from "./homework-assign";
@@ -102,8 +101,7 @@ export function CardsLesson({
   const reader = useClassReader();
   const withStudent = homework ? null : reader;
   // A learner reading alone: free practice, with "I read it" and "Hard? Bring it back later" in place of a grade.
-  const staff = useStaffViewer();
-  const solo = !homework && !withStudent && !staff;
+  const solo = useSoloReader() && !homework;
   const Grade = solo ? SoloGrade : ReadGrade;
   // A page with no words to read (an introduction) opens on the page itself.
   // A homework has no menu: the page itself is its home, with the challenge one button away.
@@ -818,7 +816,7 @@ export function CardsLesson({
                       className="nb-btn nb-btn-yellow nb-btn-big nb-w-auto nb-tr-press nb-lm-cta"
                       onClick={half ? goOn : start}
                     >
-                      <Icon name="play" size={20} />
+                      <Icon name="play" size={20} colours={ON_YELLOW} />
                       {half
                         ? t("cards.goOnFrom", { n: t.num(half.n + 1) })
                         : t("cards.start")}

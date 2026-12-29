@@ -224,7 +224,9 @@ export const effortDays = pgTable(
 
 /**
  * A learner's words album: every word they have read right, with the day it first went in. It only grows,
- * so they see their library of words get bigger.
+ * so they see their library of words get bigger. Each word keeps its spaced review: `box`, the reviews in a row
+ * it has passed, and `seen_on`, the day of the last one (null: the day it went in); it is due REVIEW_DAYS[box]
+ * days after that (modules/progress/local.ts).
  */
 export const albumWords = pgTable(
   "album_words",
@@ -236,6 +238,8 @@ export const albumWords = pgTable(
       .notNull()
       .references(() => items.id, { onDelete: "cascade" }),
     addedOn: date("added_on").notNull(),
+    box: smallint("box").notNull().default(0),
+    seenOn: date("seen_on"),
   },
   (t) => [primaryKey({ columns: [t.studentId, t.itemId] })],
 ).enableRLS();

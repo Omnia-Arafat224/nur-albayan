@@ -5,7 +5,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useT } from "@/components/app/app-data";
 import { useSetting } from "@/components/app/sound";
 import { addCues, cueText, removeCues } from "@/components/book/colour-cues";
+import { useLook } from "@/components/book/look";
 import type { NurCard, NurPage } from "@/modules/content/service";
+import { AA_LARGE, contrast, luminance, readableOn, rgbOf } from "@/modules/theme/contrast";
 
 /**
  * Book cards drawn by nur-bayan, the drawing package of nur-albayan-dataset (public/nur-bayan, copied by
@@ -155,6 +157,7 @@ export function NurText({
   const host = useRef<HTMLSpanElement>(null);
   const t = useT();
   const cuesOn = useCuesOn();
+  const look = useLook();
   const describe = useEffectEvent((card: NurCard) => cueWords(t, card));
   // A card built by the site (see runsCard) is a new object each render: redraw only when its content changes.
   const key = typeof card === "string" ? card : JSON.stringify(card);
@@ -189,7 +192,7 @@ export function NurText({
       live = false;
       clearTimeout(slow);
     };
-  }, [key, kind, cuesOn, readable]);
+  }, [key, kind, cuesOn, readable, look]);
   return (
     // While data-nur="wait" the site's drawing is hidden (its space kept) under a shimmering skeleton, so a word is
     // not first shown in the browser's font and then redrawn; settle() ends it. The classes are then changed here,
@@ -216,42 +219,43 @@ function withSiteColours(nur: Nur, card: NurCard, el: Element, readable = false)
   const ink = css.getPropertyValue("--nb-color-ink").trim();
   if (ink) colours.ink = ink;
   for (const name of names) colours[name] = css.getPropertyValue(name).trim() || "currentColor";
-  if (readable)
+  const written = colours.ink ?? "";
+  const ground = isNight(written) ? groundOf(css) : undefined;
+  const surface = css.getPropertyValue("--nb-color-surface").trim();
+  const pill = css.getPropertyValue("--fill").trim() || surface;
+  // At night every word, small or big, is lightened until it reads on its dark pill: the book's colours are made
+  // for white paper. By day only the small words in a list are touched.
+  if (ground || readable)
     for (const [name, value] of Object.entries(colours))
-      if (name !== "ink") colours[name] = readableColour(value, colours.ink ?? "");
+      if (name !== "ink") colours[name] = ground ? readableOn(value, ground, written) : dayColour(value, pill, surface, written);
   return { ...base, colours };
 }
 
 /** The contrast with white below which a book colour is too pale for a small word (red and magenta stay as they are). */
 const PALE = 3.5;
-/** The contrast a pale colour is darkened to. */
-const READABLE = 4.5;
-
-const rgbOf = (hex: string) => {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const luminance = ([r, g, b]: number[]) => {
-  const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-};
-const onWhite = (rgb: number[]) => 1.05 / (luminance(rgb) + 0.05);
 
 /**
- * A book colour as a small word in a list shows it: the pale ones (cyan, orange, green, teal, olive) are mixed
- * with the ink, step by step, until they read on white at 4.5:1. The hue stays, so the teaching colour is still
- * recognisable. Colours that are not plain hex values are left as they are.
+ * By day, a book colour as a small word in a list shows it: only the pale ones (cyan, orange, green, teal, olive)
+ * are darkened, until they read on white, and any that is still faint on its own pill (red on pink).
  */
-function readableColour(value: string, ink: string) {
-  const rgb = rgbOf(value);
-  const dark = rgbOf(ink) ?? [0, 0, 0];
-  if (!rgb || onWhite(rgb) >= PALE) return value;
-  let mixed = rgb;
-  for (let k = 0.1; k <= 1 && onWhite(mixed) < READABLE; k += 0.05)
-    mixed = rgb.map((c, i) => Math.round(c * (1 - k) + dark[i] * k));
-  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+const dayColour = (value: string, ground: string, white: string, ink: string) =>
+  readableOn(
+    (contrast(value, white) ?? PALE) >= PALE ? value : readableOn(value, white, ink),
+    ground,
+    ink,
+    AA_LARGE,
+  );
+
+/** Is this ink a light one, written on a dark ground (the night look)? A worksheet keeps the day's ink at night. */
+const isNight = (ink: string) => {
+  const rgb = rgbOf(ink);
+  return rgb !== null && luminance(rgb) > 0.5;
+};
+
+/** What a word stands on: its pill's fill or the page's surface, the lighter one, as light letters read worst there. */
+function groundOf(css: CSSStyleDeclaration) {
+  const grounds = ["--fill", "--nb-color-surface"].map((v) => css.getPropertyValue(v).trim()).filter(rgbOf);
+  return grounds.sort((a, b) => luminance(rgbOf(b)!) - luminance(rgbOf(a)!))[0];
 }
 
 async function cardOf(nur: Nur, card: NurCard | string, kind = "word_rows") {
@@ -305,6 +309,7 @@ export function NurPageView({ page, children }: { page: NurPage; children?: Reac
   }, [drawn, page.page, cuesOn]);
   useEffect(() => {
     let live = true;
+    let fitted: ResizeObserver | null = null;
     slot.current?.replaceChildren();
     const slow = setTimeout(() => setLateFor(page.page), SLOW_MS);
     loadNur().then(async (nur) => {
@@ -319,15 +324,22 @@ export function NurPageView({ page, children }: { page: NurPage; children?: Reac
       const site = document.createElement("style");
       site.textContent = SITE_CSS;
       drawing.shadowRoot?.append(site);
-      el.replaceChildren(drawing);
-      // The drawn page pops in, again for each new page.
       el.classList.remove("nb-anim-reveal");
-      void el.offsetWidth;
-      el.classList.add("nb-anim-reveal");
+      el.replaceChildren(drawing);
+      // The drawn page pops in, again for each new page, but only once the package has measured it and fitted its
+      // rows (in its own resize observer, which runs before this later one). The pop starts small, and rows measured
+      // while small were left too wide: their words ran into each other and off the paper.
+      fitted = new ResizeObserver(() => {
+        if (!drawing.clientWidth) return;
+        fitted?.disconnect();
+        el.classList.add("nb-anim-reveal");
+      });
+      fitted.observe(drawing);
       setDrawn(page.page);
     });
     return () => {
       live = false;
+      fitted?.disconnect();
       clearTimeout(slow);
     };
   }, [page.page]);

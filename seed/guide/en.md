@@ -90,7 +90,7 @@ At the top of the lesson screen:
 - Your settings can leave the praise stickers or the report button out.
 
 ### The interactive page
-The page shows with its grids, tables, Quranic sentences and colours. **"Write on the page"** lets you write with a finger, pen or mouse in colours, with an eraser and undo. The **share** button copies the page's link with a ready line for the parent.
+The page shows with its grids, tables, Quranic sentences and colours. **"Write on the page"** lets you write with a finger, pen or mouse in colours, with an eraser and undo; the mouse pointer takes the shape and colour of the chosen tool. The **share** button copies the page's link with a ready line for the parent.
 
 ### Card by card: the challenge and marking
 The page's words come one card at a time, and the child reads each:
@@ -126,7 +126,7 @@ The site asks nothing when you leave; the challenge saves itself according to yo
 ## 6. Teaching tools and the class timer
 
 The **"Teaching tools"** button at the foot of the screen opens a bar to write and point on any page or card. The first time you open it, a short tour shows its tools.
-- **Write and point:** select and move (choose a drawing to move or resize it; Delete removes it), pen, highlighter, arrow, rectangle, circle, text, laser pointer and eraser, with colours and thickness. Each tool has a letter key, and Esc goes back to the pointer.
+- **Write and point:** select and move (choose a drawing to move or resize it; Delete removes it), pen, highlighter, arrow, rectangle, circle, text, laser pointer and eraser, with colours and thickness. The mouse pointer takes the shape of the chosen tool. Each tool has a letter key, and Esc goes back to the pointer.
 - **Highlight a word:** one press colours that word alone; a second press removes the colour.
 - **Light up, dim the rest:** press a word to light it and dim everything else, or drag around a line to light it.
 - **Curtain:** draw a cover, then drag its edge to reveal line by line.
@@ -177,7 +177,11 @@ Your settings turn the game breaks during the challenge on or off, choose where 
 - **Ways to review:** a repeating round until every word is right (the default), a single pass, or repeating a word at once until it is right.
 - If you have checked their mastery aloud, clear their words from the box on their page in your dashboard.
 
-**"Words"** also holds the **word album**: every word the student has read right, by the pages of the book.
+The **My practice** page has three parts:
+
+- **Needs review (spaced review):** every word the student has read right comes back for review after a day, then three days, a week, two weeks, a month and two months, so it is not forgotten. They see how many cards are due today and **Review the words**. Read right, its next review moves further away; read wrong, it goes to the practice box and comes back tomorrow. Reading it right in a lesson or a game on its day counts as a review too.
+- **Practice box:** the words marked «Try again», as above.
+- **My words (the word album):** every word the student has read right, by the pages of the book.
 
 ---
 

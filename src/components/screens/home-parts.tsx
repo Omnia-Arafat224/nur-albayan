@@ -166,7 +166,7 @@ export function ReviewBand({ home }: { home: Home }) {
       {practice > 0 && (
         <p className="nb-row nb-wrap nb-center-y nb-m0">
           <span className="nb-muted">{t("review.bankText", { n: t.num(practice) })}</span>
-          <Link href={t.href("/words")} className="nb-btn nb-btn-soft nb-w-auto">
+          <Link href={t.href("/words?part=practice")} className="nb-btn nb-btn-soft nb-w-auto">
             <Icon name="box" size={22} /> {of ? t("review.toBankOf", { name: of }) : t("review.toBank")}
           </Link>
         </p>

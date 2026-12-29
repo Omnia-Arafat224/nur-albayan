@@ -8,9 +8,15 @@
   "tokens": [
     {
       "group": "color",
+      "key": "color.page",
+      "value": "#FBF8F1",
+      "description": "Page background, a warm off-white; the cream stays for the book paper and its cards"
+    },
+    {
+      "group": "color",
       "key": "color.paper",
       "value": "#FEFBDA",
-      "description": "Page background, the book's cream paper"
+      "description": "The book's cream paper"
     },
     {
       "group": "color",

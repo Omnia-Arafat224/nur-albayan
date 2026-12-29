@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 import { applySession, masteryStep, pointsFor, summarize, withMastery } from "@/modules/scoring/engine";
 import { type ScoringRules, scoringRules } from "@/modules/scoring/profile";
 
-import { dayKey } from "./local";
+import { dayKey, REVIEW_DAYS } from "./local";
 import { LOG_CAP, type LogEntry } from "./records";
 
 /**
@@ -162,7 +162,18 @@ export async function recordSession(
       await tx
         .insert(s.albumWords)
         .values(right.map((itemId) => ({ studentId: input.studentId, itemId, addedOn: today })))
-        .onConflictDoNothing();
+        .onConflictDoUpdate({
+          target: [s.albumWords.studentId, s.albumWords.itemId],
+          set: { box: sql`${s.albumWords.box} + 1`, seenOn: sql`excluded.added_on` },
+          // Only a word due for review passes one (the days as in REVIEW_DAYS).
+          setWhere: sql`coalesce(${s.albumWords.seenOn}, ${s.albumWords.addedOn}) + (array[${sql.raw(REVIEW_DAYS.join(","))}])[least(${s.albumWords.box}, ${REVIEW_DAYS.length - 1}) + 1] <= excluded.added_on`,
+        });
+    const wrong = [...new Set(reads.filter((r) => r.result === "wrong").map((r) => r.itemId))];
+    if (wrong.length)
+      await tx
+        .update(s.albumWords)
+        .set({ box: 0, seenOn: today })
+        .where(and(eq(s.albumWords.studentId, input.studentId), inArray(s.albumWords.itemId, wrong)));
     const [st] = await tx.select().from(s.streaks).where(eq(s.streaks.studentId, input.studentId));
     const yesterday = dayKey(new Date(at.getTime() - 86_400_000));
     const current = st?.lastActiveDay === today ? st.current : st?.lastActiveDay === yesterday ? st.current + 1 : 1;

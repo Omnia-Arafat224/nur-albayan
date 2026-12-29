@@ -145,6 +145,11 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Picture-word photos** (pp. 3 to 5): realistic cut-out photos on white (dates, house, camel, sheep, Al-Aqsa mosque, fridge). Each one illustrates a word that starts with the target letter.
 - **People**: cartoon clip-art of children and families in modest Islamic dress, praying, reading, visiting the sick, giving. These carry the values in the stories (prayer, zakat, fasting, hajj, kindness to parents).
 - **Cover**: open mushaf showing «اقرأ باسم ربك» and «ورتل القرآن ترتيلا», a globe on green grass with flowers, a sky gradient, and red calligraphic «نور البيان» with a purple subtitle «لتعليم القراءة وترتيل القرآن». The audience appears on the cover: kindergartens, weak readers at school, Quran memorization centers, literacy classes, Arabs and non-Arabs.
+- **Avatars**: slim, realistic busts in the clay 3D look (public/avatars, drawn by scripts/clay-avatars.mjs; the keys and groups in seed/people-avatars.json): eight children for learners (an `asset` row in `avatars`), six parents and six teachers for the grown-ups' accounts (`profiles.avatar`). Picked instead of a photo, which the site never stores; until one is picked, the initial on its colour shows.
+- **Lesson menu** (Lesson board): each way to read the page shows a small working copy of its screen, and it moves (`nb-lm-*` in book.css): the card fan with the giraffe and «أحسنت!», a word glowing under a tapping hand, a memory card turning over, a worksheet, the printed page. All still under reduced motion.
+- **Session summary** (Summary board): after a lesson, a purple head with the cup, the cheer line as the title, the stars and «التالي»; four white figure cards (`Kpis look="card"`), each with «+n on last time» only when it is better; then the comparison table with this session's row standing out.
+- **Letter shapes** (Shapes board): the page head on the page itself with a square back button (`PageHead bare back`), every letter and quiz in one strip, then one card with the letter, its three places (each form, a word, how it joins) and the way on: previous, the count, next and «إلى الاختبار».
+- **My practice** (Review board): `PageHead bare back`, the three parts as cards with a count (needs review, practice box, my words), a band with the giraffe and one button that opens each part (`PracticeBand`: gold for review, red for the box, green for the words), then the words due, each with its page and «موعدها اليوم».
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 
 ## 9. How the site carries it
@@ -153,6 +158,11 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
   `modules/theme/css.ts` turns each into a CSS variable: `color.pill.yellow.fill` becomes `--nb-color-pill-yellow-fill`.
 - **Admin edits.** The admin can change the colours on the site's design page, for the light and night looks. The database wins
   over the seed.
+- **Contrast.** WCAG 2.2 level AA in both looks: 4.5:1 for text, 3:1 for large text (24px, or 19px bold), icons and the
+  edges of controls. The sums live in `src/modules/theme/contrast.ts`, and `contrast.test.ts` fails when a token pair is too
+  faint. Book words are painted for white paper, so at night `NurText` lightens each colour until it reads on its pill, and
+  draws the words again when the look changes. An icon on a yellow button takes `ON_YELLOW` (icon.tsx), never `color.ink`,
+  which turns light at night. A purple panel takes `--panel` and `--panel-ink` (book.css).
 - **Night look.** `seed/theme.book-night.json` holds only the colours that differ. It was designed for the site: the book has
   no dark page.
 - **Styles.** `src/app/book.css` holds the components, in classes that begin with `nb-`. It uses the variables only, never a colour
@@ -162,13 +172,16 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **The book's words on pages 8 to 95** are drawn by `public/nur-bayan`, with its own fonts, inside a shadow root that the site's
   styles do not reach. Pages 1 to 7 are drawn by the site's own components.
 - **Row colours** come from each section's own `rowColors` in `seed/content`; `seed/pill-palettes.json` is used where there are none.
+- **Cursor of a tool.** While a drawing tool is in hand (the page pen, the teaching bar) the mouse is the tool's own icon in
+  the chosen ink, with its working point on the spot: `useToolCursor` (tool-cursor.ts). A new tool adds its point there.
 - **Icons, motion and sounds** are data too: `seed/icons.json`, `seed/motion.json`, `seed/sounds.json`.
 
 ## 10. Main tokens
 
 | Purpose | Token | Light | Night |
 |---|---|---|---|
-| Paper | `color.paper` | `#FEFBDA` | `#17122A` |
+| Page background | `color.page` | `#FBF8F1` | `#17122A` |
+| Book paper and its cards | `color.paper` | `#FEFBDA` | `#17122A` |
 | Surface | `color.surface` | `#FFFFFF` | `#231B3B` |
 | Text | `color.ink` | `#1E1B1A` | `#F6F1E4` |
 | Taught letter | `color.red` | `#ED425B` | `#FF6F82` |

@@ -1861,6 +1861,95 @@
           "width": 2.4
         }
       ]
+    },
+    {
+      "key": "fullscreen",
+      "label": {
+        "ar": "ملء الشاشة",
+        "en": "Full screen"
+      },
+      "defaults": {
+        "fill": "color.pill.lavender.fill",
+        "line": "color.pill.lavender.line",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M4.5 9V4.5H9",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.2
+        },
+        {
+          "d": "M15 4.5h4.5V9",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.2
+        },
+        {
+          "d": "M19.5 15v4.5H15",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.2
+        },
+        {
+          "d": "M9 19.5H4.5V15",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.2
+        }
+      ]
+    },
+    {
+      "key": "sound",
+      "label": {
+        "ar": "استمع",
+        "en": "Listen"
+      },
+      "defaults": {
+        "fill": "color.pill.lavender.fill",
+        "line": "color.pill.lavender.line",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M4.2 9.4h3.4l4.6-3.9v13l-4.6-3.9H4.2z",
+          "paint": "fill",
+          "stroke": "line"
+        },
+        {
+          "d": "M15.4 9.2c1.4 1.5 1.4 4.1 0 5.6",
+          "paint": "none",
+          "stroke": "line",
+          "width": 1.9
+        },
+        {
+          "d": "M17.9 6.8c2.8 2.9 2.8 7.5 0 10.4",
+          "paint": "none",
+          "stroke": "line",
+          "width": 1.9
+        }
+      ]
+    },
+    {
+      "key": "close",
+      "label": {
+        "ar": "إغلاق",
+        "en": "Close"
+      },
+      "defaults": {
+        "fill": "color.surface",
+        "line": "color.ink",
+        "accent": "color.ink"
+      },
+      "parts": [
+        {
+          "d": "M6.5 6.5l11 11M17.5 6.5l-11 11",
+          "paint": "none",
+          "stroke": "line",
+          "width": 2.4
+        }
+      ]
     }
   ]
 }

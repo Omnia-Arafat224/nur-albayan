@@ -35,7 +35,8 @@ The platform does not listen to the child. The child reads aloud and you decide:
 
 - **Cards:** the book's index, where the site opens.
 - **Teacher dashboard:** your students, homework and settings.
-- **The student menu:** shown under the student's name once you pick one: **Games**, **Words**, **Badges**, **the student's profile** (name, letter and colour) and the **placement test**.
+- **The student menu:** shown under the student's name once you pick one: **Games**, **Words**, **Badges**, **the student's profile** (name, character or letter, and colour) and the **placement test**.
+- **Your character:** from your name at the top of the dashboard pick **«My character»**, and it shows beside your name instead of your first letter. A student picks from the children's characters in their profile. The site keeps no photos.
 - **Help:** this guide, the team and review board, reporting a problem, and switching language.
 - **The "Pick a student" box:** type in it to find a student, or to add a new one by name. **"End the reading"** stops saving for any student.
 - **Your name:** where you sign out.
@@ -76,7 +77,7 @@ Each page opens on its menu:
 - **Word games:** with this page's words.
 - **Worksheet:** the page's words in random order to print, as a marking table or as cards to cut out.
 - **Printed book scan:** the page as printed, with zoom.
-- **Letter shapes** (on pages 2 and 6): each letter at the start, middle and end of a word, with a quiz after every five letters.
+- **Letter shapes** (on pages 2 and 6): each letter at the start, middle and end of a word, with a quiz after every five letters. A strip at the top holds every letter and quiz, so any letter is one tap away, and «إلى الاختبار» (To the quiz) goes straight to the next quiz.
 - **Assign as homework:** sends this page as homework (see "Homework").
 - **Guidance for teachers and parents:** what the book's author wrote on the page. Your settings can show it folded.
 
@@ -89,7 +90,7 @@ At the top of the lesson screen:
 - Your settings can leave the praise stickers or the report button out.
 
 ### The interactive page
-The page shows with its grids, tables, Quranic sentences and colours. **"Write on the page"** lets you write with a finger, pen or mouse in colours, with an eraser and undo. The **share** button copies the page's link with a ready line for the parent.
+The page shows with its grids, tables, Quranic sentences and colours. **"Write on the page"** lets you write with a finger, pen or mouse in colours, with an eraser and undo; the mouse pointer takes the shape and colour of the chosen tool. The **share** button copies the page's link with a ready line for the parent.
 
 ### Card by card: the challenge and marking
 The page's words come one card at a time, and the child reads each:
@@ -114,7 +115,7 @@ The site asks nothing when you leave; the challenge saves itself according to yo
 
 ### The result screen
 - **Stars:** three for 90% or more, two for 70% to 89%, one below that.
-- The share read right, the points, and the words read right.
+- **Session summary:** its title is an honest cheer (a best session, more points than last time…), then four figures: points, words read right, the share read right, and mistakes. Under each figure, «+3 on last time» shows only when it is better, so a child never reads a step back. Then a table compares the session with the last one and with the week's and month's averages.
 - The words that need review, now in the practice box.
 - **Teacher's note:** write a note on the student's reading, with a rating out of five stars; notes gather in **"Teacher's notes"** on their page.
 - **Short sessions:** if the session length is set to 10 or 20 cards, the page counts as read only after the last session that completes its cards.
@@ -125,7 +126,7 @@ The site asks nothing when you leave; the challenge saves itself according to yo
 ## 6. Teaching tools and the class timer
 
 The **"Teaching tools"** button at the foot of the screen opens a bar to write and point on any page or card. The first time you open it, a short tour shows its tools.
-- **Write and point:** select and move (choose a drawing to move or resize it; Delete removes it), pen, highlighter, arrow, rectangle, circle, text, laser pointer and eraser, with colours and thickness. Each tool has a letter key, and Esc goes back to the pointer.
+- **Write and point:** select and move (choose a drawing to move or resize it; Delete removes it), pen, highlighter, arrow, rectangle, circle, text, laser pointer and eraser, with colours and thickness. The mouse pointer takes the shape of the chosen tool. Each tool has a letter key, and Esc goes back to the pointer.
 - **Highlight a word:** one press colours that word alone; a second press removes the colour.
 - **Light up, dim the rest:** press a word to light it and dim everything else, or drag around a line to light it.
 - **Curtain:** draw a cover, then drag its edge to reveal line by line.
@@ -176,7 +177,11 @@ Your settings turn the game breaks during the challenge on or off, choose where 
 - **Ways to review:** a repeating round until every word is right (the default), a single pass, or repeating a word at once until it is right.
 - If you have checked their mastery aloud, clear their words from the box on their page in your dashboard.
 
-**"Words"** also holds the **word album**: every word the student has read right, by the pages of the book.
+The **My practice** page has three parts:
+
+- **Needs review (spaced review):** every word the student has read right comes back for review after a day, then three days, a week, two weeks, a month and two months, so it is not forgotten. They see how many cards are due today and **Review the words**. Read right, its next review moves further away; read wrong, it goes to the practice box and comes back tomorrow. Reading it right in a lesson or a game on its day counts as a review too.
+- **Practice box:** the words marked «Try again», as above.
+- **My words (the word album):** every word the student has read right, by the pages of the book.
 
 ---
 

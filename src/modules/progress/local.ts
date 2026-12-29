@@ -68,7 +68,7 @@ export const draftEntry = z.object({
 export const localProfile = z.object({
   id: z.string(),
   name: z.string(),
-  avatar: z.object({ kind: z.enum(["letter", "icon"]), value: z.string() }),
+  avatar: z.object({ kind: z.enum(["letter", "icon", "asset"]), value: z.string() }),
   colorTokenKey: z.string(),
   createdAt: z.string(),
   records: z.record(z.string(), record).default({}),
@@ -81,8 +81,17 @@ export const localProfile = z.object({
   peaks: z.number().default(0),
   /** Effort by day (YYYY-MM-DD): seconds spent reading and words read, for "what I have built". */
   effort: z.record(z.string(), z.object({ seconds: z.number(), words: z.number() })).default({}),
-  /** The words album: every word read right, by item id, with its book page and the day it went in. */
-  album: z.record(z.string(), z.object({ page: z.number(), at: z.string() })).default({}),
+  /**
+   * The words album: every word read right, by item id, with its book page and the day it went in. Each word also
+   * keeps its spaced review: `box`, how many reviews in a row it has passed, and `seen`, the day of the last one
+   * (none: the day it went in). It comes back for review REVIEW_DAYS[box] days after that.
+   */
+  album: z
+    .record(
+      z.string(),
+      z.object({ page: z.number(), at: z.string(), box: z.number().int().min(0).optional(), seen: z.string().optional() }),
+    )
+    .default({}),
   /** The last placement test: the page it suggests starting from, and how many of its cards were read right. */
   placement: z.object({ at: z.string(), start: z.number(), right: z.number(), total: z.number() }).optional(),
   /** Points won in games (word wall, ladder); they count toward the level like lesson points. */
@@ -204,12 +213,53 @@ export function addEffort(p: LocalProfile, add: { seconds?: number; words?: numb
   };
 }
 
-/** Puts words read right into the album (a word already there keeps its first day). */
+/** Days before a learned word comes back for review, by how many reviews in a row it has passed. */
+export const REVIEW_DAYS = [1, 3, 7, 14, 30, 60] as const;
+type AlbumWord = LocalProfile["album"][string];
+const plusDays = (day: string, n: number) => {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return dayKey(d);
+};
+/** The day a learned word is due for review. */
+export const dueOn = (w: AlbumWord) =>
+  plusDays(w.seen ?? w.at, REVIEW_DAYS[Math.min(w.box ?? 0, REVIEW_DAYS.length - 1)]);
+/** The learned words due for review today (or overdue), the longest waiting first. */
+export function dueWords(p: LocalProfile, now = new Date()) {
+  const today = dayKey(now);
+  return Object.entries(p.album)
+    .filter(([, w]) => dueOn(w) <= today)
+    .map(([itemId, w]) => ({ itemId, ...w, due: dueOn(w) }))
+    .sort((a, b) => a.due.localeCompare(b.due) || a.page - b.page);
+}
+/** The next day a learned word comes due, when none is due today. */
+export function nextDue(p: LocalProfile, now = new Date()) {
+  const today = dayKey(now);
+  return Object.values(p.album).map(dueOn).filter((d) => d > today).sort()[0] ?? null;
+}
+
+/**
+ * Puts words read right into the album (a word already there keeps its first day). A learned word read right on
+ * or after its review day has passed one more review: it comes back later next time.
+ */
 export function addToAlbum(p: LocalProfile, words: { itemId: string; bookPage: number }[], now = new Date()) {
-  const fresh = words.filter((w) => !p.album[w.itemId]);
-  if (!fresh.length) return p;
-  const at = dayKey(now);
-  return { ...p, album: { ...p.album, ...Object.fromEntries(fresh.map((w) => [w.itemId, { page: w.bookPage, at }])) } };
+  const today = dayKey(now);
+  const changed: Record<string, AlbumWord> = {};
+  for (const w of words) {
+    const had = p.album[w.itemId];
+    if (!had) changed[w.itemId] = { page: w.bookPage, at: today };
+    else if (dueOn(had) <= today) changed[w.itemId] = { ...had, box: (had.box ?? 0) + 1, seen: today };
+  }
+  return Object.keys(changed).length ? { ...p, album: { ...p.album, ...changed } } : p;
+}
+
+/** Learned words read wrong start their reviews again: back tomorrow. */
+export function forgetInAlbum(p: LocalProfile, itemIds: string[], now = new Date()) {
+  const today = dayKey(now);
+  const changed = Object.fromEntries(
+    itemIds.filter((id) => p.album[id]).map((id) => [id, { ...p.album[id], box: 0, seen: today }]),
+  );
+  return Object.keys(changed).length ? { ...p, album: { ...p.album, ...changed } } : p;
 }
 
 /** All the effort so far: time, words and the days the learner read. */
@@ -336,9 +386,13 @@ export function finishLesson(
     right: summary.correct,
     wrong: summary.wrong,
   });
-  const profile = addToAlbum(
-    addEffort({ ...p, records, mistakes, days, pagesByDay, passes, log }, { words: reads.length }, now),
-    right,
+  const profile = forgetInAlbum(
+    addToAlbum(
+      addEffort({ ...p, records, mistakes, days, pagesByDay, passes, log }, { words: reads.length }, now),
+      right,
+      now,
+    ),
+    missed.map((r) => r.itemId),
     now,
   );
   return { profile, summary, missed, ...(partial && part ? { pass: { covered, total: part.total } } : {}) };
@@ -371,7 +425,9 @@ export function reviewMistake(
   const step = masteryStep(rules, m, result);
   const next = { ...p, mistakes: { ...p.mistakes, [itemId]: { ...m, ...step, updatedAt: now.toISOString() } } };
   const read = addEffort(next, { words: 1 }, now);
-  return result === "correct" ? addToAlbum(read, [{ itemId, bookPage: m.bookPage }], now) : read;
+  return result === "correct"
+    ? addToAlbum(read, [{ itemId, bookPage: m.bookPage }], now)
+    : forgetInAlbum(read, [itemId], now);
 }
 
 /**
@@ -409,7 +465,7 @@ export function gameRead(
           },
         };
   const next = addEffort({ ...p, gamePoints: p.gamePoints + points, mistakes }, { words: 1 }, now);
-  return read.result === "correct" ? addToAlbum(next, [read], now) : next;
+  return read.result === "correct" ? addToAlbum(next, [read], now) : forgetInAlbum(next, [read.itemId], now);
 }
 
 /** The script a banked word is drawn in: as stored, or read from its marks for records kept before it was. */
@@ -508,7 +564,22 @@ export function mergeRemote(local: LocalProfile, remote: LocalProfile): LocalPro
     effort[d] = r ? { seconds: Math.max(e.seconds, r.seconds), words: Math.max(e.words, r.words) } : e;
   }
   const album = { ...remote.album };
-  for (const [id, w] of Object.entries(local.album)) if (!album[id] || w.at < album[id].at) album[id] = w;
+  for (const [id, w] of Object.entries(local.album)) {
+    const r = album[id];
+    if (!r) {
+      album[id] = w;
+      continue;
+    }
+    // The first day either side knew; the review schedule of the side that reviewed it last.
+    const last = (x: AlbumWord) => x.seen ?? x.at;
+    const later = last(w) > last(r) || (last(w) === last(r) && (w.box ?? 0) > (r.box ?? 0)) ? w : r;
+    album[id] = {
+      page: r.page,
+      at: w.at < r.at ? w.at : r.at,
+      ...(later.box ? { box: later.box } : {}),
+      ...(later.seen ? { seen: later.seen } : {}),
+    };
+  }
   // Settings, picture and colour: the side changed last wins; the device keeps its own settings (the volume).
   const remoteNewer = Boolean(remote.prefsAt) && (!local.prefsAt || remote.prefsAt! > local.prefsAt);
   const prefs = remoteNewer

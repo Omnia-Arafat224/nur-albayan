@@ -40,6 +40,7 @@ export async function meFor(db: Db, viewer: Viewer | null, site: Awaited<ReturnT
   return {
     viewer: viewer && {
       name: viewer.displayName,
+      avatar: viewer.avatar ?? null,
       roleKey: viewer.roleKey,
       staff: viewer.permissions.includes("reports.view"),
       ownGroup,

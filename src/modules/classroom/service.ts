@@ -12,7 +12,7 @@ import { CLASSES_KEY, SITE_CLASSES_KEY } from "@/modules/settings/shared";
 export type StudentRow = {
   id: string;
   name: string;
-  avatar: { kind: "letter" | "icon"; value: string };
+  avatar: { kind: "letter" | "icon" | "asset"; value: string };
   colorTokenKey: string;
   username: string | null;
   reachedPage: number | null;
@@ -196,7 +196,7 @@ export async function classroomStudents(db: Db, classroomId: string): Promise<St
     return {
       id: st.id,
       name: st.displayName,
-      avatar: { kind: av?.kind === "icon" && !st.useFirstLetter ? "icon" : "letter", value: letter },
+      avatar: { kind: av && av.kind !== "letter" && !st.useFirstLetter ? av.kind : "letter", value: letter },
       colorTokenKey: col?.tokenKey ?? fallbackColour?.tokenKey ?? "color.blue",
       username: st.username,
       reachedPage: reached.find((x) => x.studentId === st.id)?.page ?? null,

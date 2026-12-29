@@ -9,6 +9,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { useT } from "@/components/app/app-data";
 import { freehand, freshCanvas } from "@/components/book/freehand";
 import { Icon } from "@/components/book/icon";
+import { useToolCursor } from "@/components/book/tool-cursor";
 import { tokenVar } from "@/components/book/word";
 import { TrafficLight } from "./traffic-light";
 import { usePresent } from "./present";
@@ -638,6 +639,10 @@ export function TeachTools() {
 
   const tools = TEACH_TOOLS.filter((x) => !view?.hidden.includes(x));
   const active = tool !== "pointer" && tool !== "select" && !tools.includes(tool as TeachTool) ? "pointer" : tool;
+  const cursor = useToolCursor(
+    active === "pointer" || active === "laser" ? null : ICON[active],
+    INKED.includes(active) ? ink : undefined,
+  );
   const spotOn = active === "spotlight";
   const chosen = active === "select" && sel !== null && shapes[sel] ? sel : null;
   const editing = typing?.edit ?? null;
@@ -1255,6 +1260,7 @@ export function TeachTools() {
         ref={canvas}
         className="nb-teach-canvas"
         data-tool={active}
+        style={{ cursor }}
         aria-hidden="true"
         onPointerDown={down}
         onPointerMove={move}

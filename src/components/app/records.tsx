@@ -2,8 +2,6 @@
 
 import { Kpis } from "@/components/book/parts";
 import { useApp, useT } from "@/components/app/app-data";
-import { Icon } from "@/components/book/icon";
-import { pillVars } from "@/components/book/word";
 import {
   cheerKey,
   type LogEntry,
@@ -16,9 +14,17 @@ import {
 } from "@/modules/progress/records";
 
 type T = ReturnType<typeof useT>;
-type Row = { label: string; v: Pick<Totals, "points" | "right" | "wrong" | "accuracy"> & { sessions?: number } };
+type Row = {
+  label: string;
+  v: Pick<Totals, "points" | "right" | "wrong" | "accuracy"> & {
+    sessions?: number;
+  };
+};
 
-const asRow = (e: LogEntry) => ({ ...e, accuracy: e.right + e.wrong ? e.right / (e.right + e.wrong) : 0 });
+const asRow = (e: LogEntry) => ({
+  ...e,
+  accuracy: e.right + e.wrong ? e.right / (e.right + e.wrong) : 0,
+});
 
 /**
  * One table for every comparison: a row per session or stretch. The measured column carries a bar drawn
@@ -41,10 +47,21 @@ function CompareTable({
   const t = useT();
   const top = Math.max(1, ...rows.map((r) => r.v[measure]));
   const bar = (n: number) => (
-    <span className="nb-cmp-bar" aria-hidden="true" style={{ inlineSize: Math.max(4, Math.round((n / top) * 96)) }} />
+    <span
+      className="nb-cmp-bar"
+      aria-hidden="true"
+      style={{ inlineSize: Math.max(4, Math.round((n / top) * 96)) }}
+    />
   );
   const cols: { key: string; cell: (r: Row) => React.ReactNode }[] = [
-    ...(sessions ? [{ key: "summary.colSessions", cell: (r: Row) => t.num(r.v.sessions ?? 0) }] : []),
+    ...(sessions
+      ? [
+          {
+            key: "summary.colSessions",
+            cell: (r: Row) => (r.v.sessions ? t.num(r.v.sessions) : "—"),
+          },
+        ]
+      : []),
     ...(measure === "points"
       ? [
           {
@@ -75,7 +92,10 @@ function CompareTable({
   ];
   return (
     <div className="nb-scroll-x">
-      <table className="nb-table nb-table-stack nb-cmp" aria-labelledby={labelledBy}>
+      <table
+        className="nb-table nb-table-stack nb-cmp"
+        aria-labelledby={labelledBy}
+      >
         {caption && <caption className="nb-sr-only">{caption}</caption>}
         <thead>
           <tr>
@@ -111,8 +131,32 @@ function cheer(t: T, entry: LogEntry, log: LogEntry[], measure: Measure) {
   return t(c.key, { n: c.n ?? 0 });
 }
 
-/** After a lesson: this session beside the last one and the sessions of the week and month before it. */
-export function SessionRecap({ log, hideScores }: { log: LogEntry[]; hideScores: boolean }) {
+/** The session just ended, its one cheer line, and the session before it (for the figures' «+n on last time»). */
+export function useSessionCheer(log: LogEntry[], hideScores: boolean) {
+  const t = useT();
+  const entry = log.at(-1);
+  if (!entry) return null;
+  const measure: Measure = hideScores ? "right" : "points";
+  const cmp = sessionCompare(log, entry, measure);
+  return {
+    entry,
+    prev: cmp.prev,
+    best: cmp.best,
+    text: cheer(t, entry, log, measure),
+  };
+}
+
+/**
+ * After a lesson: this session beside the last one and the sessions of the week and month before it, as one table
+ * (its first row, this session, stands out). The cheer line is the result's headline, so it is not repeated here.
+ */
+export function SessionRecap({
+  log,
+  hideScores,
+}: {
+  log: LogEntry[];
+  hideScores: boolean;
+}) {
   const t = useT();
   const entry = log.at(-1);
   if (!entry) return null;
@@ -120,22 +164,37 @@ export function SessionRecap({ log, hideScores }: { log: LogEntry[]; hideScores:
   const cmp = sessionCompare(log, entry, measure);
   const rows: Row[] = [
     { label: t("summary.thisSession"), v: asRow(entry) },
-    ...(cmp.prev ? [{ label: t("summary.lastSession"), v: asRow(cmp.prev) }] : []),
-    ...(cmp.week.sessions > 1 ? [{ label: t("summary.weekAvg", { n: cmp.week.sessions }), v: cmp.week }] : []),
+    ...(cmp.prev
+      ? [{ label: t("summary.lastSession"), v: asRow(cmp.prev) }]
+      : []),
+    ...(cmp.week.sessions > 1
+      ? [{ label: t("summary.weekAvg", { n: cmp.week.sessions }), v: cmp.week }]
+      : []),
     ...(cmp.month.sessions > Math.max(1, cmp.week.sessions)
-      ? [{ label: t("summary.monthAvg", { n: cmp.month.sessions }), v: cmp.month }]
+      ? [
+          {
+            label: t("summary.monthAvg", { n: cmp.month.sessions }),
+            v: cmp.month,
+          },
+        ]
       : []),
   ];
+  if (rows.length < 2) return null;
   return (
-    <section className="nb-card nb-anim-rise" aria-labelledby="nb-summary-title" style={{ animationDelay: "80ms" }}>
-      <h2 className="nb-h2" id="nb-summary-title">
-        {t("summary.title")}
-      </h2>
-      <p className="nb-band nb-m0" style={pillVars(cmp.best ? "yellow" : "mint")}>
-        <Icon name={cmp.best ? "crown" : "star"} size={26} tone={cmp.best ? "yellow" : "mint"} />{" "}
-        <b>{cheer(t, entry, log, measure)}</b>
+    <section
+      className="nb-card nb-sum-table nb-anim-rise"
+      aria-labelledby="nb-summary-cap"
+      style={{ animationDelay: "160ms" }}
+    >
+      <p className="nb-muted nb-small nb-m0" id="nb-summary-cap">
+        {t("summary.caption")}
       </p>
-      {rows.length > 1 && <CompareTable rows={rows} caption={t("summary.caption")} measure={measure} />}
+      <CompareTable
+        rows={rows}
+        labelledBy="nb-summary-cap"
+        measure={measure}
+        sessions
+      />
     </section>
   );
 }
@@ -154,14 +213,18 @@ export function PersonalRecords({
   const t = useT();
   const { locale } = useApp();
   const measure: Measure = hideScores ? "right" : "points";
-  const date = new Intl.DateTimeFormat(`${locale.code}-u-nu-${locale.numberingSystem}`, {
-    day: "numeric",
-    month: "long",
-  });
+  const date = new Intl.DateTimeFormat(
+    `${locale.code}-u-nu-${locale.numberingSystem}`,
+    {
+      day: "numeric",
+      month: "long",
+    },
+  );
   const { bestDay, bestSession } = personalBests(log, measure);
   const week = stretch(log, 7);
   const month = stretch(log, 30);
-  const unit = (n: number) => t(measure === "points" ? "records.points" : "records.words", { n });
+  const unit = (n: number) =>
+    t(measure === "points" ? "records.points" : "records.words", { n });
   const kpis = [
     bestDay && {
       icon: "crown",
@@ -175,7 +238,10 @@ export function PersonalRecords({
       pal: "peach",
       label: t("records.bestSession"),
       value: unit(bestSession[measure]),
-      sub: t("records.onPage", { page: t.num(bestSession.page), date: date.format(new Date(bestSession.at)) }),
+      sub: t("records.onPage", {
+        page: t.num(bestSession.page),
+        date: date.format(new Date(bestSession.at)),
+      }),
     },
     {
       icon: "candle",
@@ -187,12 +253,17 @@ export function PersonalRecords({
   ].filter((k): k is NonNullable<typeof k> => !!k);
   const up = week.now[measure] > week.before[measure];
   return (
-    <section className="nb-card nb-anim-rise" aria-labelledby="nb-records-title">
+    <section
+      className="nb-card nb-anim-rise"
+      aria-labelledby="nb-records-title"
+    >
       <h2 className="nb-h2" id="nb-records-title">
         {t("records.title")}
       </h2>
       {log.length === 0 ? (
-        <p className="nb-sub nb-m0">{name ? t("records.noneOf", { name }) : t("records.none")}</p>
+        <p className="nb-sub nb-m0">
+          {name ? t("records.noneOf", { name }) : t("records.none")}
+        </p>
       ) : (
         <>
           <p className="nb-sub">
@@ -225,14 +296,19 @@ export function PersonalRecords({
 
 /** The signed change, as a teacher reads it: +12, −3, or "unchanged". */
 const delta = (t: T, n: number, pct = false) =>
-  n === 0 ? t("records.same") : `${n > 0 ? "+" : "−"}${pct ? t.pct(Math.abs(n)) : t.num(Math.abs(n))}`;
+  n === 0
+    ? t("records.same")
+    : `${n > 0 ? "+" : "−"}${pct ? t.pct(Math.abs(n)) : t.num(Math.abs(n))}`;
 
 /** For the teacher: the last session, week and month beside the ones before them, with the change in words. */
 export function ProgressCompare({ log }: { log: LogEntry[] }) {
   const t = useT();
   if (!log.length)
     return (
-      <section className="nb-card nb-anim-rise" aria-labelledby="nb-compare-title">
+      <section
+        className="nb-card nb-anim-rise"
+        aria-labelledby="nb-compare-title"
+      >
         <h2 className="nb-h2" id="nb-compare-title">
           {t("records.teacherTitle")}
         </h2>
@@ -251,7 +327,10 @@ export function ProgressCompare({ log }: { log: LogEntry[] }) {
     });
   const one = (e: LogEntry) => ({ sessions: 1, ...asRow(e) });
   return (
-    <section className="nb-card nb-anim-rise" aria-labelledby="nb-compare-title">
+    <section
+      className="nb-card nb-anim-rise"
+      aria-labelledby="nb-compare-title"
+    >
       <h2 className="nb-h2" id="nb-compare-title">
         {t("records.teacherTitle")}
       </h2>
@@ -263,12 +342,14 @@ export function ProgressCompare({ log }: { log: LogEntry[] }) {
         )}
         {week.before.sessions > 0 && week.now.sessions > 0 && (
           <li>
-            <b>{t("records.vsWeek")}</b> {change(perSession(week.now), perSession(week.before))}
+            <b>{t("records.vsWeek")}</b>{" "}
+            {change(perSession(week.now), perSession(week.before))}
           </li>
         )}
         {month.before.sessions > 0 && month.now.sessions > 0 && (
           <li>
-            <b>{t("records.vsMonth")}</b> {change(perSession(month.now), perSession(month.before))}
+            <b>{t("records.vsMonth")}</b>{" "}
+            {change(perSession(month.now), perSession(month.before))}
           </li>
         )}
       </ul>
@@ -278,7 +359,9 @@ export function ProgressCompare({ log }: { log: LogEntry[] }) {
         sessions
         rows={[
           { label: t("records.lastSession"), v: one(last) },
-          ...(prev ? [{ label: t("records.sessionBefore"), v: one(prev) }] : []),
+          ...(prev
+            ? [{ label: t("records.sessionBefore"), v: one(prev) }]
+            : []),
           { label: t("records.thisWeek"), v: week.now },
           { label: t("records.lastWeek"), v: week.before },
           { label: t("records.thisMonth"), v: month.now },

@@ -20,9 +20,9 @@ import { autoLink, autoPending, bringToDevice, syncProfile } from "./sync";
  * The teacher or admin last seen signed in on this visit: the header shows them while the next screen asks again,
  * so moving between the book and the dashboard never shows a learner's header for a moment. Forgotten on signing out.
  */
-let knownStaff: { name: string; roleKey: string } | null = null;
+let knownStaff: { name: string; roleKey: string; avatar?: string | null } | null = null;
 export const lastStaff = () => knownStaff;
-export const rememberStaff = (v: { name: string; roleKey: string } | null) => {
+export const rememberStaff = (v: { name: string; roleKey: string; avatar?: string | null } | null) => {
   knownStaff = v;
 };
 
@@ -62,7 +62,7 @@ export const signOut = async () => {
 export type Methods = { email: boolean; local: boolean; social: string[]; student: boolean };
 
 type Me = {
-  viewer: { name: string; roleKey: string; staff: boolean; ownGroup?: string | null } | null;
+  viewer: { name: string; avatar?: string | null; roleKey: string; staff: boolean; ownGroup?: string | null } | null;
   student: { id: string; claimedAt: string | null } | null;
   methods: Methods;
 };

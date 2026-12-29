@@ -66,7 +66,7 @@ export async function generateMetadata(props: LayoutProps<"/[locale]">): Promise
  */
 export async function generateViewport(): Promise<Viewport> {
   const tokens = new Map(await cachedTokens());
-  return { themeColor: tokens.get("color.paper"), viewportFit: "cover" };
+  return { themeColor: tokens.get("color.page") ?? tokens.get("color.paper"), viewportFit: "cover" };
 }
 
 export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {

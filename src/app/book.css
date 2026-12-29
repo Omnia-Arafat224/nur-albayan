@@ -39,7 +39,7 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 
 .nb-cta{background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--nb-color-surface) 35%,transparent) 50%,transparent 70%);background-repeat:no-repeat;background-size:160px 100%}
 /* ---------- shared components for every screen ---------- */
-.nb-app{container:nb / inline-size;min-height:100vh;background:var(--nb-color-paper);color:var(--nb-color-ink);font-family:var(--nb-font-ui)}
+.nb-app{container:nb / inline-size;min-height:100vh;background:var(--nb-color-page,var(--nb-color-paper));color:var(--nb-color-ink);font-family:var(--nb-font-ui)}
 .nb-page{max-width:1240px;margin:0 auto;padding:24px 16px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
 .nb-cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .nb-col-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
@@ -332,7 +332,7 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-lv-no{width:40px;height:40px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid var(--nb-color-locked);background:var(--nb-color-pill-gray-fill);color:var(--nb-color-ink-muted)}
 .nb-lv.done .nb-lv-no{background:var(--nb-color-pill-lime-fill);border-color:var(--nb-color-pill-lime-line);color:var(--nb-color-success)}
 .nb-lv.here{border-color:var(--nb-color-red-warm);box-shadow:0 6px 0 var(--nb-color-pill-salmon-fill)}
-.nb-lv.here .nb-lv-no{background:var(--nb-color-surface);border-color:var(--nb-color-red-warm);color:var(--nb-color-red)}
+.nb-lv.here .nb-lv-no{background:var(--nb-color-surface);border-color:var(--nb-color-red-warm);color:var(--nb-color-red-text)}
 .nb-lv.next{background:var(--nb-color-paper)}
 .nb-tile{position:relative}
 .nb-tile-state{position:absolute;inset-block-start:10px;inset-inline-end:10px;display:flex}
@@ -1340,7 +1340,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-shapes-big:where([data-many]){font-size:clamp(36px,5.4vw,72px)}
 .nb-shapes-line{width:70%;border:0;border-top:2px solid var(--nb-color-divider);margin:0}
 .nb-shapes-word{margin:0;font-family:var(--nb-font-quran);font-size:clamp(40px,7vw,68px);line-height:1.6;color:var(--nb-color-ink)}
-.nb-shapes-mark{background:none;color:var(--nb-color-red);font-weight:700}
+.nb-shapes-mark{background:none;color:var(--nb-color-red)}
 .nb-shapes-quiz{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;border:3px solid var(--nb-color-pill-yellow-line)}
 .nb-shapes-quiz[data-kind="golden"]{border-color:var(--nb-color-gold)}
 .nb-shapes-quiz[data-kind="danger"]{border-color:var(--nb-color-danger)}
@@ -1362,7 +1362,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
    (beside them on a wide screen; above them on a phone and above a running timer, where there is no room beside).
    A phone held sideways is too short for that: there it stays under the letter. */
 @media (max-width:700px) and (min-height:501px),(min-height:501px) and (max-height:760px){
-.nb-shapes-bar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;border-radius:24px;background:color-mix(in srgb,var(--nb-color-paper) 92%,transparent);box-shadow:var(--nb-shadow-soft)}
+.nb-shapes-bar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;border-radius:24px;background:color-mix(in srgb,var(--nb-color-page,var(--nb-color-paper)) 92%,transparent);box-shadow:var(--nb-shadow-soft)}
 :root:has(.nb-teach,.nb-timer-open) .nb-shapes-bar{width:min(640px,calc(100% - 260px))}
 :root:has(.nb-timer) .nb-shapes-bar{width:min(100%,640px);bottom:calc(84px + env(safe-area-inset-bottom))}
 }
@@ -1386,7 +1386,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-cards-intro .nb-h1{color:var(--nb-color-red-text)}
 .nb-btn-ok:not(.nb-btn-big){font-size:19px}
 @container nb (max-width: 860px){.nb-cards-menu-side{display:contents}.nb-cards-menu-side>.nb-cards-intro{order:0}.nb-cards-tiles{order:1}.nb-cards-guidance{order:2}.nb-cards-tile-main{order:-1}}
-@media (max-width:700px),(max-height:760px){.nb-cards-focus{min-height:auto}.nb-cards-focus .nb-bigcard{min-height:clamp(150px,30svh,320px);margin-block:0}.nb-focus-btns{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--nb-color-paper) 92%,transparent);box-shadow:var(--nb-shadow-soft)}}
+@media (max-width:700px),(max-height:760px){.nb-cards-focus{min-height:auto}.nb-cards-focus .nb-bigcard{min-height:clamp(150px,30svh,320px);margin-block:0}.nb-focus-btns{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:5;padding:8px;box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--nb-color-page,var(--nb-color-paper)) 92%,transparent);box-shadow:var(--nb-shadow-soft)}}
 
 @container nb (max-width: 1000px){.nb-hd-nav{-webkit-mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,var(--nb-color-ink) 36px,var(--nb-color-ink) calc(100% - 36px),transparent)}}
 @container nb (max-width: 520px){.nb-hd-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.nb-hd-end{gap:6px}}
@@ -1539,7 +1539,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-sticker-wrap>.nb-sticker:active{cursor:grabbing}
 .nb-sticker-wrap.on>.nb-sticker{box-shadow:0 0 0 10px color-mix(in srgb,var(--line) 45%,transparent),var(--nb-shadow-soft)}
 .nb-sticker-x{position:absolute;left:22px;top:-66px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--nb-color-surface);border:3px solid var(--nb-color-danger);color:var(--nb-color-danger);box-shadow:var(--nb-shadow-soft);cursor:pointer;z-index:1}
-.nb-sticker-place{position:fixed;inset:0;z-index:140;cursor:crosshair;outline:none;touch-action:none;background:color-mix(in srgb,var(--nb-color-ink) 6%,transparent)}
+.nb-sticker-place{position:fixed;inset:0;z-index:140;cursor:none;outline:none;touch-action:none;background:color-mix(in srgb,var(--nb-color-ink) 6%,transparent)}
 .nb-sticker-ghost{position:fixed;opacity:.85;pointer-events:none}
 .nb-sticker-hint{position:fixed;top:12px;left:50%;translate:-50% 0;padding:8px 16px;border-radius:999px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);font-weight:800;box-shadow:var(--nb-shadow-card);pointer-events:none}
 .nb-praise-menu .nb-dropdown-btn{min-height:40px;gap:6px;padding-inline:10px;border-radius:999px;background:var(--nb-color-pill-yellow-fill);border-color:var(--nb-color-pill-yellow-line)}
@@ -1718,7 +1718,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-recbar{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border)}
 .nb-recbar[data-recording]{border-color:var(--nb-color-danger)}
 .nb-recbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.nb-recbar-dock{position:sticky;bottom:0;z-index:5;padding-block:8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--nb-color-paper) 30%)}
+.nb-recbar-dock{position:sticky;bottom:0;z-index:5;padding-block:8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--nb-color-page,var(--nb-color-paper)) 30%)}
 .nb-rec-btn{font-weight:900}
 .nb-rec-clock{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-variant-numeric:tabular-nums}
 .nb-rec-dot{width:12px;height:12px;border-radius:50%;background:var(--nb-color-danger);animation:nb-timer-pulse 1s infinite}
@@ -2006,21 +2006,24 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 [dir="ltr"] .nb-unit-fold[aria-expanded="false"] .nb-fold-chev{transform:rotate(-45deg)}
 /* learner: the page to go on from */
 .nb-home-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.nb-hero-go{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:28px;background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);box-shadow:var(--nb-shadow-lift)}
+/* The purple panels (home, lesson menu, session summary). By day deep purple with white words; the purple turns pale at night, so there the panel is a deep shade of it, with the night's light words. */
+:is(.nb-hero-go,.nb-lm-hero,.nb-lm-main,.nb-sum-hero){--panel:var(--nb-color-purple-deep);--panel-ink:var(--nb-color-surface);--panel-soft:var(--nb-color-pill-lavender-fill)}
+:root[data-theme="dark"] :is(.nb-hero-go,.nb-lm-hero,.nb-lm-main,.nb-sum-hero){--panel:color-mix(in srgb,var(--nb-color-purple-deep) 26%,var(--nb-color-page,var(--nb-color-paper)));--panel-ink:var(--nb-color-ink);--panel-soft:var(--nb-color-ink-muted)}
+.nb-hero-go{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:28px;background:var(--panel);color:var(--panel-ink);box-shadow:var(--nb-shadow-lift)}
 .nb-hero-go-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .nb-hero-go-tag{font-size:13px;font-weight:900;padding:3px 12px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
-.nb-hero-go-title{margin:0;font-size:44px;line-height:1.5;font-weight:700;color:var(--nb-color-action-ink)}
+.nb-hero-go-title{margin:0;font-size:44px;line-height:1.5;font-weight:700;color:var(--panel-ink)}
 .nb-hero-go-where,.nb-hero-go-count{font-weight:800;font-size:15px}
 .nb-hero-dots{display:flex;flex-wrap:wrap;gap:6px}
-.nb-hero-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px dashed var(--nb-color-action-ink)}
+.nb-hero-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px dashed var(--panel-ink)}
 .nb-hero-dots i[data-done]{border:0;background:var(--nb-color-success)}
 .nb-hero-dots i[data-here]{border:3px solid var(--nb-color-highlight);background:var(--nb-color-highlight);transform:scale(1.25)}
-.nb-hero-go-alt{background:transparent;color:var(--nb-color-action-ink);border-color:var(--nb-color-action-ink)}
-.nb-hero-go-alt:hover{color:var(--nb-color-action-ink);background:var(--nb-color-purple-night)}
+.nb-hero-go-alt{background:transparent;color:var(--panel-ink);border-color:var(--panel-ink)}
+.nb-hero-go-alt:hover{color:var(--panel-ink);background:var(--nb-color-purple-night)}
 .nb-hero-go-pic{flex:none;width:150px;height:200px;border-radius:16px;overflow:hidden;background:var(--nb-color-surface);border:4px solid var(--nb-color-surface);box-shadow:var(--nb-shadow-lift);transform:rotate(-4deg);display:flex;align-items:center;justify-content:center}
 .nb-hero-go-pic img{width:100%;height:100%;object-fit:cover;object-position:top}
 .nb-home-side{display:flex;flex-direction:column;gap:16px}
-.nb-side-card{display:flex;align-items:center;gap:16px;padding:18px}
+.nb-side-card{display:flex;flex-direction:row;align-items:center;gap:16px;padding:18px}
 .nb-side-icon{flex:none;width:76px;height:76px;border-radius:20px;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
 .nb-side-icon-pink{background:var(--nb-color-pill-pink-fill)}
 .nb-side-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
@@ -2119,3 +2122,404 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @container nb (max-width: 520px){
 .nb-teacher-top>[data-tour="dash-actions"]{grid-template-columns:minmax(0,1fr)}
 }
+/* Free practice (a learner reading alone, cards-lesson.tsx): one big "I read it" under the card, "Hard? Bring it back later" as a link below it; the speaker in the card's top corner, the full-screen button in its lower corner. */
+.nb-solo-btns{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,780px)}
+.nb-solo-btns .nb-solo-read{width:100%;justify-content:center;min-height:68px;font-size:22px}
+.nb-solo-later{min-height:44px;padding:4px 14px;border:0;border-radius:12px;background:none;color:var(--nb-color-purple-deep);font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.nb-solo-later:hover{text-decoration:underline;text-underline-offset:4px}
+.nb-solo-later:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
+.nb-bigcard-listen[data-solid]{top:16px;bottom:auto;inset-inline-start:16px}
+.nb-bigcard-listen[data-solid] .nb-listen{width:60px;min-width:60px;height:60px;padding:0;border-radius:18px;border:0;background:var(--nb-color-purple-deep);box-shadow:0 5px 0 var(--nb-color-purple-shadow,var(--nb-color-purple-deep))}
+.nb-bigcard-listen[data-solid] .nb-listen:hover{background:var(--nb-color-purple-deep);filter:brightness(1.15)}
+.nb-bigcard-listen[data-solid] .nb-listen-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nb-cards-deck[data-solo] .nb-bigcard-row{width:min(100%,900px);margin-inline:auto}
+.nb-cards-deck[data-solo] .nb-bigcard-row>.nb-bigcard{max-width:780px;margin-inline:auto}
+.nb-cards-deck[data-solo] .nb-bigcard-corner.nb-bigcard-kind{top:22px;inset-inline-end:18px;gap:10px}
+.nb-bigcard-full{position:absolute;bottom:14px;inset-inline-end:14px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:14px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);cursor:pointer}
+.nb-bigcard-full:hover{background:var(--nb-color-pill-lavender-fill)}
+.nb-bigcard-full:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
+.nb-cards-play .nb-bigcard[data-kind="speed"] .nb-bigcard-full{bottom:40px}
+/* In full screen only the card and its buttons stay, centred on the page's own paper. */
+.nb-cards-deck:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:var(--nb-color-page,var(--nb-color-paper));overflow:auto}
+.nb-cards-deck:fullscreen .nb-bigcard{min-height:min(64vh,640px)}
+/* The free-practice buttons keep clear of the timer and teaching tools floating in the corner, as the grade pair does. */
+.nb-cards-play .nb-solo-btns{width:min(780px,calc(100% - 2 * var(--nb-float-room)))}
+@container nb (max-width: 640px){
+:root:has(.nb-teach,.nb-timer-open) .nb-cards-play .nb-solo-btns{width:auto;align-self:stretch;margin-inline-end:56px}
+:root:has(.nb-teach):has(.nb-timer-open) .nb-cards-play .nb-solo-btns{margin-inline-end:106px}
+.nb-solo-btns .nb-solo-read{min-height:58px;font-size:20px}
+.nb-solo-later{font-size:15px}
+}
+/* Free practice follows its board: a white card with the book's four colours along its top, a soft border, no side arrows (the arrow keys and the card menu still move between cards). */
+.nb-cards-deck[data-solo] .nb-bigcard-arrow{display:none}
+.nb-cards-deck[data-solo] .nb-bigcard{overflow:hidden;border:2px solid var(--nb-color-border);box-shadow:var(--nb-shadow-soft);background:var(--nb-color-surface)}
+.nb-cards-deck[data-solo] .nb-bigcard::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+/* The page box never shrinks below its number: on a narrow bar the arrows used to cover it. */
+.nb-numnav-mid{flex:none}
+.nb-numnav-input{flex:none}
+@container nb (max-width: 420px){
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home score praise report me" "page page page page page"}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}
+}
+/* The loading skeleton in 3D (owner, 2026-12-29): while a card's word is being drawn, a small card tilted in depth
+   floats gently with the book's four colours along its top and a light sweeping across it. The page skeleton gets the
+   same card, flatter; words inside a page keep a quiet band in the lavender tone. Reduced motion keeps it still. */
+.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"]{background:var(--nb-color-pill-lavender-fill);background-size:auto}
+.nb-bigcard .nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"]{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(160deg,var(--nb-color-surface),var(--nb-color-pill-lavender-fill));border:2px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft));transform:perspective(700px) rotateX(10deg) rotateY(-12deg);transform-origin:50% 60%;animation:nb-sk-float 2.6s ease-in-out infinite alternate}
+.nb-nur-wait[data-nur="wait"]{transform:perspective(1400px) rotateX(4deg);animation-name:nb-sk-float-soft}
+.nb-bigcard .nur-bayan[data-nur="wait"]::before,.nb-nur-wait[data-nur="wait"]::before{content:"";position:absolute;inset-inline:0;top:0;height:7px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,var(--nb-color-surface) 50%,transparent 65%);background-size:250% 100%;animation:nb-sk-sweep 1.5s linear infinite}
+.nur-bayan[data-nur="wait"]{position:relative;overflow:hidden}
+@keyframes nb-sk-float{from{transform:perspective(700px) rotateX(10deg) rotateY(-12deg) translateY(4px)}to{transform:perspective(700px) rotateX(4deg) rotateY(12deg) translateY(-6px)}}
+@keyframes nb-sk-float-soft{from{transform:perspective(1400px) rotateX(4deg) translateY(2px)}to{transform:perspective(1400px) rotateX(1deg) translateY(-3px)}}
+@keyframes nb-sk-sweep{from{background-position:150% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion: reduce){.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{animation:none}}
+[data-motion="less"] :is(.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after){animation:none}
+/* The free-practice bar (Card board): close at the start, the lesson with its page and «تدريب حر» over a row of dots (read green, here yellow, still to read empty), the count and the score at the end. */
+.nb-solo-bar{display:flex;align-items:center;gap:14px;width:min(100%,1100px);margin-inline:auto;padding:10px 4px 14px;box-sizing:border-box}
+.nb-solo-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);cursor:pointer}
+.nb-solo-close:hover{background:var(--nb-color-pill-lavender-fill)}
+.nb-solo-close:focus-visible,.nb-solo-bar :focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
+.nb-solo-bar-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nb-solo-bar-title{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px;font-weight:800;color:var(--nb-color-ink);line-height:1.5}
+.nb-solo-bar-title b{font-weight:900}
+.nb-solo-bar-title .nb-tag{height:28px;font-size:13px}
+.nb-solo-dots{display:flex;flex-wrap:wrap;gap:5px}
+.nb-solo-dots i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--nb-color-border);background:var(--nb-color-surface)}
+.nb-solo-dots i[data-done]{border-color:var(--nb-color-green);background:var(--nb-color-green)}
+.nb-solo-dots i[data-here]{border-color:var(--nb-color-gold);background:var(--nb-color-gold);transform:scale(1.2)}
+.nb-solo-count{flex:none;font-size:14px;font-weight:800;color:var(--nb-color-ink-muted);white-space:nowrap}
+.nb-solo-score{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:14px;border-radius:14px;background:var(--nb-color-pill-yellow-fill);color:var(--nb-color-ink);font-weight:900;white-space:nowrap}
+@container nb (max-width: 640px){
+.nb-solo-bar{flex-wrap:wrap;gap:8px 10px;padding:6px 0 10px}
+.nb-solo-bar-mid{order:3;flex:1 0 100%}
+.nb-solo-count{margin-inline-start:auto}
+.nb-solo-bar-title{font-size:15px}
+.nb-solo-dots i{width:10px;height:10px}
+.nb-solo-score{min-height:40px;padding-inline:10px}
+}
+/* The lesson menu (Lesson board): a bar with «كل الصفحات» and the page box; a purple hero with the unit and lesson, the title, how much is read, one of the page's words and the companion; «كيف تريد أن تقرأ الصفحة؟» over a big «بطاقة بطاقة» card and tiles that each show a preview of their mode; the guidance at the foot. */
+.nb-lm-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.nb-lm-bar .nb-numnav{box-shadow:none}
+.nb-lm{display:flex;flex-direction:column;gap:18px}
+.nb-lm-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;padding:30px 34px;border-radius:28px;background:var(--panel);color:var(--panel-ink)}
+.nb-lm-hero::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nb-lm-hero-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:10px}
+.nb-lm-tags{gap:8px;justify-content:flex-start}
+.nb-lm-tag{display:inline-flex;align-items:center;min-height:30px;padding-inline:12px;border-radius:999px;background:var(--nb-color-purple);color:var(--nb-color-surface);font-size:14px;font-weight:900}
+.nb-lm-tag-unit{background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
+.nb-lm-title{margin:0;font-family:var(--nb-font-naskh);font-size:clamp(38px,5vw,62px);font-weight:700;line-height:1.5;color:var(--nb-color-highlight)}
+.nb-lm-sub{margin:0;font-weight:700;opacity:1;color:var(--panel-ink)}
+.nb-lm-hero .nb-meter{max-width:420px;border-color:var(--nb-color-purple);background:var(--nb-color-purple);--line:var(--nb-color-highlight)}
+.nb-lm-hero .nb-meter+*,.nb-lm-hero .nb-meter-label{color:var(--panel-ink)}
+.nb-lm-sample{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:210px;padding:14px 16px;border-radius:22px;background:var(--nb-color-surface);color:var(--nb-color-ink-muted);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft));transform:rotate(-4deg);text-align:center}
+.nb-lm-sample small{font-size:12px;font-weight:700}
+.nb-lm-sample-word{font-size:54px;line-height:1.7}
+.nb-lm-companion{flex:none}
+.nb-lm-ask{margin:6px 0 0;font-size:26px;font-weight:900;color:var(--nb-color-ink)}
+.nb-lm-ways{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:16px}
+.nb-lm-main{grid-row:span 2;position:relative;overflow:hidden;display:flex;align-items:stretch;gap:12px;min-height:420px;padding:28px;border-radius:28px;background:var(--panel);color:var(--panel-ink)}
+.nb-lm-main::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nb-lm-main-text{position:relative;z-index:1;flex:1 1 55%;min-width:0;display:flex;flex-direction:column;gap:10px}
+.nb-lm-best{align-self:flex-start;padding:3px 12px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink);font-size:13px;font-weight:900}
+.nb-lm-main-title{font-size:38px;font-weight:900;line-height:1.3}
+.nb-lm-main-text small{font-size:15px;font-weight:700;color:var(--panel-ink)}
+.nb-lm-dots{display:flex;flex-wrap:wrap;gap:6px;max-width:260px}
+.nb-lm-dots i{width:12px;height:12px;border-radius:50%;background:var(--nb-color-purple)}
+.nb-lm-dots i[data-done]{background:var(--nb-color-highlight)}
+.nb-lm-main-btns{margin-top:auto;gap:10px;flex-wrap:wrap}
+.nb-lm-over{color:var(--nb-color-surface)}
+.nb-lm-stack{position:relative;flex:1 1 45%;min-width:180px}
+.nb-lm-stack>span{position:absolute;inset-inline-start:12%;top:16%;width:62%;aspect-ratio:3/4;border-radius:22px;background:var(--nb-color-surface);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft))}
+.nb-lm-stack-back{transform:rotate(-14deg);background:var(--nb-color-pill-lavender-fill)!important}
+.nb-lm-stack-mid{transform:rotate(-6deg) translateX(-6%);background:var(--nb-color-pill-yellow-fill)!important}
+.nb-lm-stack-top{display:flex;align-items:center;justify-content:center;transform:rotate(4deg) translateX(-12%);font-size:46px;line-height:1.7;color:var(--nb-color-ink)}
+.nb-lm-stack-pal{position:absolute;bottom:2%;inset-inline-end:2%}
+.nb-lm-way{display:flex;flex-direction:column;gap:6px;padding:12px 12px 16px;border-radius:24px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);text-align:start;text-decoration:none;font:inherit;cursor:pointer;box-shadow:var(--nb-shadow-soft)}
+.nb-lm-way:hover{transform:translateY(-2px);border-color:var(--nb-color-pill-lavender-line)}
+.nb-lm-way:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:3px}
+.nb-lm-way>b{padding-inline:6px;font-size:19px;font-weight:900}
+.nb-lm-way>small{padding-inline:6px;font-size:14px;font-weight:700;color:var(--nb-color-ink-muted);line-height:1.6}
+.nb-lm-pic{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;height:128px;padding:10px;box-sizing:border-box;overflow:hidden;border-radius:16px;background:var(--nb-color-pill-sky-fill)}
+.nb-lm-pic-games{display:grid;grid-template-columns:repeat(3,52px);grid-auto-rows:46px;background:var(--nb-color-pill-pink-fill)}
+.nb-lm-pic-games>span{display:flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--nb-color-pill-green-line);background:var(--nb-color-surface);font-family:var(--nb-font-naskh);font-size:24px;font-weight:700;color:var(--nb-color-green-deep)}
+.nb-lm-pic-games>span[data-on]{background:var(--nb-color-pill-pink-line);border-color:var(--nb-color-pill-pink-line);color:var(--nb-color-surface)}
+.nb-lm-pic-sheet{background:var(--nb-color-pill-mint-fill)}
+.nb-lm-sheet{display:flex;flex-direction:column;gap:2px;width:86%;padding:8px 12px;border-radius:8px;background:var(--nb-color-surface);box-shadow:var(--nb-shadow-soft);transform:rotate(-2deg)}
+.nb-lm-sheet-row{display:flex;align-items:center;gap:8px;font-size:20px;line-height:1.6}
+.nb-lm-sheet-row i{flex:1;border-bottom:2px dashed var(--nb-color-border)}
+.nb-lm-chip{display:inline-flex;padding:0 10px;border-radius:12px;background:var(--nb-color-surface);border:2px solid var(--nb-color-pill-sky-line);font-size:20px;line-height:1.7}
+.nb-lm-pic-scan{padding:0;background:var(--nb-color-pill-yellow-fill)}
+.nb-lm-pic-scan img{width:100%;height:100%;object-fit:cover;object-position:top}
+.nb-lm-pic-icon{background:var(--nb-color-pill-lavender-fill)}
+.nb-lm>.nb-cards-guidance{margin:0}
+@container nb (max-width: 1000px){
+.nb-lm-ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-lm-main{grid-column:1/-1;grid-row:auto;min-height:300px}
+.nb-lm-companion{display:none}
+}
+@container nb (max-width: 640px){
+.nb-lm-hero{flex-direction:column;align-items:stretch;padding:24px 18px 18px;gap:14px}
+.nb-lm-sample{align-self:center;width:auto;min-width:180px}
+.nb-lm-ask{font-size:21px}
+.nb-lm-ways{grid-template-columns:minmax(0,1fr);gap:12px}
+.nb-lm-main{flex-direction:column;padding:22px 18px;min-height:0}
+.nb-lm-main-title{font-size:30px}
+.nb-lm-stack{min-height:190px}
+.nb-lm-pic{height:110px}
+.nb-lm-bar{gap:8px}
+}
+:root[data-theme="dark"] .nb-lm-way{background:var(--nb-color-surface)}
+.nb-lm-sample{width:auto;min-width:210px;max-width:320px}
+.nb-lm-sample-word{font-size:42px;white-space:nowrap}
+.nb-lm-stack-top{font-size:34px;white-space:nowrap;overflow:hidden;padding-inline:8px;box-sizing:border-box}
+/* Lesson menu, second pass (Lesson board): each mode's picture is a small working copy of its screen, and it moves:
+   the hero's word card floats and the giraffe breathes; the card fan with «أحسنت!» bobbing and twinkles; a word
+   glowing under a tapping hand with its speaker pulsing; a memory card turning over; a sheet to write on; the printed
+   page sliding up on hover. The tiles rise in one after another and lift on hover. All still under reduced motion. */
+.nb-lm-ways{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nb-lm-main{grid-column:span 2;grid-row:span 2;min-height:420px;padding:26px 28px;gap:16px}
+.nb-lm-main::before{height:6px}
+.nb-lm-main-title{font-size:32px}
+.nb-lm-main-text>small{color:var(--panel-soft)}
+.nb-lm-dots{max-width:150px;gap:5px;margin-top:4px}
+.nb-lm-dots i{background:var(--nb-color-purple)}
+.nb-lm-dots i[data-done]{background:var(--nb-color-highlight)}
+.nb-lm-dots i[data-here]{background:var(--nb-color-surface);box-shadow:0 0 0 3px var(--nb-color-pill-yellow-line)}
+.nb-lm-cta{gap:10px}
+.nb-lm-sample{animation:nb-lm-float 3s ease-in-out infinite}
+.nb-lm-companion{animation:nb-lm-breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.nb-lm-fan{position:relative;flex:0 0 250px;height:310px;align-self:center}
+.nb-lm-fan-card{position:absolute;top:36px;inset-inline-end:2px;width:170px;height:224px;box-sizing:border-box;padding:12px;border-radius:26px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--nb-color-ink)}
+.nb-lm-fan-card small{align-self:stretch;font-size:11px;font-weight:800;color:var(--nb-color-ink-muted)}
+.nb-lm-fan-card[data-back="2"]{transform:translateX(-58px) rotate(-14deg);background:var(--nb-color-surface-alt,var(--nb-color-surface))}
+.nb-lm-fan-card[data-back="1"]{transform:translateX(-28px) rotate(-7deg)}
+.nb-lm-fan-card[data-back] .nb-lm-fan-word{margin:auto 0;font-size:30px;line-height:1.5;opacity:.35;white-space:nowrap}
+.nb-lm-fan-top{z-index:2;transform:rotate(3deg);transition:transform .35s cubic-bezier(.2,.7,.2,1);border:0}
+.nb-lm-main:hover .nb-lm-fan-top{transform:rotate(2deg) translateY(-4px)}
+.nb-lm-fan-head{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
+.nb-lm-fan-sound{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--nb-color-action-soft,var(--nb-color-pill-lavender-fill))}
+.nb-lm-fan-disc{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:var(--nb-color-pill-yellow-fill);font-size:40px;line-height:1.4;white-space:nowrap;overflow:hidden}
+.nb-lm-fan-btns{margin-top:auto;align-self:stretch;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;font-size:12px;font-weight:800}
+.nb-lm-fan-btns>span{height:32px;border-radius:10px;display:grid;place-items:center;white-space:nowrap;font-size:10.5px;border:1.5px solid var(--nb-color-pill-rose-line);color:var(--nb-color-red-deep,var(--nb-color-red))}
+.nb-lm-fan-btns>span[data-ok]{border:0;background:var(--nb-color-green-deep);color:var(--nb-color-surface);box-shadow:0 3px 0 var(--nb-color-green-night,var(--nb-color-green-deep));font-size:12px}
+.nb-lm-tw{position:absolute;width:12px;height:12px;border-radius:50%;animation:nb-lm-tw 2.2s ease-in-out infinite}
+.nb-lm-tw[data-n="1"]{top:4px;inset-inline-end:8px;border-radius:4px;background:var(--nb-color-highlight);transform:rotate(20deg)}
+.nb-lm-tw[data-n="2"]{top:90px;inset-inline-end:0;width:10px;height:10px;background:var(--nb-color-green);animation-delay:.4s}
+.nb-lm-tw[data-n="3"]{top:30px;inset-inline-start:8px;background:var(--nb-color-red);animation-delay:.8s}
+.nb-lm-peek{position:absolute;inset-inline-start:-24px;bottom:0;z-index:5}
+.nb-lm-peek img{display:block;animation:nb-lm-bob 2.4s ease-in-out infinite}
+.nb-lm-main:hover .nb-lm-peek img{animation:nb-lm-jump .6s cubic-bezier(.3,1.4,.5,1)}
+.nb-lm-bubble{position:absolute;inset-inline-start:-4px;bottom:104px;padding:6px 14px;border-radius:16px;background:var(--nb-color-surface);color:var(--nb-color-green-deep);font-weight:800;font-size:15px;white-space:nowrap;box-shadow:var(--nb-shadow-soft);animation:nb-lm-bob 2.4s ease-in-out infinite}
+.nb-lm-bubble::after{content:"";position:absolute;bottom:-6px;inset-inline-start:18px;width:12px;height:12px;background:inherit;transform:rotate(45deg)}
+.nb-lm-way{position:relative;border:1px solid var(--nb-color-border);transition:transform .2s,box-shadow .2s;animation:nb-lm-rise .5s cubic-bezier(.2,.8,.3,1) both}
+.nb-lm-ways>:nth-child(2){animation-delay:.06s}.nb-lm-ways>:nth-child(3){animation-delay:.12s}.nb-lm-ways>:nth-child(4){animation-delay:.18s}.nb-lm-ways>:nth-child(5){animation-delay:.24s}.nb-lm-ways>:nth-child(n+6){animation-delay:.3s}
+.nb-lm-way:hover{transform:translateY(-4px);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft))}
+.nb-lm-way>b{font-size:18px;font-weight:700}
+.nb-lm-pic{position:relative;display:block;height:132px;padding:0}
+.nb-lm-pic-badge{position:absolute;bottom:8px;inset-inline-end:8px;padding:2px 9px;border-radius:999px;background:var(--nb-color-ink);color:var(--nb-color-surface);font-size:11px;font-weight:800;line-height:1.6}
+.nb-lm-pic-badge[data-tone="purple"]{background:var(--nb-color-purple-deep)}
+.nb-lm-pic-page{background:var(--nb-color-pill-yellow-fill);display:flex;flex-direction:column;gap:4px;padding:8px 10px}
+.nb-lm-mini-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--nb-font-naskh);font-size:14px;line-height:1.5;color:var(--nb-color-red)}
+.nb-lm-mini-tag{padding:0 8px;border-radius:4px;background:var(--nb-color-green);color:var(--nb-color-surface);font-family:inherit;font-size:9px;font-weight:700}
+.nb-lm-mini-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.nb-lm-pic-page .nb-lm-chip{position:relative;display:flex;justify-content:center;padding:0 6px;border-radius:10px;background:var(--nb-color-surface);border:2px solid var(--nb-color-pill-sky-line);font-size:17px;line-height:1.75;white-space:nowrap;overflow:visible}
+.nb-lm-chip[data-on]{border-color:var(--nb-color-highlight);box-shadow:0 0 0 4px var(--nb-color-pill-yellow-line);animation:nb-lm-glow 1.6s ease-in-out infinite}
+.nb-lm-chip-sound{position:absolute;top:-10px;inset-inline-start:-8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--nb-color-purple-deep);color:var(--nb-color-surface);animation:nb-lm-pulse 1.8s ease-in-out infinite}
+.nb-lm-tap{position:absolute;top:60%;inset-inline-end:30%;z-index:2;animation:nb-lm-tap 1.6s ease-in-out infinite}
+.nb-lm-pic-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:14px;background:var(--nb-color-pill-pink-fill)}
+.nb-lm-mem{display:grid;place-items:center;border-radius:12px;background:var(--nb-color-surface);font-family:var(--nb-font-naskh);font-size:24px;font-weight:700;line-height:1;color:var(--nb-color-red)}
+.nb-lm-mem[data-tone="b"]{color:var(--nb-color-blue)}
+.nb-lm-mem[data-pair]{background:var(--nb-color-pill-mint-fill);border:2px solid var(--nb-color-green-deep)}
+.nb-lm-mem-flip,.nb-lm-mem-back{background:var(--nb-color-pill-pink-line)}
+.nb-lm-mem-flip{animation:nb-lm-flip 4s ease-in-out infinite}
+.nb-lm-pic-sheet{background:var(--nb-color-pill-mint-fill)}
+.nb-lm-sheet{position:absolute;top:12px;inset-inline:18px;bottom:-10px;width:auto;padding:8px 12px;border-radius:8px 8px 0 0;transform:rotate(-2deg);gap:0}
+.nb-lm-sheet-head{display:flex;justify-content:space-between;padding-bottom:3px;margin-bottom:2px;border-bottom:1px solid var(--nb-color-border);font-size:9px;color:var(--nb-color-ink-muted)}
+.nb-lm-sheet-head b{color:var(--nb-color-ink)}
+.nb-lm-sheet-row{font-size:14px;line-height:1.7;justify-content:space-between}
+.nb-lm-sheet-row i{flex:0 0 60px;border-bottom:1.5px dashed var(--nb-color-border)}
+.nb-lm-sheet-row[data-trace]>:first-child{opacity:.4}
+.nb-lm-pic-scan img{transition:transform .35s cubic-bezier(.2,.7,.2,1);transform:translateY(-6%)}
+.nb-lm-way:hover .nb-lm-pic-scan img{transform:translateY(-14%)}
+@keyframes nb-lm-float{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-6px)}}
+@keyframes nb-lm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.985)}}
+@keyframes nb-lm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes nb-lm-jump{0%{transform:none}18%{transform:scale(1.08,.9)}45%{transform:translateY(-14px)}70%{transform:scale(1.04,.96)}100%{transform:none}}
+@keyframes nb-lm-tw{0%,100%{scale:1}50%{scale:1.5}}
+@keyframes nb-lm-rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes nb-lm-glow{0%,100%{box-shadow:0 0 0 3px var(--nb-color-pill-yellow-line)}50%{box-shadow:0 0 0 6px var(--nb-color-pill-yellow-line)}}
+@keyframes nb-lm-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes nb-lm-tap{0%,100%{transform:translate(0,0)}40%{transform:translate(-3px,-5px) scale(.94)}}
+@keyframes nb-lm-flip{0%,70%,100%{transform:rotateY(0)}80%,90%{transform:rotateY(180deg)}}
+@container nb (max-width: 1000px){
+.nb-lm-ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-lm-main{grid-column:1/-1;grid-row:auto;min-height:330px}
+}
+/* On a phone each mode is a row: its picture small at the start, its name and line beside it, as on the board. */
+@container nb (max-width: 640px){
+.nb-lm-ways{grid-template-columns:minmax(0,1fr)}
+.nb-lm-main{flex-direction:column;padding:22px 18px}
+.nb-lm-fan{flex:none;align-self:center;width:250px;height:280px}
+.nb-lm-way{display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;align-items:start;padding:10px;border-radius:20px}
+.nb-lm-way>.nb-lm-pic{grid-row:1/span 2;width:92px;height:92px;border-radius:14px}
+.nb-lm-way>.nb-lm-pic>*{zoom:.7}
+.nb-lm-way>b{font-size:16px;margin-top:6px;padding:0}
+.nb-lm-way>small{font-size:13px;line-height:1.5;padding:0}
+.nb-lm-pic-badge{display:none}
+}
+@media (prefers-reduced-motion: reduce){.nb-lm-sample,.nb-lm-companion,.nb-lm-peek img,.nb-lm-bubble,.nb-lm-tw,.nb-lm-way,.nb-lm-chip[data-on],.nb-lm-chip-sound,.nb-lm-tap,.nb-lm-mem-flip{animation:none}.nb-lm-way,.nb-lm-fan-top,.nb-lm-pic-scan img{transition:none}}
+:root[data-motion="less"] :is(.nb-lm-sample,.nb-lm-companion,.nb-lm-peek img,.nb-lm-bubble,.nb-lm-tw,.nb-lm-way,.nb-lm-chip[data-on],.nb-lm-chip-sound,.nb-lm-tap,.nb-lm-mem-flip){animation:none}
+/* Person avatars fill the avatar tile; the dialog lists them in rows. */
+.nb-avatar-person{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.nb-avatar:has(.nb-avatar-person),.nb-big-avatar:has(.nb-avatar-person){padding:0;border-radius:50%;background:var(--nb-color-surface)}
+.nb-faces{display:flex;flex-wrap:wrap;gap:10px}
+.nb-face{padding:3px;border-radius:50%;border:3px solid transparent;background:none;cursor:pointer}
+.nb-face img{display:block;border-radius:50%}
+.nb-face[aria-checked="true"]{border-color:var(--nb-color-purple-deep);box-shadow:0 0 0 3px var(--nb-color-pill-lavender-line)}
+.nb-face:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:2px}
+.nb-faces-head{margin:14px 0 8px;font-size:16px;font-weight:800}
+.nb-lm-pic-games{align-items:stretch;justify-items:stretch;align-content:stretch;justify-content:stretch}
+.nb-lm-pic-games>.nb-lm-mem{border:0;width:auto;height:auto}
+.nb-lm-pic-games>.nb-lm-mem[data-pair]{border:2px solid var(--nb-color-green-deep)}
+/* The fan opens towards the start side: right of the card in Arabic, left in English. */
+.nb-lm-fan{--nb-side:1}
+.nb-lm-fan:dir(ltr){--nb-side:-1}
+.nb-lm-fan-card{inset-inline-end:auto;inset-inline-start:2px}
+.nb-lm-fan-card[data-back="2"]{transform:translateX(calc(-58px * var(--nb-side))) rotate(calc(-14deg * var(--nb-side)))}
+.nb-lm-fan-card[data-back="1"]{transform:translateX(calc(-28px * var(--nb-side))) rotate(calc(-7deg * var(--nb-side)))}
+.nb-lm-fan-top{transform:rotate(calc(3deg * var(--nb-side)))}
+.nb-lm-main:hover .nb-lm-fan-top{transform:rotate(calc(2deg * var(--nb-side))) translateY(-4px)}
+.nb-lm-fan-disc{width:100%;height:104px;border-radius:52px;font-size:30px}
+.nb-lm-fan-card[data-back] .nb-lm-fan-word{font-size:22px}
+.nb-lm-main{overflow:hidden}
+.nb-lm-pic-games>.nb-lm-mem-flip,.nb-lm-pic-games>.nb-lm-mem-back{background:var(--nb-color-pill-pink-line)}
+.nb-lm-peek{inset-inline-start:auto;inset-inline-end:-24px}
+.nb-lm-bubble{inset-inline-start:auto;inset-inline-end:-4px}
+.nb-lm-bubble::after{inset-inline-start:auto;inset-inline-end:18px}
+/* Phone rows: the picture is drawn whole at 230px and scaled down as one piece to the 92px thumbnail, so nothing inside it is squeezed. */
+@container nb (max-width: 640px){
+.nb-lm-way>.nb-lm-pic{width:230px;height:230px;zoom:.4;border-radius:34px}
+.nb-lm-way>.nb-lm-pic>*{zoom:1}
+.nb-lm-pic-page{justify-content:center;gap:10px;padding:14px}
+.nb-lm-pic-games{grid-auto-rows:64px;align-content:center;padding:18px}
+.nb-lm-pic-sheet .nb-lm-sheet{top:26px;inset-inline:22px}
+.nb-lm-way>.nb-lm-pic .nb-lm-pic-badge{display:none}
+}
+/* Session summary, as on the Summary board: a purple head with the cup, the cheer and «التالي»; four white figure cards, each with its «+n on last time»; then the comparison table, this session's row standing out. */
+.nb-sum{display:flex;flex-direction:column;gap:18px}
+.nb-sum-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;padding:34px 30px 26px;border-radius:28px;background:var(--panel);color:var(--panel-ink)}
+.nb-sum-hero::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-highlight) 0 20%,var(--nb-color-blue) 20% 40%,var(--nb-color-green) 40% 60%,var(--nb-color-red) 60% 80%,var(--nb-color-purple) 80%)}
+.nb-sum-cup{flex:none;display:grid;place-items:center;width:86px;height:86px;border-radius:24px;background:var(--nb-color-highlight);box-shadow:0 5px 0 var(--nb-color-highlight-shadow);animation:nb-lm-jump 2.6s ease-in-out 1s infinite}
+.nb-sum-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nb-sum-eyebrow{font-size:14px;font-weight:800;opacity:.85}
+.nb-sum-title{font-size:30px;font-weight:900;line-height:1.35;color:var(--panel-ink);outline-offset:6px}
+.nb-sum-stars{display:flex;gap:4px}
+.nb-sum-next{flex:none;align-self:center}
+.nb-kpis-card .nb-kpi{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i l" "n n" "s s";row-gap:8px;align-items:center;padding:16px 18px;border-radius:22px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border)}
+.nb-kpis-card .nb-kpi>:first-child{grid-area:i;width:22px;height:22px;padding:6px;border-radius:10px;background:var(--fill);border:2px solid var(--line);box-sizing:content-box}
+.nb-kpis-card .nb-kpi>span:not(.nb-muted,.nb-icon){grid-area:l;color:color-mix(in srgb,var(--line) 45%,var(--nb-color-ink));font-size:15px;font-weight:900}
+.nb-kpis-card .nb-kpi b{grid-area:n;font-size:34px;line-height:1}
+.nb-kpis-card .nb-kpi>.nb-muted{grid-area:s}
+.nb-sum-up{display:inline-flex;align-items:center;gap:6px;color:var(--nb-color-green-deep);font-weight:900}
+.nb-sum-up::before{content:"";width:8px;height:8px;border-top:3px solid currentColor;border-left:3px solid currentColor;transform:translateY(2px) rotate(45deg)}
+.nb-sum-table{display:flex;flex-direction:column;gap:8px}
+.nb-sum-table .nb-table tbody tr:first-child>*{background:var(--nb-color-action-soft);border-color:var(--nb-color-pill-lavender-line)}
+.nb-sum-table .nb-table tbody th{font-size:16px}
+.nb-sum-table .nb-cmp-bar{block-size:10px;border:0;background:var(--nb-color-purple-deep)}
+.nb-sum-table .nb-cmp-cell{flex-direction:row-reverse}
+@container nb (max-width: 640px){
+.nb-sum-hero{flex-direction:column;align-items:flex-start;padding:30px 20px 22px;gap:14px}
+.nb-sum-cup{width:64px;height:64px;border-radius:18px}
+.nb-sum-title{font-size:23px}
+.nb-sum-next{align-self:stretch}
+.nb-kpis-card .nb-kpi b{font-size:28px}
+}
+@media (prefers-reduced-motion: reduce){.nb-sum-cup{animation:none}}
+:root[data-motion="less"] .nb-sum-cup{animation:none}
+.nb-kpis-card .nb-kpi>:first-child svg{width:100%;height:100%}
+/* A page head drawn on the page itself, with a square back button before its title (the Shapes and Review boards). */
+.nb-page-head-bare{display:block}
+.nb-page-head-back{display:flex;align-items:flex-start;gap:14px}
+.nb-page-head-back>.nb-page-head-text{flex:1 1 auto;min-width:0}
+.nb-page-head-bare .nb-h1{font-size:30px;margin:0}
+.nb-page-head-bare .nb-sub{margin:4px 0 0}
+.nb-back-square{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);text-decoration:none}
+.nb-back-square:hover{background:var(--nb-color-action-soft)}
+/* Letter shapes, as on the Shapes board: every letter and quiz in one strip, then one card with the letter, its three places and the way on. */
+.nb-shapes{display:flex;flex-direction:column;gap:16px}
+.nb-shapes-steps{display:flex;flex-direction:column;gap:10px}
+.nb-shapes-steps-label{font-size:14px;font-weight:900;color:var(--nb-color-ink-muted)}
+.nb-shapes-steps-list{display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:20px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);scrollbar-width:thin}
+.nb-shapes-steps-list>li{flex:1 0 auto}
+.nb-shapes-step{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:64px;min-height:46px;padding:4px 16px;border:0;border-radius:14px;background:none;color:var(--nb-color-ink);font:inherit;font-weight:900;font-size:16px;cursor:pointer;white-space:nowrap}
+.nb-shapes-step>[lang="ar"]{font-family:var(--nb-font-quran);font-size:24px;line-height:1}
+.nb-shapes-step:hover{background:var(--nb-color-action-soft)}
+.nb-shapes-step[aria-current]{background:var(--nb-color-purple-deep);color:var(--nb-color-surface)}
+.nb-shapes-main{display:flex;flex-direction:column;gap:18px;padding:22px}
+.nb-shapes-headrow{display:flex;align-items:center;gap:16px}
+.nb-shapes-tile{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:24px;background:var(--nb-color-pill-pink-fill);color:var(--nb-color-red-text);font-family:var(--nb-font-quran);font-size:50px;line-height:1}
+.nb-shapes-headtext{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nb-shapes .nb-shapes-col{gap:6px;padding:18px 14px 16px;border-radius:22px;border:2px solid var(--nb-color-pill-yellow-line);background:color-mix(in srgb,var(--nb-color-pill-yellow-fill) 35%,var(--nb-color-surface))}
+.nb-shapes-pos{font-size:15px;font-weight:900;color:var(--nb-color-purple-deep)}
+.nb-shapes .nb-shapes-big{color:var(--nb-color-red)}
+.nb-shapes .nb-shapes-word{color:var(--nb-color-ink)}
+.nb-shapes-join{font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-shapes .nb-shapes-main>.nb-shapes-bar{position:static;width:auto;margin:0;padding:16px 0 0;border-radius:0;border-top:2px solid var(--nb-color-border);background:none;box-shadow:none}
+.nb-shapes-count{font-weight:900;color:var(--nb-color-ink-muted)}
+.nb-shapes-bar-end{display:flex;gap:10px;align-items:center}
+.nb-shapes .nb-shapes-quiz{border:0;padding:0;box-shadow:none;background:none}
+@container nb (max-width: 640px){
+.nb-page-head-bare .nb-h1{font-size:23px}
+.nb-shapes-main{padding:14px;gap:14px}
+.nb-shapes-tile{width:60px;height:60px;border-radius:18px;font-size:36px}
+.nb-shapes .nb-shapes-col{padding:10px}
+.nb-shapes-join{grid-column:1/-1}
+.nb-shapes .nb-shapes-main>.nb-shapes-bar{flex-wrap:wrap}
+.nb-shapes-bar-end{gap:6px}
+}
+.nb-page-head-bare .nb-h1{color:var(--nb-color-ink)}
+.nb-page-head-bare .nb-sub{color:var(--nb-color-ink-muted);font-weight:700}
+/* «تمريني», as on the Review board: three parts as cards with a count, the day's review band with the giraffe, then the words due. */
+.nb-practice{display:flex;flex-direction:column;gap:16px}
+.nb-practice-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nb-practice-tab{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);color:var(--nb-color-ink);text-decoration:none;min-width:0}
+.nb-practice-tab:hover{border-color:var(--line)}
+.nb-practice-tab[aria-current]{border-color:var(--line);box-shadow:0 0 0 2px var(--line)}
+.nb-practice-tab-pic{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--fill)}
+.nb-practice-tab-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nb-practice-tab-text b{font-size:17px;font-weight:900}
+.nb-practice-tab-text span{font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-practice-tab-n{flex:none;display:grid;place-items:center;min-width:34px;height:34px;padding-inline:8px;border-radius:12px;background:color-mix(in srgb,var(--line) 48%,var(--nb-color-ink));color:var(--nb-color-surface);font-weight:900}
+.nb-due-band{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:30px 30px 24px;border-radius:28px;background:color-mix(in srgb,var(--nb-color-highlight-shadow) 60%,var(--nb-color-ink));color:var(--nb-color-surface)}
+/* Each part its own colour, deep enough for the words on it (4.5:1 and more, light and night). */
+.nb-due-band[data-tone="red"]{background:color-mix(in srgb,var(--nb-color-red) 85%,var(--nb-color-ink))}
+.nb-due-band[data-tone="green"]{background:color-mix(in srgb,var(--nb-color-green) 72%,var(--nb-color-ink))}
+.nb-due-band::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+/* At night the band is a deep shade of its colour with light words, so the giraffe and the yellow button stand out. */
+:root[data-theme="dark"] .nb-due-band{background:color-mix(in srgb,var(--nb-color-highlight-shadow) 38%,var(--nb-color-paper));color:var(--nb-color-ink)}
+:root[data-theme="dark"] .nb-due-band[data-tone="red"]{background:color-mix(in srgb,var(--nb-color-red) 38%,var(--nb-color-paper))}
+:root[data-theme="dark"] .nb-due-band[data-tone="green"]{background:color-mix(in srgb,var(--nb-color-green) 38%,var(--nb-color-paper))}
+:root[data-theme="dark"] .nb-due-title{color:var(--nb-color-ink)}
+.nb-due-giraffe{flex:none;width:96px;height:auto;animation:nb-lm-bob 3s ease-in-out infinite}
+.nb-due-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nb-due-title{font-size:27px;font-weight:900;color:var(--nb-color-surface)}
+.nb-due-go{flex:none}
+.nb-due-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.nb-due-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px 16px;border-radius:22px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);overflow:hidden}
+.nb-due-card::before{content:"";position:absolute;inset-inline:0;top:0;height:6px;background:var(--nb-color-highlight)}
+.nb-due-page{align-self:flex-end;font-size:12px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-due-tag{padding:3px 12px;border-radius:999px;background:var(--nb-color-pill-yellow-fill);border:2px solid var(--nb-color-pill-yellow-line);font-size:12px;font-weight:900}
+@container nb (max-width: 760px){.nb-practice-tabs{grid-template-columns:1fr}}
+@container nb (max-width: 640px){
+.nb-due-band{flex-direction:column;align-items:flex-start;padding:26px 18px 20px;gap:12px}
+.nb-due-giraffe{width:70px;position:absolute;inset-inline-end:14px;top:18px}
+.nb-due-text{padding-inline-end:76px}
+.nb-due-title{font-size:21px}
+.nb-due-go{align-self:stretch}
+}
+@media (prefers-reduced-motion: reduce){.nb-due-giraffe{animation:none}}
+:root[data-motion="less"] .nb-due-giraffe{animation:none}
+/* The forms and the example word in the book's own script, as the cards draw it: Naskh, bold, the whole word at one weight so it stays joined. */
+.nb-shapes .nb-shapes-big,.nb-shapes .nb-shapes-word,.nb-shapes .nb-shapes-blank,.nb-shapes .nb-shapes-option,.nb-shapes-tile{font-family:var(--nb-font-naskh);font-weight:700}

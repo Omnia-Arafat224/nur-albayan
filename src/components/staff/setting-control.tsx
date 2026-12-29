@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { TimeSteppers } from "@/components/app/class-timer";
-import { Select, Stepper, Switch } from "@/components/book/controls";
+import { Seg, Select, Stepper, Switch } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { PLAYABLE } from "@/modules/games/screens";
 import { clock, TIMER_MAX, TIMER_PRESETS } from "@/modules/teach/timer";
@@ -36,6 +36,21 @@ export const GROUP_ORDER = [
   "guests",
   "issues",
 ];
+
+/** Up to this many choices stand side by side; more fold into a dropdown. */
+const FEW = 3;
+
+/** The icon of each settings group, on its heading. */
+export const GROUP_ICON: Record<string, string> = {
+  lesson: "book",
+  display: "highlighter",
+  sound: "sound",
+  games: "cards",
+  gamification: "star",
+  lock: "lock",
+  teach: "tools",
+  timer: "timer",
+};
 
 /** Settings split into their groups, in GROUP_ORDER (a group not listed there comes last). */
 export function byGroup<T extends { group: string }>(settings: T[]) {
@@ -245,6 +260,14 @@ function ValueControl({
         format={t.num}
         lessLabel={t("stepper.less")}
         moreLabel={t("stepper.more")}
+        onChange={save}
+      />
+    ) : setting.type === "enum" && (setting.options?.length ?? 0) <= FEW ? (
+      <Seg
+        label={label}
+        showLabel
+        value={String(value)}
+        options={(setting.options ?? []).map((o) => ({ value: o, label: t(`option.${o}`) }))}
         onChange={save}
       />
     ) : setting.type === "enum" ? (

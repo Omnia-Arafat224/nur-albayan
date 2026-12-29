@@ -20,7 +20,7 @@ const ARROW_INK: Record<ButtonKind, string> = {
   ok: "color.surface",
 };
 const ARROWS = new Set(["forward", "back"]);
-const arrowIn = (token: string) => ({ fill: token, line: token });
+export const arrowIn = (token: string) => ({ fill: token, line: token });
 
 /**
  * A button or a link drawn as one. `kind` is its weight on the page: purple `primary` for the page's main action,

@@ -37,10 +37,9 @@ export function useStaffReaderName(): string | null {
  * The one place a teacher picks the student they read with, in the header and in the lesson bar: the students of
  * each class (those read with before are on the device; the others come from their class on picking), the
  * teacher's own readers, and ending the reading. A teacher without classes adds a new student here by typing their
- * name. Nothing else on the site switches the reader for a teacher. In the dashboard, picking a student also opens
- * the book, where their next page waits.
+ * name. Nothing else on the site switches the reader for a teacher.
  */
-export function ReaderChip({ inBar = false, onPicked }: { inBar?: boolean; onPicked?: () => void }) {
+export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
   const t = useT();
   const device = useDevice();
   const me = active(device);
@@ -113,7 +112,6 @@ export function ReaderChip({ inBar = false, onPicked }: { inBar?: boolean; onPic
     if (!made) return announce(t("reader.addFailed"));
     if (!ok) return announce(t("reader.addedPick", { name }));
     announce(t("teacher.added", { name }));
-    onPicked?.();
   };
 
   const pick = (value: string) => {
@@ -122,15 +120,11 @@ export function ReaderChip({ inBar = false, onPicked }: { inBar?: boolean; onPic
     if (value === "profile" || value === "placement") return router.push(t.href(`/${value}`));
     if (value === "classes") return router.push(t.href("/teacher/classes"));
     const [kind, classroomId, studentId] = value.split(":");
-    if (kind !== "class") {
-      writeDevice({ ...readDevice(), activeId: value });
-      return onPicked?.();
-    }
+    if (kind !== "class") return writeDevice({ ...readDevice(), activeId: value });
     const c = classStudents.find((x) => x.classroomId === classroomId && x.studentId === studentId);
     if (!c) return;
     void readWithStudent(c).then((ok) => {
       if (!ok) announce(t("grade.openFailed"));
-      else onPicked?.();
     });
   };
 

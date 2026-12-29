@@ -157,13 +157,14 @@ const KPI_LAYOUT = {
   six: "nb-kpis-6",
   wide: "nb-effort-kpis",
 } as const;
-const KPI_LOOK = { tile: "", card: " nb-kpis-card" } as const;
+const KPI_LOOK = { tile: "", card: " nb-kpis-card", plain: " nb-kpis-plain" } as const;
 
 /**
  * Figures in coloured tiles: the icon beside, the number, what it counts and an optional line under it. Every
  * figure row on the site is drawn here. `four` keeps four in a row or two and two; `wide` gives each tile room for
  * a long number. The `card` look is a white card with the icon in a small coloured square and what it counts
- * in its colour above the number (the session summary).
+ * in its colour above the number (the session summary). The `plain` look is a big number in its colour over a thin
+ * line of it, with no icon (the teacher's dashboard).
  */
 export function Kpis({
   items,
@@ -180,7 +181,7 @@ export function Kpis({
     >
       {items.map((k, i) => (
         <div key={i} className="nb-kpi" style={pillVars(k.pal)}>
-          <Icon name={k.icon} size={30} tone={k.pal} />
+          {look !== "plain" && <Icon name={k.icon} size={30} tone={k.pal} />}
           <b>{k.value}</b>
           <span>{k.label}</span>
           {k.sub != null && <span className="nb-muted nb-small">{k.sub}</span>}

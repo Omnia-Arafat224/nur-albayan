@@ -9,6 +9,7 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { copyText } from "@/components/app/clipboard";
 import { Icon } from "@/components/book/icon";
+import { Button } from "@/components/book/ui";
 import { HomeworkReview } from "@/components/staff/homework-review";
 import { homeworkPath, localDay, statusOf, type HomeworkRow, type HomeworkStatus } from "@/modules/homework/shared";
 
@@ -29,7 +30,7 @@ const noop = () => () => {};
  * Homework links grouped by state, each group under its own heading with a count: late first, then waiting, then
  * done. The waiting and late ones run by due day, the done ones newest first. Each row not yet done copies its
  * link again (a done one needs it no more).
- * `student` leaves out the learner column, for a list that belongs to one learner.
+ * `student` leaves out the learner's name, for a list that belongs to one learner.
  */
 export function HomeworkGroups({
   rows,
@@ -84,89 +85,63 @@ export function HomeworkGroups({
             <H className={level === 2 ? "nb-h2 nb-m0" : "nb-h3 nb-m0"} id={`${id}-${status}`}>
               <Icon name={MARK[status].icon} size={26} tone={MARK[status].tone} /> {title}
             </H>
-            <div className="nb-scroll-x">
-              {/* The heading names the table, so the screen reader does not say it twice. */}
-              <table className="nb-table nb-table-wide nb-table-stack nb-hw-table" aria-labelledby={`${id}-${status}`}>
-                <thead>
-                  <tr>
-                    {!student && <th scope="col">{t("homework.colStudent")}</th>}
-                    <th scope="col">{t("homework.colPage")}</th>
-                    <th scope="col">{t("homework.colGame")}</th>
-                    <th scope="col">{t("homework.colDue")}</th>
-                    {status === "done" ? (
-                      <th scope="col">{t("homework.colDone")}</th>
+            {/* The heading names the list, so the screen reader does not say it twice. */}
+            <ul className="nb-plain nb-hw-items" aria-labelledby={`${id}-${status}`}>
+              {group.map((h) => {
+                const about = { name: h.studentName, page: t.num(h.bookPage) };
+                return (
+                  <li key={h.token} className="nb-hw-item">
+                    <Link
+                      href={t.href(`/cards/${h.bookPage}`)}
+                      className="nb-hw-page"
+                      aria-label={t("cards.pageName", { page: t.num(h.bookPage) })}
+                    >
+                      <small aria-hidden="true">{t("homework.colPage")}</small>
+                      <b aria-hidden="true">{t.num(h.bookPage)}</b>
+                    </Link>
+                    <span className="nb-hw-what">
+                      <b>{student ? kindName(h) : h.studentName}</b>
+                      <small>
+                        {!student && `${kindName(h)} · `}
+                        {status === "done" && h.doneAt
+                          ? t("homework.doneOn", { date: time.format(new Date(h.doneAt)) })
+                          : t("homework.dueBy", { date: dayName(h.dueOn) })}
+                      </small>
+                    </span>
+                    {status === "review" ? (
+                      <button
+                        type="button"
+                        className="nb-btn nb-btn-primary nb-w-auto"
+                        aria-label={t("homework.hearFor", about)}
+                        onClick={() => setHearing(h)}
+                      >
+                        {t("homework.hear")}
+                      </button>
+                    ) : status === "done" ? (
+                      h.audioMode !== "none" && (
+                        <button
+                          type="button"
+                          className="nb-btn nb-btn-soft nb-w-auto"
+                          aria-label={t("homework.hearFor", about)}
+                          onClick={() => setHearing(h)}
+                        >
+                          {t("homework.result")}
+                        </button>
+                      )
                     ) : (
-                      <th scope="col">{t("homework.colLink")}</th>
+                      <button
+                        type="button"
+                        className="nb-btn nb-btn-soft nb-w-auto"
+                        aria-label={t("homework.copyFor", about)}
+                        onClick={() => void copy(h)}
+                      >
+                        {t("homework.copy")}
+                      </button>
                     )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {group.map((h) => {
-                    const page = (
-                      <Link href={t.href(`/cards/${h.bookPage}`)}>
-                        {t("cards.pageName", { page: t.num(h.bookPage) })}
-                      </Link>
-                    );
-                    return (
-                      <tr key={h.token}>
-                        {student ? (
-                          <th scope="row" data-label={t("homework.colPage")}>
-                            {page}
-                          </th>
-                        ) : (
-                          <>
-                            <th scope="row">{h.studentName}</th>
-                            <td data-label={t("homework.colPage")}>{page}</td>
-                          </>
-                        )}
-                        <td data-label={t("homework.colGame")}>{kindName(h)}</td>
-                        <td data-label={t("homework.colDue")}>{dayName(h.dueOn)}</td>
-                        {status === "review" ? (
-                          <td data-label={t("homework.colLink")}>
-                            <button
-                              type="button"
-                              className="nb-btn nb-btn-ok nb-w-auto"
-                              aria-label={t("homework.hearFor", { name: h.studentName, page: t.num(h.bookPage) })}
-                              onClick={() => setHearing(h)}
-                            >
-                              {t("homework.hear")}
-                            </button>
-                          </td>
-                        ) : status === "done" ? (
-                          <td data-label={t("homework.colDone")}>
-                            {h.doneAt && time.format(new Date(h.doneAt))}
-                            {h.audioMode !== "none" && (
-                              <>
-                                {" "}
-                                <button
-                                  type="button"
-                                  className="nb-btn nb-btn-quiet nb-w-auto"
-                                  aria-label={t("homework.hearFor", { name: h.studentName, page: t.num(h.bookPage) })}
-                                  onClick={() => setHearing(h)}
-                                >
-                                  {t("homework.result")}
-                                </button>
-                              </>
-                            )}
-                          </td>
-                        ) : (
-                          <td data-label={t("homework.colLink")}>
-                            <button
-                              type="button"
-                              className="nb-btn nb-btn-soft nb-w-auto"
-                              aria-label={t("homework.copyFor", { name: h.studentName, page: t.num(h.bookPage) })}
-                              onClick={() => void copy(h)}
-                            >
-                              {t("homework.copy")}
-                            </button>
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         );
       })}
@@ -184,14 +159,23 @@ export function TeacherHomework({ rows }: { rows: HomeworkRow[] }) {
   const [said, setSaid] = useState("");
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("homework.pageTitle")} intro={t("homework.intro")}>
+      <PageHead
+        bare
+        title={t("homework.pageTitle")}
+        intro={t("homework.intro")}
+        side={
+          <Button kind="primary" href={t.href("/cards")}>
+            {t("homework.newFrom")}
+          </Button>
+        }
+      >
         <p className="nb-muted nb-m0" role="status">
           {said}
         </p>
       </PageHead>
-      <section className="nb-card nb-anim-rise nb-stack-lg" data-tour="hw-list">
+      <section className="nb-stack-lg" data-tour="hw-list">
         {rows.length === 0 ? (
-          <p className="nb-m0">{t("homework.none")}</p>
+          <p className="nb-note">{t("homework.none")}</p>
         ) : (
           <HomeworkGroups rows={rows} onSaid={setSaid} />
         )}

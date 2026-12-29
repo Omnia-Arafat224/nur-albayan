@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { body, guard, privateJson, problem } from "@/lib/api";
+import { CLASS_PICTURES } from "@/modules/classroom/pictures";
 import { classesAllowed, createClassroom, listClassrooms } from "@/modules/classroom/service";
 
 export async function GET() {
@@ -15,8 +16,8 @@ export async function POST(req: Request) {
   const g = await guard("classrooms.manage");
   if (g.error) return g.error;
   if (!(await classesAllowed(g.db))) return problem(403, "Classes are turned off");
-  const b = await body(req, z.object({ name: z.string().trim().min(1).max(60) }));
+  const b = await body(req, z.object({ name: z.string().trim().min(1).max(60), picture: z.enum(CLASS_PICTURES).optional() }));
   if (b.error) return b.error;
-  const room = await createClassroom(g.db, g.viewer.profileId, b.data.name);
+  const room = await createClassroom(g.db, g.viewer.profileId, b.data.name, b.data.picture);
   return privateJson({ id: room.id, joinCode: room.joinCode }, 201);
 }

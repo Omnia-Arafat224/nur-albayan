@@ -232,6 +232,13 @@ export function dueWords(p: LocalProfile, now = new Date()) {
     .map(([itemId, w]) => ({ itemId, ...w, due: dueOn(w) }))
     .sort((a, b) => a.due.localeCompare(b.due) || a.page - b.page);
 }
+/** The album's words added in the last week, today included. */
+export function addedSince(p: LocalProfile, now = new Date()) {
+  const from = new Date(now);
+  from.setDate(from.getDate() - 6);
+  const since = dayKey(from);
+  return Object.keys(p.album).filter((id) => p.album[id].at >= since);
+}
 /** The next day a learned word comes due, when none is due today. */
 export function nextDue(p: LocalProfile, now = new Date()) {
   const today = dayKey(now);

@@ -38,9 +38,9 @@ export async function getTheme(db: Db): Promise<Theme> {
       ? [
           compileThemeCss(nightTokens, [], [], ':root[data-theme="dark"]'),
           ':root[data-theme="dark"]{color-scheme:dark}',
-          // A worksheet is a sheet of paper to print: it keeps the day colours at night, so its words stay legible.
-          compileThemeCss(tokens, [], roles, ':root[data-theme="dark"] .nb-sheet[data-kind]'),
-          ".nb-sheet[data-kind]{color-scheme:light;color:var(--nb-color-ink)}",
+          // A worksheet and a certificate are paper to print: they keep the day colours at night, so their words stay legible.
+          compileThemeCss(tokens, [], roles, ':root[data-theme="dark"] :is(.nb-sheet[data-kind],.nb-cert)'),
+          ":is(.nb-sheet[data-kind],.nb-cert){color-scheme:light;color:var(--nb-color-ink)}",
         ]
       : []),
     compileMotionCss(motion),

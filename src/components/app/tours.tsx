@@ -40,7 +40,7 @@ const STEPS: Record<string, TourStep[]> = {
     { target: ".nb-homework-assign" },
     { target: ".nb-teach-toggle" },
   ],
-  games: [{ target: mark("games-source") }, { target: mark("games-word") }, { target: mark("games-breaks") }, {}],
+  games: [{ target: mark("games-source") }, { target: mark("games-list") }, { target: "#nb-tab-break" }, {}],
   tools: [
     { target: ".nb-teach-list" },
     { target: mark("teach-curtain") },

@@ -149,8 +149,10 @@ Share the lesson's own window: the student sees the card you see, and you mark w
 
 Open the games from **"Word games"** on a lesson's menu, or from **"Games"** in the student menu. Every game has a **"How to play"** button at the top that gives its rules in a few lines, and the game's name in its bar switches to another game of the same kind without going back.
 
+The games page has three parts: **word games**, **break games** and **movement games** (Cop and Robber, Teacher Says). Each game has a picture that moves when you point at it, and **"Start the tour"** at the foot of the page explains them.
+
 ### Word games
-They take their words from a page you pick, from the **practice box**, or from the page's mistakes alone. Before playing, choose **who marks the reading**: the teacher or parent, or the student themself. Every word read right scores, and what needs review goes to the practice box:
+They take their words from a page you pick, from the **practice box**, or from the page's mistakes alone. Every word read right scores, and what needs review goes to the practice box:
 1. **Boxes:** the student opens a box and reads what is inside.
 2. **Curtain:** they lift a curtain and read what is behind it.
 3. **Wheel:** they spin it and read the word where it stops.
@@ -181,7 +183,7 @@ The **My practice** page has three parts:
 
 - **Needs review (spaced review):** every word the student has read right comes back for review after a day, then three days, a week, two weeks, a month and two months, so it is not forgotten. They see how many cards are due today and **Review the words**. Read right, its next review moves further away; read wrong, it goes to the practice box and comes back tomorrow. Reading it right in a lesson or a game on its day counts as a review too.
 - **Practice box:** the words marked «Try again», as above.
-- **My words (the word album):** every word the student has read right, by the pages of the book.
+- **My words (the word album):** every word the student has read right, by the pages of the book, with this week's words marked **New**.
 
 ---
 
@@ -189,7 +191,8 @@ The **My practice** page has three parts:
 
 - **A level is a skill, not points:** a student reaches a new level each time they complete a unit of the book (read all its pages), from "Little explorer" to "Crown of Nur Al-Bayan". If a student asks why their level did not rise with all their points, it is because their unit is not finished yet.
 - **Badges:** First step, Ten pages, Five golden pages, No hard words (twenty words mastered from the box), and Peak reached (on the Ascension Ladder).
-- **Certificates:** each stage has a completion certificate with the student's name, to print and give to the family.
+- **Certificates:** each stage has a completion certificate with the student's name, to print and give to the family. Pick one of four designs before printing: ornate corners, laurel wreath, ribbon medal or playful.
+- **The student's page:** level, badges, album and practice in one place, under the student's name in the menu. **Name and picture** there changes their name, picture, colour and reading friend; **Levels and certificates** opens the rest.
 - Your settings can hide points from a student who finds the competition stressful.
 
 ---

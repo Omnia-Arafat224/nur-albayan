@@ -55,10 +55,13 @@ export function Seg<T extends string>({
 /** On/off switch drawn by the design system (no browser checkbox). */
 export function Switch({
   label,
+  hint,
   checked,
   onChange,
 }: {
   label: string;
+  /** A line under the name saying what it does. */
+  hint?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
@@ -70,7 +73,10 @@ export function Switch({
       className="nb-switch nb-tr-state"
       onClick={() => onChange(!checked)}
     >
-      <span>{label}</span>
+      <span>
+        {label}
+        {hint && <span className="nb-switch-hint">{hint}</span>}
+      </span>
       <span className="track nb-tr-state" aria-hidden="true" />
     </button>
   );
@@ -462,7 +468,8 @@ const plain = (text: string) =>
 
 /**
  * Tabs that show one part of a page at a time: a tab list with the arrow keys, Home and End (the reading direction
- * decides which arrow goes forward). The panel they show has the id nb-settings-panel and is labelled by its tab.
+ * decides which arrow goes forward). The panel they show has the id in `panel` and is labelled by its tab
+ * (nb-tab-<value>).
  */
 export function Tabs<T extends string>({
   label,
@@ -470,12 +477,14 @@ export function Tabs<T extends string>({
   value,
   onChange,
   name,
+  panel = "nb-settings-panel",
 }: {
   label: string;
   tabs: T[];
   value: T;
   onChange: (v: T) => void;
-  name: (v: T) => string;
+  name: (v: T) => React.ReactNode;
+  panel?: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const go = (to: number) => {
@@ -502,7 +511,7 @@ export function Tabs<T extends string>({
           role="tab"
           id={`nb-tab-${v}`}
           aria-selected={v === value}
-          aria-controls="nb-settings-panel"
+          aria-controls={panel}
           tabIndex={v === value ? 0 : -1}
           className="nb-tr-state"
           onClick={() => onChange(v)}

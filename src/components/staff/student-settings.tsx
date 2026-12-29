@@ -114,7 +114,7 @@ export function StudentSettings({
         </p>
       </section>
       {byGroup(list).map(({ group, items: here }, i) => (
-        <details key={group} className="nb-card nb-fold" open={i === 0}>
+        <details key={group} className="nb-card nb-unfold" open={i === 0}>
           <summary>
             <span className="nb-panel-icon" aria-hidden="true">
               <Icon name={GROUP_ICON[group] ?? "settings"} size={24} />

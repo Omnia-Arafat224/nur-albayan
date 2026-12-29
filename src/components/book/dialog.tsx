@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useT } from "@/components/app/app-data";
@@ -39,11 +39,14 @@ export function Dialog({
   const t = useT();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  // What had the focus before the window, noted before a field inside takes it.
+  const [back] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement)));
   useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]")?.focus();
+    // A field that asked for the focus (autoFocus) keeps it.
+    if (!box.current?.contains(document.activeElement))
+      box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]")?.focus();
     return () => back?.focus?.();
-  }, []);
+  }, [back]);
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" || (closeKey && e.key === closeKey)) {
       e.preventDefault();

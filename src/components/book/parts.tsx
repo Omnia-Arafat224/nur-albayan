@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+
 import Link from "@/components/app/link";
 import { useT } from "@/components/app/app-data";
 import { Icon } from "./icon";
@@ -282,6 +285,24 @@ export function PageHead({
       {children}
     </section>
   );
+}
+
+/**
+ * A sheet printed by itself, with nothing of the page around it: it prints as soon as it is drawn, and `onDone` takes
+ * it away once the print window closes. For papers made on the spot (login cards); PrintButton prints the page itself.
+ */
+export function PrintSheet({ onDone, children }: { onDone: () => void; children: React.ReactNode }) {
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  }, [onDone]);
+  useEffect(() => {
+    const end = () => done.current();
+    window.addEventListener("afterprint", end);
+    window.print();
+    return () => window.removeEventListener("afterprint", end);
+  }, []);
+  return createPortal(<div className="nb-print-sheet">{children}</div>, document.body);
 }
 
 /**

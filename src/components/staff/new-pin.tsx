@@ -33,7 +33,7 @@ export function NewPin({ url, onClose }: { url: string; onClose: () => void }) {
         <p className="nb-muted nb-m0">{t("report.pinHelp")}</p>
         <label className="nb-field">
           <span className="nb-label">{t("report.pinLabel")}</span>
-          <PinInput value={pin} onChange={setPin} />
+          <PinInput value={pin} onChange={setPin} autoFocus />
         </label>
         <p className="nb-m0" role="status">
           {note}

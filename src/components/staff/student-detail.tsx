@@ -29,7 +29,7 @@ import { HomeworkGroups } from "./teacher-homework";
 const ON_TRACK = 0.8;
 
 /** How many words to review the report shows before "show all": the rest would push everything else far down. */
-const BANK_SHOWN = 6;
+const BANK_SHOWN = 4;
 
 export function StudentDetail({
   report,
@@ -180,97 +180,10 @@ export function StudentDetail({
               <HomeworkGroups rows={homework} student level={3} onSaid={setHwSaid} />
             )}
           </section>
-
-          <section className="nb-card nb-anim-rise">
-            <h2 className="nb-h2">{t("report.lessons")}</h2>
-            {report.lessons.length ? (
-              <table className="nb-table nb-table-wide nb-table-stack">
-                <thead>
-                  <tr>
-                    <th>{t("report.colPage")}</th>
-                    <th>{t("report.colStars")}</th>
-                    <th>{t("report.accuracy")}</th>
-                    <th>{t("report.colTimes")}</th>
-                    <th>{t("report.colLast")}</th>
-                    <th className="nb-no-print">
-                      <span className="nb-sr">{t("report.reset")}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.lessons.map((l) => (
-                    <tr key={l.lessonId}>
-                      <td>
-                        <span className="nb-report-page">
-                          <b>{t("lesson.pageTag", { page: l.bookPage })}</b>
-                          {l.title && <span className="nb-muted nb-small">{l.title}</span>}
-                        </span>
-                      </td>
-                      <td data-label={t("report.colStars")}>
-                        <span
-                          className="nb-row nb-nowrap"
-                          role="img"
-                          aria-label={`${t.num(l.stars)} / ${t.num(maxStars)}`}
-                        >
-                          {Array.from({ length: maxStars }, (_, i) => (
-                            <Icon key={i} name="star" size={18} tone={i < l.stars ? undefined : "gray"} />
-                          ))}
-                        </span>
-                      </td>
-                      <td data-label={t("report.accuracy")}>
-                        <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
-                          <Meter
-                            value={l.accuracy}
-                            palette={l.accuracy >= ON_TRACK ? "lime" : "salmon"}
-                            label={t("report.accuracy")}
-                          />
-                          {t.pct(l.accuracy)}
-                        </span>
-                      </td>
-                      <td data-label={t("report.colTimes")}>{t.num(l.completedCount)}</td>
-                      <td data-label={t("report.colLast")}>
-                        {l.lastStudiedAt ? date.format(new Date(l.lastStudiedAt)) : "–"}
-                      </td>
-                      <td className="nb-no-print nb-report-act">
-                        {confirm === l.lessonId ? (
-                          <span className="nb-report-confirm">
-                            <span className="nb-small">
-                              {t("report.confirmReset", { page: l.bookPage, name: student.name })}
-                            </span>
-                            <span className="nb-row nb-nowrap">
-                              <button
-                                type="button"
-                                className="nb-btn nb-btn-again nb-w-auto"
-                                disabled={busy}
-                                onClick={() => act(`${base}/lessons/${l.lessonId}`, { method: "DELETE" })}
-                              >
-                                {t("report.yes")}
-                              </button>
-                              <button type="button" className="nb-btn nb-btn-quiet" onClick={() => setConfirm(null)}>
-                                {t("teacher.cancel")}
-                              </button>
-                            </span>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="nb-btn nb-btn-quiet nb-btn-risk"
-                            onClick={() => setConfirm(l.lessonId)}
-                          >
-                            {t("report.reset")}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="nb-muted nb-m0">{t("report.noLessons")}</p>
-            )}
+          <section className="nb-card nb-anim-rise nb-overflow-visible nb-adult" data-tour="student-notes">
+            <h2 className="nb-h2">{t("notes.record")}</h2>
+            <NotesRecord classroomId={classroom.id} studentId={student.id} />
           </section>
-
-          <ProgressCompare log={report.log} />
         </div>
         <aside className="nb-my-side">
           <section className="nb-card nb-anim-rise" data-tour="student-review">
@@ -336,12 +249,98 @@ export function StudentDetail({
             )}
           </section>
 
-          <section className="nb-card nb-anim-rise nb-overflow-visible nb-adult" data-tour="student-notes">
-            <h2 className="nb-h2">{t("notes.record")}</h2>
-            <NotesRecord classroomId={classroom.id} studentId={student.id} />
-          </section>
         </aside>
       </div>
+      <section className="nb-card nb-anim-rise">
+        <h2 className="nb-h2">{t("report.lessons")}</h2>
+        {report.lessons.length ? (
+          <table className="nb-table nb-table-wide nb-table-stack">
+            <thead>
+              <tr>
+                <th>{t("report.colPage")}</th>
+                <th>{t("report.colStars")}</th>
+                <th>{t("report.accuracy")}</th>
+                <th>{t("report.colTimes")}</th>
+                <th>{t("report.colLast")}</th>
+                <th className="nb-no-print">
+                  <span className="nb-sr">{t("report.reset")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.lessons.map((l) => (
+                <tr key={l.lessonId}>
+                  <td>
+                    <span className="nb-report-page">
+                      <b>{t("lesson.pageTag", { page: l.bookPage })}</b>
+                      {l.title && <span className="nb-muted nb-small">{l.title}</span>}
+                    </span>
+                  </td>
+                  <td data-label={t("report.colStars")}>
+                    <span
+                      className="nb-row nb-nowrap"
+                      role="img"
+                      aria-label={`${t.num(l.stars)} / ${t.num(maxStars)}`}
+                    >
+                      {Array.from({ length: maxStars }, (_, i) => (
+                        <Icon key={i} name="star" size={18} tone={i < l.stars ? undefined : "gray"} />
+                      ))}
+                    </span>
+                  </td>
+                  <td data-label={t("report.accuracy")}>
+                    <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
+                      <Meter
+                        value={l.accuracy}
+                        palette={l.accuracy >= ON_TRACK ? "lime" : "salmon"}
+                        label={t("report.accuracy")}
+                      />
+                      {t.pct(l.accuracy)}
+                    </span>
+                  </td>
+                  <td data-label={t("report.colTimes")}>{t.num(l.completedCount)}</td>
+                  <td data-label={t("report.colLast")}>
+                    {l.lastStudiedAt ? date.format(new Date(l.lastStudiedAt)) : "–"}
+                  </td>
+                  <td className="nb-no-print nb-report-act">
+                    {confirm === l.lessonId ? (
+                      <span className="nb-report-confirm">
+                        <span className="nb-small">
+                          {t("report.confirmReset", { page: l.bookPage, name: student.name })}
+                        </span>
+                        <span className="nb-row nb-nowrap">
+                          <button
+                            type="button"
+                            className="nb-btn nb-btn-again nb-w-auto"
+                            disabled={busy}
+                            onClick={() => act(`${base}/lessons/${l.lessonId}`, { method: "DELETE" })}
+                          >
+                            {t("report.yes")}
+                          </button>
+                          <button type="button" className="nb-btn nb-btn-quiet" onClick={() => setConfirm(null)}>
+                            {t("teacher.cancel")}
+                          </button>
+                        </span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="nb-btn nb-btn-quiet nb-btn-risk"
+                        onClick={() => setConfirm(l.lessonId)}
+                      >
+                        {t("report.reset")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="nb-muted nb-m0">{t("report.noLessons")}</p>
+        )}
+      </section>
+
+      <ProgressCompare log={report.log} />
       <StudentTour />
       {pinOpen && <NewPin url={base} onClose={() => setPinOpen(false)} />}
     </div>

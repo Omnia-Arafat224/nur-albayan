@@ -162,7 +162,7 @@ export function TeacherSettings({
                   )}
                 </div>
                 {byGroup(settings).map(({ group, items }) => (
-                  <details key={group} className="nb-fold nb-fold-row">
+                  <details key={group} className="nb-unfold nb-unfold-row">
                     <summary>
                       <span className="nb-panel-icon" aria-hidden="true">
                         <Icon name={GROUP_ICON[group] ?? "settings"} size={24} />

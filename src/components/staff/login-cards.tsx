@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import Link from "@/components/app/link";
 import { Switch } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
-import { PageHead } from "@/components/book/parts";
-import { Button } from "@/components/book/ui";
+import { PageHead, PrintSheet } from "@/components/book/parts";
+import { arrowIn, Button } from "@/components/book/ui";
 import type { Login } from "@/modules/classroom/logins";
 
 import { ClassPicker } from "./class-picker";
@@ -39,13 +38,6 @@ export function LoginCards({
   const [error, setError] = useState(false);
   // The cards as the server gave them, printed as soon as they are on the page.
   const [ready, setReady] = useState<Login[] | null>(null);
-  useEffect(() => {
-    if (!ready) return;
-    const done = () => setReady(null);
-    window.addEventListener("afterprint", done);
-    window.print();
-    return () => window.removeEventListener("afterprint", done);
-  }, [ready]);
 
   if (!current)
     return (
@@ -82,7 +74,8 @@ export function LoginCards({
           <p className="nb-sub nb-m0">{t("logins.intro")}</p>
         </div>
         <ClassPicker classes={classes} current={current.id} />
-        <Button kind="primary" icon="print" disabled={!chosen.length || busy} onClick={() => void print(picked)}>
+        <Button kind="primary" disabled={!chosen.length || busy} onClick={() => void print(picked)}>
+          <Icon name="print" size={22} colours={chosen.length ? arrowIn("color.action.ink") : undefined} />
           {chosen.length ? t("logins.print", { n: t.num(chosen.length) }) : t("logins.printNone")}
         </Button>
       </div>
@@ -141,11 +134,11 @@ export function LoginCards({
             />
           </section>
           <section className="nb-logins-desk" aria-label={t("logins.preview")}>
+            <p className="nb-spread nb-m0">
+              <b>{t("logins.preview")}</b>
+              {sheets > 0 && <span>{t("logins.sheets", { n: t.num(sheets) })}</span>}
+            </p>
             <div className="nb-logins-paper">
-              <p className="nb-spread nb-m0">
-                <span>{t("logins.preview")}</span>
-                {sheets > 0 && <span>{t("logins.sheets", { n: t.num(sheets) })}</span>}
-              </p>
               {preview.length ? (
                 <Cards room={current} cards={preview} fresh={fresh} />
               ) : (
@@ -155,13 +148,11 @@ export function LoginCards({
           </section>
         </div>
       )}
-      {ready &&
-        createPortal(
-          <div className="nb-logins-print">
-            <Cards room={current} cards={ready} />
-          </div>,
-          document.body,
-        )}
+      {ready && (
+        <PrintSheet onDone={() => setReady(null)}>
+          <Cards room={current} cards={ready} />
+        </PrintSheet>
+      )}
     </div>
   );
 }

@@ -53,7 +53,7 @@ There is no client state library, animation library or i18n library: these are s
 
 ```
 src/app/[locale]/(learn)/   cards, lesson, games, words, review, badges, placement, profile, settings, guide …
-src/app/[locale]/(staff)/   teacher/ (students, homework, classes, settings) and admin/
+src/app/[locale]/(staff)/   teacher/ (students, classes, homework, login cards, notifications, settings) and admin/
 src/app/[locale]/hw/        a homework's page, opened from its link
 src/app/api/v1/             the API, one folder per address
 src/components/app/         site-wide parts: header, teaching tools, timer, tours, sync, offline, keys

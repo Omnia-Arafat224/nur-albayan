@@ -2852,8 +2852,10 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 .nb-my-bar>h2{flex:1 1 auto}
 .nb-add-student{display:contents}
 .nb-add-student>:is(p:not(:empty),form){order:1;flex:1 0 100%}
-.nb-my-table .nb-meter-cell{gap:6px}
-@container nb (max-width:400px){.nb-my-table .nb-meter-cell .nb-meter{width:64px}}
+.nb-frame .nb-table .nb-meter-cell{gap:6px}
+.nb-frame .nb-table .nb-cmp-cell{max-width:100%}
+.nb-frame .nb-table .nb-cmp-bar{flex:0 1 auto;min-width:0}
+@container nb (max-width:400px){.nb-frame .nb-table .nb-meter-cell .nb-meter{width:clamp(36px,14cqi,64px)}}
 .nb-many{color:var(--nb-color-danger);font-weight:900}
 .nb-start{border:1.5px solid var(--nb-color-pill-lavender-line);border-radius:22px;background:var(--nb-color-surface)}
 .nb-start-head{font:inherit;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;border:0;border-radius:22px;background:none;color:var(--nb-color-ink);text-align:start;cursor:pointer}
@@ -2865,11 +2867,18 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 #nb-start-body:not([hidden]){padding:0 18px 16px}
 .nb-start-bar{display:block;height:8px;border-radius:999px;background:var(--nb-color-action-soft);overflow:hidden}
 .nb-start-bar>i{display:block;height:100%;background:var(--nb-color-success)}
-.nb-start-list li{flex-wrap:wrap}
-.nb-start-list .nb-start-words{flex:1 1 170px}
 .nb-start-list li>:is(.nb-start-n,.nb-start-icon){flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font-weight:900}
 .nb-start-list li>.nb-start-n{border:2px dashed var(--nb-color-pill-lavender-line);border-radius:50%;box-sizing:border-box}
 .nb-start-list .done .nb-start-words b{text-decoration:line-through}
+/* A narrow list: the number beside the words, which take the whole width, and the button under them. */
+.nb-start{container:nb-start/inline-size}
+@container nb-start (max-width:540px){
+#nb-start-body:not([hidden]){padding-inline:12px}
+.nb-start-list li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:10px 12px;padding:12px}
+.nb-start-list li>:is(.nb-start-icon,.nb-start-done){display:none}
+.nb-start-list li>.nb-start-words{align-self:center}
+.nb-start-list li>.nb-btn{grid-column:2;width:100%;min-height:44px;justify-content:center}
+}
 .nb-start-all{margin:0;padding:12px 16px;border-radius:16px;background:var(--nb-color-pill-mint-fill);font-weight:800}
 /* Classes */
 .nb-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
@@ -2922,6 +2931,7 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 .nb-hw-what{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .nb-hw-what small{color:var(--nb-color-ink-muted)}
 /* Settings: one outlined row of tabs, then rows with the control at the end */
+.nb-page-head-bare [data-tour="tours-replay"]{margin-block-start:12px}
 .nb-frame .nb-tabs{padding:6px;border:1.5px solid var(--nb-color-border);border-radius:22px}
 .nb-frame .nb-tabs button{display:inline-flex;align-items:center;gap:8px;border-color:transparent;border-radius:16px}
 .nb-set-note{display:flex;gap:8px;margin:6px 0 12px;color:var(--nb-color-purple-deep);font-size:14px;line-height:1.7}
@@ -2934,6 +2944,20 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 .nb-unfold>summary::-webkit-details-marker{display:none}
 .nb-unfold>summary:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:4px;border-radius:12px}
 .nb-unfold-row{padding-block:12px;border-block-start:1px solid var(--nb-color-border-soft)}
+/* A phone: the student's three buttons share one row, the figures stand two by two, the settings tabs in two columns. */
+@container nb (max-width:640px){
+.nb-hero{padding:16px;gap:12px}
+.nb-hero .nb-big-avatar{width:56px;height:56px}
+.nb-hero-who{flex:1 1 90px}
+.nb-hero-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));flex:1 0 100%}
+.nb-hero-tools .nb-btn{flex-direction:column;gap:4px;width:100%;padding:8px 4px;font-size:13px;line-height:1.35;text-align:center}
+.nb-pic-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-pic-stats>li{gap:8px;padding:10px}
+.nb-pic-stats>li>:first-child{flex:none;width:44px;height:auto}
+.nb-pic-stats b{font-size:24px}
+.nb-frame .nb-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-frame .nb-tabs button{width:100%;padding-inline:8px;white-space:normal;text-align:start}
+}
 /* Login cards: the sheet is paper, so it stays white with dark ink in both looks */
 .nb-logins{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 @container nb (max-width:1000px){.nb-logins{grid-template-columns:minmax(0,1fr)}}
@@ -2960,9 +2984,19 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 .nb-hd .nb-menu-toggle{width:42px;min-height:42px;padding:3px;border-radius:14px}
 .nb-frame .nb-sidenav[data-open],.nb-frame .nb-sidenav[data-open]:not(:has(>a:nth-of-type(6))){top:0}
 }
+@container nb (max-width:880px){.nb-hd-open{width:42px;padding:0}.nb-hd-open>span:last-child{display:none}}
 @container nb (max-width:760px){
-.nb-hd-open{width:42px;padding:0}.nb-hd-open>span:last-child{display:none}
 .nb-my-tools{margin-inline-start:0}
 }
 @container nb (max-width:520px){.nb-frame .nb-hd-menu .chev{display:none}}
-@container nb (max-width:640px){.nb-hd-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* The smallest phones: the header's five buttons stay beside the logo, on one row. */
+@container nb (max-width:385px){
+.nb-frame .nb-hd{padding-inline:8px;gap:3px;flex-wrap:nowrap}
+.nb-frame .nb-hd-end{gap:3px}
+.nb-frame .nb-hd :is(.nb-menu-toggle,.nb-bell,.nb-hd-open,.nb-hd-menu .nb-dropdown-btn){width:38px;min-width:0;height:38px;min-height:38px;padding:0;justify-content:center}
+.nb-frame .nb-hd-menu .nb-dropdown-face{flex:1;justify-content:center}
+.nb-frame .nb-hd-brand{flex:none}
+}
+/* A tablet: the words beside the help and account pictures go first, then the title, so the row never breaks. */
+@container nb (max-width:980px){.nb-frame .nb-hd-menu-word{display:none}}
+@container nb (max-width:760px){.nb-hd-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

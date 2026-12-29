@@ -37,6 +37,7 @@ import {
   type Step,
   breakQuizzes,
   joined,
+  wordRuns,
   joining,
   shapeLetter,
   shapes,
@@ -201,13 +202,11 @@ export function LetterShapes({ page }: { page: number }) {
   }, [at]);
   // The step shown stays in sight in the strip, however far along it is.
   useEffect(() => {
-    document
-      .querySelector(".nb-shapes-step[aria-current]")
-      ?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-        behavior: "smooth",
-      });
+    document.querySelector(".nb-shapes-step[aria-current]")?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "smooth",
+    });
   }, [at]);
 
   return (
@@ -314,9 +313,11 @@ export function LetterShapes({ page }: { page: number }) {
                       })}
                     </span>
                     <p className="nb-shapes-word" lang="ar">
-                      {joined(d.word)[0]}
-                      <mark className="nb-shapes-mark">{d.word[1]}</mark>
-                      {joined(d.word)[2]}
+                      {wordRuns(d.word)[0]}
+                      <mark className="nb-shapes-mark">
+                        {wordRuns(d.word)[1]}
+                      </mark>
+                      {wordRuns(d.word)[2]}
                     </p>
                     <p className="nb-shapes-join nb-m0" aria-hidden="true">
                       {d.shapes.map(nameOf).join(" · ")}
@@ -703,9 +704,9 @@ function Quiz({
       <p className="nb-shapes-blank" dir="rtl" lang="ar" key={qi}>
         {answer?.right ? (
           <>
-            {joined(q.word)[0]}
-            <mark className="nb-shapes-mark">{q.word[1]}</mark>
-            {joined(q.word)[2]}
+            {wordRuns(q.word)[0]}
+            <mark className="nb-shapes-mark">{wordRuns(q.word)[1]}</mark>
+            {wordRuns(q.word)[2]}
           </>
         ) : (
           <>

@@ -66,6 +66,10 @@ export function markStart(step: "game" | "tools" | "homework") {
   }
 }
 
+const ASKED = "nb-tour-start";
+/** Starts one tour of the open screen from its first step, whether it was seen before or not ("Start the tour"). */
+export const startTour = (id: TourId) => window.dispatchEvent(new CustomEvent(ASKED, { detail: id }));
+
 // One tour at a time on a screen: a second waits until the first is closed or put aside. And one resume button: a
 // tour put aside after another takes its place (the other reopens on the next visit).
 let owner: TourId | null = null;
@@ -186,6 +190,21 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
     }, 500);
     return () => window.clearTimeout(wait);
   }, [current, id, step, paused, staff, ready]);
+
+  // Asked for by the screen's own button.
+  useEffect(() => {
+    const start = (e: Event) => {
+      if ((e as CustomEvent<TourId>).detail !== id || (owner && owner !== id)) return;
+      due.current = null;
+      before.current = document.activeElement as HTMLElement | null;
+      if (parked === id) setParked(null);
+      setPaused(null);
+      setOwner(id);
+      setStep(0);
+    };
+    window.addEventListener(ASKED, start);
+    return () => window.removeEventListener(ASKED, start);
+  }, [id]);
 
   // Leaving the screen with the tour open: it opens at the same step next time.
   useEffect(

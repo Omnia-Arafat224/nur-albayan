@@ -3,8 +3,23 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
+import { useT } from "@/components/app/app-data";
+import Link from "@/components/app/link";
+import { Clay } from "@/components/book/clay";
+import { Icon } from "@/components/book/icon";
+import { pillVars } from "@/components/book/word";
 import { WORDS_PER_ASK } from "@/lib/rate-limit";
 import type { Word } from "@/modules/content/service";
+import { active, dueWords, openMistakes } from "@/modules/progress/local";
+import { useDevice } from "@/modules/progress/store";
+
+export type WordsPart = "due" | "practice" | "learned";
+
+const PARTS: { part: WordsPart; key: string; icon: string; pal: string }[] = [
+  { part: "due", key: "Due", icon: "review", pal: "yellow" },
+  { part: "practice", key: "Box", icon: "box", pal: "pink" },
+  { part: "learned", key: "Words", icon: "album", pal: "mint" },
+];
 
 /** The pieces the three parts of «تمريني» share: the coloured band on top, and the words drawn as the book draws them. */
 
@@ -25,8 +40,7 @@ export function PracticeBand({
 }) {
   return (
     <section className="nb-due-band nb-anim-rise" data-tone={tone} aria-labelledby="nb-due-title">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
-      <img className="nb-due-giraffe" src="/clay/giraffe.svg" alt="" width={96} height={110} />
+      <Clay name="giraffe" className="nb-due-giraffe" width={96} height={110} />
       <div className="nb-due-text">
         <h2 className="nb-due-title nb-m0" id="nb-due-title">
           {title}
@@ -35,6 +49,40 @@ export function PracticeBand({
       </div>
       {children}
     </section>
+  );
+}
+
+/** The three parts of the practice as cards, each with its count; `current` is the part on screen, if any. */
+export function PracticeLinks({ current, label }: { current?: WordsPart; label: string }) {
+  const t = useT();
+  const me = active(useDevice());
+  const count = {
+    due: me ? dueWords(me).length : 0,
+    practice: me ? openMistakes(me).length : 0,
+    learned: Object.keys(me?.album ?? {}).length,
+  };
+  return (
+    <nav className="nb-practice-tabs nb-anim-rise" aria-label={label}>
+      {PARTS.map((p) => (
+        <Link
+          key={p.part}
+          href={t.href(p.part === "due" ? "/words" : `/words?part=${p.part}`)}
+          className="nb-practice-tab nb-tr-press"
+          aria-current={p.part === current ? "page" : undefined}
+          scroll={current ? false : undefined}
+          style={pillVars(p.pal)}
+        >
+          <span className="nb-practice-tab-pic" aria-hidden="true">
+            <Icon name={p.icon} size={30} tone={p.pal} />
+          </span>
+          <span className="nb-practice-tab-text">
+            <b>{t(`words.tab${p.key}`)}</b>
+            <span>{t(`words.tab${p.key}Hint`)}</span>
+          </span>
+          <span className="nb-practice-tab-n">{t.num(count[p.part])}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
 

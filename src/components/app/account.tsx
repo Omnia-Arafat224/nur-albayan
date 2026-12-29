@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "@/components/app/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
+import { Clay } from "@/components/book/clay";
 import { PinInput } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { tokenVar } from "@/components/book/word";
@@ -380,12 +380,38 @@ export function SignInForm({ methods, next, onSignedIn }: { methods: Methods; ne
   );
 }
 
-/** The profile page's account card: sign in, then keep this device's profile saved in the account. */
+/**
+ * The progress is on this device only, and the way to keep it in an account (the learner's home and their page).
+ * `links` adds the two other ways in, once they are known to be open: a student's class code and the teacher's.
+ */
+export function SaveCard({ links }: { links?: { code: boolean; teacher: boolean } }) {
+  const t = useT();
+  return (
+    <section className="nb-card nb-side-card nb-save-card" aria-labelledby="nb-side-save">
+      <span className="nb-side-icon nb-side-icon-pink" aria-hidden="true">
+        <Clay name="house" width={68} />
+      </span>
+      <span className="nb-side-text">
+        <h2 id="nb-side-save" className="nb-h3 nb-m0">
+          {t("home.saveTitle")}
+        </h2>
+        <span className="nb-muted nb-small">{t("home.saveText")}</span>
+        <Link href={t.href("/sign-in")} className="nb-btn nb-btn-soft nb-w-auto">
+          {t("home.save")}
+        </Link>
+        {links?.code && <Link href={t.href("/sign-in?as=student")}>{t("student.link")}</Link>}
+        {links?.teacher && <Link href={t.href("/sign-in")}>{t("profile.teacher")}</Link>}
+      </span>
+    </section>
+  );
+}
+
+/** The profile page's account card: signed in, this device's profile saved in the account; else the way to it. */
 export function AccountCard() {
   const t = useT();
   const { locale } = useApp();
   const nu = useNumbering();
-  const { me, reload } = useMe();
+  const { me, ready, reload } = useMe();
   const device = useDevice();
   const profile = active(device);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
@@ -416,17 +442,10 @@ export function AccountCard() {
     await signOut();
     reload();
   };
-  // An account is a teacher's: signing in here opens the dashboard (an account made before as a learner's stays).
-  const router = useRouter();
-  const toDashboard = async () => {
-    const d = (await fetch("/api/v1/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .catch(() => null)) as Me | null;
-    if (d?.viewer?.staff) {
-      router.push(t.href(d.viewer.roleKey === "admin" ? "/admin" : "/teacher"));
-      router.refresh();
-    } else reload();
-  };
+  if (!me?.viewer)
+    return ready ? (
+      <SaveCard links={{ code: me?.methods.student === true, teacher: me?.methods.email === true }} />
+    ) : null;
   const sky = {
     "--fill": tokenVar("color.pill.sky.fill"),
     "--line": tokenVar("color.pill.sky.line"),
@@ -438,99 +457,74 @@ export function AccountCard() {
         <Icon name="profile" size={36} tone="sky" />
         {/* A heading like the profile's other sections, so a screen reader can jump to it. */}
         <h2 className="nb-h3 nb-m0">
-          {me?.viewer ? t("account.signedIn", { name: me.viewer.name }) : t("profile.account")}
+          {t("account.signedIn", { name: me.viewer.name })}
         </h2>
       </div>
-      {me?.viewer ? (
+      {mine && profile?.link ? (
+        <div className="nb-stack">
+          <p className="nb-row nb-m0" role="status">
+            <Icon name="check" size={22} tone="lime" /> {t("account.autoOn", { name: profile.name })}
+          </p>
+          <p className="nb-muted nb-small nb-m0">
+            {t("account.lastSaved", { time: time.format(new Date(profile.link.at)) })}
+          </p>
+          <button
+            type="button"
+            className="nb-btn nb-btn-soft nb-self-start nb-w-auto"
+            disabled={state === "busy"}
+            onClick={() => run(() => syncProfile(profile))}
+          >
+            {state === "busy" ? t("account.uploading") : t("account.syncNow")}
+          </button>
+        </div>
+      ) : elsewhere ? (
+        <p className="nb-muted nb-m0">{t("account.linkedElse", { name: profile?.name ?? "" })}</p>
+      ) : auto ? (
+        <p className="nb-muted nb-m0" role="status">
+          {t("account.uploading")}
+        </p>
+      ) : profile ? (
         <>
-          {mine && profile?.link ? (
-            <div className="nb-stack">
-              <p className="nb-row nb-m0" role="status">
-                <Icon name="check" size={22} tone="lime" /> {t("account.autoOn", { name: profile.name })}
-              </p>
-              <p className="nb-muted nb-small nb-m0">
-                {t("account.lastSaved", { time: time.format(new Date(profile.link.at)) })}
-              </p>
-              <button
-                type="button"
-                className="nb-btn nb-btn-soft nb-self-start nb-w-auto"
-                disabled={state === "busy"}
-                onClick={() => run(() => syncProfile(profile))}
-              >
-                {state === "busy" ? t("account.uploading") : t("account.syncNow")}
-              </button>
-            </div>
-          ) : elsewhere ? (
-            <p className="nb-muted nb-m0">{t("account.linkedElse", { name: profile?.name ?? "" })}</p>
-          ) : auto ? (
-            <p className="nb-muted nb-m0" role="status">
-              {t("account.uploading")}
-            </p>
-          ) : profile ? (
-            <>
-              <p className="nb-muted nb-m0">{t("account.keepText")}</p>
-              <button
-                type="button"
-                className="nb-btn nb-btn-ok"
-                disabled={state === "busy"}
-                onClick={() => run(() => syncProfile(profile))}
-              >
-                {state === "busy" ? t("account.uploading") : t("account.keep", { name: profile.name })}
-              </button>
-            </>
-          ) : me.student ? (
-            <button
-              type="button"
-              className="nb-btn nb-btn-ok"
-              disabled={state === "busy"}
-              onClick={() => run(() => bringToDevice(device))}
-            >
-              {state === "busy" ? t("account.uploading") : t("account.bring")}
-            </button>
-          ) : (
-            <p className="nb-muted nb-m0">{t("account.noProfile")}</p>
-          )}
-          {state === "failed" && (
-            <p className="nb-error nb-m0" role="alert">
-              {t("account.uploadFailed")}
-            </p>
-          )}
-          <div className="nb-row nb-row-btns">
-            {me.viewer.staff && (
-              <Link
-                href={t.href(me.viewer.roleKey === "admin" ? "/admin" : "/teacher")}
-                className="nb-btn nb-btn-soft nb-w-auto"
-              >
-                {t("account.toDashboard")}
-              </Link>
-            )}
-            <button type="button" className="nb-btn nb-btn-quiet" onClick={leave}>
-              {t("account.signOut")}
-            </button>
-          </div>
+          <p className="nb-muted nb-m0">{t("account.keepText")}</p>
+          <button
+            type="button"
+            className="nb-btn nb-btn-ok"
+            disabled={state === "busy"}
+            onClick={() => run(() => syncProfile(profile))}
+          >
+            {state === "busy" ? t("account.uploading") : t("account.keep", { name: profile.name })}
+          </button>
         </>
+      ) : me.student ? (
+        <button
+          type="button"
+          className="nb-btn nb-btn-ok"
+          disabled={state === "busy"}
+          onClick={() => run(() => bringToDevice(device))}
+        >
+          {state === "busy" ? t("account.uploading") : t("account.bring")}
+        </button>
       ) : (
-        <>
-          <p className="nb-muted nb-m0">{t("profile.accountText")}</p>
-          {me?.methods.student && (
-            <Link href={t.href("/sign-in?as=student")} className="nb-btn nb-btn-quiet nb-self-start">
-              {t("student.link")}
-            </Link>
-          )}
-          {me?.methods.email ? (
-            <SignInForm methods={me.methods} next={t.href("/teacher")} onSignedIn={toDashboard} />
-          ) : me ? (
-            <span className="nb-btn nb-btn-quiet" aria-disabled="true">
-              {t("profile.accountSoon")}
-            </span>
-          ) : (
-            // Still asking (or the ask failed): the sign-in page, never "coming soon" for a site that has accounts.
-            <Link href={t.href("/sign-in")} className="nb-btn nb-btn-quiet nb-self-start">
-              {t("account.signInAction")}
-            </Link>
-          )}
-        </>
+        <p className="nb-muted nb-m0">{t("account.noProfile")}</p>
       )}
+      {state === "failed" && (
+        <p className="nb-error nb-m0" role="alert">
+          {t("account.uploadFailed")}
+        </p>
+      )}
+      <div className="nb-row nb-row-btns">
+        {me.viewer.staff && (
+          <Link
+            href={t.href(me.viewer.roleKey === "admin" ? "/admin" : "/teacher")}
+            className="nb-btn nb-btn-soft nb-w-auto"
+          >
+            {t("account.toDashboard")}
+          </Link>
+        )}
+        <button type="button" className="nb-btn nb-btn-quiet" onClick={leave}>
+          {t("account.signOut")}
+        </button>
+      </div>
     </section>
   );
 }

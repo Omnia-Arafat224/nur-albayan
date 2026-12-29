@@ -3,6 +3,7 @@
 import Link from "@/components/app/link";
 import { useState } from "react";
 
+import { SaveCard } from "@/components/app/account";
 import { useT } from "@/components/app/app-data";
 import { Select } from "@/components/book/controls";
 import { Dua } from "@/components/book/dua";
@@ -111,22 +112,7 @@ export function LearnerHome({ home }: { home: Home }) {
               </span>
             </section>
           )}
-          {!signedIn && (
-            <section className="nb-card nb-side-card" aria-labelledby="nb-side-save">
-              <span className="nb-side-icon nb-side-icon-pink" aria-hidden="true">
-                <Icon name="heart" size={36} />
-              </span>
-              <span className="nb-side-text">
-                <h2 id="nb-side-save" className="nb-h3 nb-m0">
-                  {t("home.saveTitle")}
-                </h2>
-                <span className="nb-muted nb-small">{t("home.saveText")}</span>
-                <Link href={t.href("/sign-in")} className="nb-btn nb-btn-soft nb-w-auto">
-                  {t("home.save")}
-                </Link>
-              </span>
-            </section>
-          )}
+          {!signedIn && <SaveCard />}
           {readers.length > 1 && me && (
             <section className="nb-card nb-side-card">
               <Select

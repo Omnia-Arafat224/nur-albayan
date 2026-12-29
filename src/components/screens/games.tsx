@@ -7,12 +7,14 @@ import { useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { useGames } from "@/components/app/games";
-import { useSetting } from "@/components/app/sound";
-import { Seg, Select } from "@/components/book/controls";
+import { startTour } from "@/components/app/tour";
+import { Select, Tabs } from "@/components/book/controls";
+import { GameScene, hasScene, SceneDefs } from "@/components/book/game-scene";
 import { Icon } from "@/components/book/icon";
-import { Tag, PageHead } from "@/components/book/parts";
+import { PageHead } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
-import { PLAYABLE } from "@/modules/games/screens";
+import { useStaffViewer } from "@/components/staff/reader-chip";
+import { GAME_TABS, gamePlay, gameTab, PLAYABLE, type GameTab } from "@/modules/games/screens";
 import { active, openMistakes } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
 
@@ -20,9 +22,9 @@ import { currentPage } from "./journey";
 import { StageBar, useStageFocus } from "./stage";
 
 export function Games({ page }: { page: number | null }) {
-  const { lessons } = useApp();
+  const { lessons, locale } = useApp();
   const games = useGames();
-  const breaksOn = useSetting<unknown>("games.breaksEnabled", true) !== false;
+  const staff = useStaffViewer();
   const t = useT();
   const router = useRouter();
   const me = active(useDevice());
@@ -38,7 +40,6 @@ export function Games({ page }: { page: number | null }) {
     playable[0]?.bookPage;
   const bank = me ? openMistakes(me).length : 0;
   const [source, setSource] = useState(start !== undefined ? String(start) : bank ? "bank" : "");
-  const [grader, setGrader] = useState<"teacher" | "self">("teacher");
   // Opened from a lesson (its menu's games): the lesson's bar, whose back goes to the chosen page's menu.
   const fromLesson = page !== null;
   useStageFocus(fromLesson);
@@ -50,80 +51,99 @@ export function Games({ page }: { page: number | null }) {
     })),
     ...(bank ? [{ value: "bank", label: t("games.sourceBank", { n: bank }) }] : []),
   ];
-  const tile = (g: (typeof games)[number]) => {
+  const [tab, setTab] = useState<GameTab>("word");
+  // Each part in the site's order, with a game borrowed from the breaks (Word Search) after the part's own.
+  const inTab = (v: GameTab) =>
+    games
+      .filter((g) => gameTab(g) === v)
+      .sort((a, b) => Number(v === "word" && a.kind === "break") - Number(v === "word" && b.kind === "break"));
+  const tabs = GAME_TABS.filter((v) => inTab(v).length > 0);
+  const shown = tabs.includes(tab) ? tab : (tabs[0] ?? "word");
+  const card = (g: (typeof games)[number], i: number) => {
     const pal = g.fillTokenKey.split(".")[2];
     const ready = PLAYABLE.has(g.key) && (g.kind === "break" || source !== "");
     const body = (
       <>
-        <span className="big">
-          <Icon name={g.iconKey} size={40} tone={ready ? pal : "gray"} />
+        <span className="nb-game-pic">
+          {hasScene(g.key) ? <GameScene game={g.key} locale={locale.code} /> : <Icon name={g.iconKey} size={56} tone={pal} />}
         </span>
-        <span>{g.name}</span>
-        {!ready && <span className="nb-muted nb-small">{t("games.soon")}</span>}
+        <span className="nb-game-words">
+          <b>{g.name}</b>
+          <span>{t(ready ? `games.play.${gamePlay(g.key)}` : "games.soon")}</span>
+        </span>
       </>
     );
+    const look = {
+      className: "nb-game-card nb-anim-rise nb-tr-press",
+      style: { ...pillVars(pal), animationDelay: `${i * 35}ms` },
+    };
     return ready ? (
-      <Link
-        key={g.key}
-        href={t.href(`/games/${g.key}?from=${source}&grader=${grader}`)}
-        className="nb-tile nb-tr-press"
-        style={pillVars(pal)}
-      >
+      <Link key={g.key} href={t.href(`/games/${g.key}?from=${source}`)} {...look}>
         {body}
       </Link>
     ) : (
-      <div key={g.key} className="nb-tile locked" aria-disabled="true" style={pillVars(pal)}>
+      <div key={g.key} aria-disabled="true" {...look}>
         {body}
       </div>
     );
   };
   return (
     <main className={fromLesson ? "nb-page nb-focus nb-games-stage" : "nb-page"}>
+      <SceneDefs />
       {fromLesson && lessonPage && (
         <StageBar back={{ label: t("cards.backToMenu"), href: t.href(`/cards/${lessonPage}`) }} />
       )}
-      <PageHead title={t("games.title")} intro={t("games.intro")} icon={{ name: "cards", tone: "lavender" }}>
-        <div className="nb-games-tools" data-tour="games-source">
-          <Select
-            label={t("games.source")}
-            value={source}
-            onChange={(v) => {
-              setSource(v);
-              if (v !== "bank") router.replace(t.href(`/games?page=${v}`), { scroll: false });
-            }}
-            options={options}
-          />
-          <div className="nb-field">
-            <span className="nb-label">{t("lesson.grader")}</span>
-            <Seg
-              label={t("lesson.grader")}
-              value={grader}
-              onChange={setGrader}
-              options={[
-                { value: "teacher", label: t("lesson.graderTeacher") },
-                { value: "self", label: t("lesson.graderSelf") },
-              ]}
+      <PageHead
+        bare
+        title={t(`games.tab.${shown}`)}
+        intro={t({ word: "games.intro", break: "games.breaksAbout", move: "games.moveAbout" }[shown])}
+        side={
+          <div className="nb-games-source" data-tour="games-source">
+            <Select
+              label={t("games.source")}
+              value={source}
+              onChange={(v) => {
+                setSource(v);
+                if (v !== "bank") router.replace(t.href(`/games?page=${v}`), { scroll: false });
+              }}
+              options={options}
             />
           </div>
-        </div>
-        <div className="nb-grid nb-grid-140 nb-games-grid" data-tour="games-word">
-          {games.filter((g) => g.kind === "wordwall").map(tile)}
-        </div>
-      </PageHead>
-      <section className="nb-card nb-anim-rise" style={{ animationDelay: "120ms" }} data-tour="games-breaks">
-        <div className="nb-spread">
+        }
+      />
+      <Tabs
+        label={t("games.tabs")}
+        tabs={[...tabs]}
+        value={shown}
+        onChange={setTab}
+        panel="nb-games-panel"
+        name={(v) => (
+          <>
+            {t(`games.tab.${v}`)} <span className="nb-tab-n">{t.num(inTab(v).length)}</span>
+          </>
+        )}
+      />
+      <div
+        className="nb-game-cards"
+        role="tabpanel"
+        id="nb-games-panel"
+        aria-labelledby={`nb-tab-${shown}`}
+        data-tour="games-list"
+      >
+        {inTab(shown).map(card)}
+      </div>
+      {staff && (
+        <section className="nb-card nb-games-tour nb-no-print">
+          <Icon name="question" size={40} tone="pink" />
           <div className="nb-grow">
-            <h2 className="nb-h2">{t("games.breaks")}</h2>
-            <p className="nb-muted nb-m0">{t("games.breaksAbout")}</p>
+            <h2 className="nb-h3 nb-m0">{t("games.tourTitle")}</h2>
+            <p className="nb-muted nb-m0">{t("games.tourText", { n: t.num(4) })}</p>
           </div>
-          {breaksOn && (
-            <Tag palette="lime">
-              <Icon name="flag" size={18} tone="lime" /> {t("games.open")}
-            </Tag>
-          )}
-        </div>
-        <div className="nb-grid nb-grid-140 nb-games-grid">{games.filter((g) => g.kind === "break").map(tile)}</div>
-      </section>
+          <button type="button" className="nb-btn nb-btn-soft nb-w-auto" onClick={() => startTour("games")}>
+            {t("games.tourStart")}
+          </button>
+        </section>
+      )}
       <GamesTour />
     </main>
   );

@@ -944,7 +944,7 @@ export function CardsLesson({
                 ) : (
                   <KindTag kind={kind} worth={worth} noPenalty={noPenalty} />
                 )}
-                {session.timed && (
+                {session.timed && !solo && (
                   <span
                     className="nb-cards-timer"
                     role="timer"
@@ -960,7 +960,7 @@ export function CardsLesson({
               <BigWord segments={card.it.segments} card={card.it.card} kind={card.kind} />
               {soundOf(card.it.id) && <CardListen url={soundOf(card.it.id)!} solid={solo} />}
               <FullButton on={full} onClick={toggleFull} />
-              {timed && left <= 0 && (
+              {timed && !solo && left <= 0 && (
                 <p className="nb-late-note nb-anim-pop" role="status">
                   <Icon name="timer" size={20} tone="salmon" />{" "}
                   {t("cards.lateNote", { n: worth?.lateCorrect ?? worth?.correct ?? 0 })}

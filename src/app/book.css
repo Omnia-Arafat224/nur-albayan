@@ -2129,7 +2129,8 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-bigcard-listen[data-solid] .nb-listen{width:60px;min-width:60px;height:60px;padding:0;border-radius:18px;border:0;background:var(--nb-color-purple-deep);box-shadow:0 5px 0 var(--nb-color-purple-shadow,var(--nb-color-purple-deep))}
 .nb-bigcard-listen[data-solid] .nb-listen:hover{background:var(--nb-color-purple-deep);filter:brightness(1.15)}
 .nb-bigcard-listen[data-solid] .nb-listen-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.nb-cards-deck[data-solo] .nb-bigcard{width:min(100%,780px)}
+.nb-cards-deck[data-solo] .nb-bigcard-row{width:min(100%,900px);margin-inline:auto}
+.nb-cards-deck[data-solo] .nb-bigcard-row>.nb-bigcard{max-width:780px;margin-inline:auto}
 .nb-cards-deck[data-solo] .nb-bigcard-corner.nb-bigcard-kind{top:22px;inset-inline-end:18px;gap:10px}
 .nb-bigcard-full{position:absolute;bottom:14px;inset-inline-end:14px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:14px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);cursor:pointer}
 .nb-bigcard-full:hover{background:var(--nb-color-pill-lavender-fill)}
@@ -2138,3 +2139,37 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 /* In full screen only the card and its buttons stay, centred on the page's own paper. */
 .nb-cards-deck:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:var(--nb-color-paper);overflow:auto}
 .nb-cards-deck:fullscreen .nb-bigcard{min-height:min(64vh,640px)}
+/* The free-practice buttons keep clear of the timer and teaching tools floating in the corner, as the grade pair does. */
+.nb-cards-play .nb-solo-btns{width:min(780px,calc(100% - 2 * var(--nb-float-room)))}
+@container nb (max-width: 640px){
+:root:has(.nb-teach,.nb-timer-open) .nb-cards-play .nb-solo-btns{width:auto;align-self:stretch;margin-inline-end:56px}
+:root:has(.nb-teach):has(.nb-timer-open) .nb-cards-play .nb-solo-btns{margin-inline-end:106px}
+.nb-solo-btns .nb-solo-read{min-height:58px;font-size:20px}
+.nb-solo-later{font-size:15px}
+}
+/* Free practice follows its board: a white card with the book's four colours along its top, a soft border, no side arrows (the arrow keys and the card menu still move between cards). */
+.nb-cards-deck[data-solo] .nb-bigcard-arrow{display:none}
+.nb-cards-deck[data-solo] .nb-bigcard{overflow:hidden;border:2px solid var(--nb-color-border);box-shadow:var(--nb-shadow-soft);background:var(--nb-color-surface)}
+.nb-cards-deck[data-solo] .nb-bigcard::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+/* The page box never shrinks below its number: on a narrow bar the arrows used to cover it. */
+.nb-numnav-mid{flex:none}
+.nb-numnav-input{flex:none}
+@container nb (max-width: 420px){
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home score praise report me" "page page page page page"}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}
+}
+/* The loading skeleton in 3D (owner, 2026-12-29): while a card's word is being drawn, a small card tilted in depth
+   floats gently with the book's four colours along its top and a light sweeping across it. The page skeleton gets the
+   same card, flatter; words inside a page keep a quiet band in the lavender tone. Reduced motion keeps it still. */
+.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"]{background:var(--nb-color-pill-lavender-fill);background-size:auto}
+.nb-bigcard .nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"]{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(160deg,var(--nb-color-surface),var(--nb-color-pill-lavender-fill));border:2px solid var(--nb-color-pill-lavender-line);box-shadow:var(--nb-shadow-lift,var(--nb-shadow-soft));transform:perspective(700px) rotateX(10deg) rotateY(-12deg);transform-origin:50% 60%;animation:nb-sk-float 2.6s ease-in-out infinite alternate}
+.nb-nur-wait[data-nur="wait"]{transform:perspective(1400px) rotateX(4deg);animation-name:nb-sk-float-soft}
+.nb-bigcard .nur-bayan[data-nur="wait"]::before,.nb-nur-wait[data-nur="wait"]::before{content:"";position:absolute;inset-inline:0;top:0;height:7px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,var(--nb-color-surface) 50%,transparent 65%);background-size:250% 100%;animation:nb-sk-sweep 1.5s linear infinite}
+.nur-bayan[data-nur="wait"]{position:relative;overflow:hidden}
+@keyframes nb-sk-float{from{transform:perspective(700px) rotateX(10deg) rotateY(-12deg) translateY(4px)}to{transform:perspective(700px) rotateX(4deg) rotateY(12deg) translateY(-6px)}}
+@keyframes nb-sk-float-soft{from{transform:perspective(1400px) rotateX(4deg) translateY(2px)}to{transform:perspective(1400px) rotateX(1deg) translateY(-3px)}}
+@keyframes nb-sk-sweep{from{background-position:150% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion: reduce){.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{animation:none}}
+[data-motion="less"] :is(.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after){animation:none}

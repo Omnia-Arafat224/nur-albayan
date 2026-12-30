@@ -350,7 +350,7 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
                   style={pillVars(c.palette)}
                   onClick={() => set(COMPANION_SETTING, c.key)}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a small local picture */}
                   <img
                     src={characterImage(c.key)}
                     alt=""

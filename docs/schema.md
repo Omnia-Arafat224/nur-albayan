@@ -23,7 +23,7 @@ code on 2026-12-24.
 | Theme | `themes`, `design_tokens`, `fonts`, `semantic_roles` (+i18n), `pill_palettes` |
 | Book | `books`, `stages`, `units`, `lessons`, `lesson_sections`, `card_types`, `assets` (all +i18n), `items`, `item_segments`, `content_revisions` |
 | Scoring and games | `scoring_profiles`, `games` (+i18n), `feedback_messages` |
-| People | `roles` (+i18n), `permissions`, `role_permissions`, `profiles` (with `avatar`: a key in seed/people-avatars.json), `avatars` (letter, icon or `asset`: a child avatar in public/avatars), `avatar_colors`, `students`, `classrooms`, `classroom_members`, `teacher_pens`, `pin_misses` |
+| People | `roles` (+i18n), `permissions`, `role_permissions`, `profiles` (with `avatar`: a key in seed/people-avatars.json), `avatars` (letter, icon or `asset`: a child avatar, its picture through `childPictures` in seed/people-avatars.json), `avatar_colors`, `students`, `classrooms`, `classroom_members`, `teacher_pens`, `pin_misses` |
 | Progress | `sessions`, `attempts`, `lesson_records`, `mistake_bank`, `xp_ledger`, `badges` (+i18n), `student_badges`, `streaks`, `effort_days`, `album_words` (each word with its spaced review: `box`, `seen_on`), `teacher_notes` |
 | Homework | `homework`, `homework_recordings` |
 | Teachers and use | `teacher_days`, `tool_days`, `teacher_cards`, `teacher_notices`, `teacher_notice_deliveries` |

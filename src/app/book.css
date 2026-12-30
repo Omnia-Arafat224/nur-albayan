@@ -718,6 +718,8 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-link-strong:hover{color:var(--nb-color-purple-deep);text-decoration:underline}
 .nb-report-bank .nb-pill{max-width:100%;white-space:normal;min-height:0;padding:8px 12px 2px;line-height:1.9}
 .nb-report-bank .nb-runs,.nb-hard .nb-runs{white-space:normal}
+/* A whole sentence to practise takes two lines on a phone in place of stretching its box past the screen. */
+.nb-parent-words>li{max-width:100%}.nb-parent-words .nb-pill{max-width:100%}.nb-parent-words .nb-pill,.nb-parent-words .nb-runs{white-space:normal}
 /* ---------- admin: interface text, badges and levels ---------- */
 .nb-texts-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
 .nb-texts{display:flex;flex-direction:column;gap:12px}

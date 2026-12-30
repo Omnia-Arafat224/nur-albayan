@@ -15,7 +15,8 @@ import { TOURS, type TourId } from "@/modules/onboarding/tours";
  * The teacher's guided tours: a short welcome the first time, then three or four points the first time each main
  * screen opens. A step points at an element (most are marked data-tour="…"), or stands in the middle when that is not on the
  * screen. A click elsewhere puts the tour aside: a button brings it back now, and the next visit opens it where it
- * stopped. "Skip" ends it for good; the settings can play every tour again. Only staff see tours.
+ * stopped. "Skip" ends it for good; the settings can play every tour again. Only staff see these; a class student has
+ * one of their own (`forStudent`), played again from the Help menu.
  */
 
 /**
@@ -110,7 +111,18 @@ function findTarget(selector?: string): HTMLElement | null {
  * than the welcome start only on a screen opened after the welcome was finished, so a teacher is never given two in
  * a row.
  */
-export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[]; ready?: boolean }) {
+export function Tour({
+  id,
+  steps,
+  ready = true,
+  forStudent = false,
+}: {
+  id: TourId;
+  steps: TourStep[];
+  ready?: boolean;
+  /** A student's own tour: shown without a teacher signed in, and waiting for no welcome. */
+  forStudent?: boolean;
+}) {
   const t = useT();
   const staff = useStaffViewer();
   const current = useSyncExternalStore(
@@ -150,7 +162,7 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
     if (parked === id) setParked(null);
     opened.current = false;
     giveBack();
-    if (how === "skip") announce(t("tour.skipped"));
+    if (how === "skip") announce(t(forStudent ? "tour.skippedStudent" : "tour.skipped"));
   }
   function pause(giveFocus: boolean) {
     if (step === null) return;
@@ -169,11 +181,11 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
   }
 
   useEffect(() => {
-    if (due.current !== undefined || !staff || !ready) return;
+    if (due.current !== undefined || !(staff || forStudent) || !ready) return;
     const mine = read(id);
-    const welcomed = id === "welcome" || finished(read("welcome"));
+    const welcomed = id === "welcome" || forStudent || finished(read("welcome"));
     due.current = !welcomed || finished(mine) ? null : Math.min(Number(mine) || 0, total - 1);
-  }, [staff, ready, id, total]);
+  }, [staff, forStudent, ready, id, total]);
 
   // Opens when due and no other tour is showing; waits otherwise.
   useEffect(() => {

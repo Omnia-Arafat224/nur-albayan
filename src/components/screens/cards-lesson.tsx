@@ -49,6 +49,8 @@ import {
 } from "./class-reading";
 import { NoteText, SectionView } from "./page-view";
 import { HomeworkAssign } from "./homework-assign";
+import type { HomeworkOf } from "./homework-context";
+import { HomeworkHero } from "./homework-frame";
 import { Result } from "./result";
 import { KindTag } from "./card-kind";
 import { useStepHistory, StageBar, useStageFocus } from "./stage";
@@ -88,7 +90,7 @@ export function CardsLesson({
   prev: number | null;
   next: number | null;
   /** Opened from a homework link: only this page and its challenge, for a learner with no account. */
-  homework?: { token: string; student: string };
+  homework?: HomeworkOf;
   /** This page's recorded cards: the item's id to the address of its sound (none: no Listen button anywhere). */
   cardAudio?: Record<string, string>;
 }) {
@@ -593,13 +595,11 @@ export function CardsLesson({
               : t("cards.backToMenu")
           }
         />
-      ) : (
+      ) : homework && stage === "page" ? null : ( // the homework's own top says all the bar would
         <StageBar
           homework={Boolean(homework)}
           back={
-            homework && stage === "page"
-              ? undefined
-              : stage === "menu"
+            stage === "menu"
                 ? { label: t("cards.backToAll"), href: t.href("/cards") }
                 : {
                     label: drill
@@ -1075,27 +1075,27 @@ export function CardsLesson({
         >
           <div className="nb-card">
             {homework && (
-              <div className="nb-homework-head">
-                <p className="nb-m0">
-                  <b>{t("homework.for", { name: homework.student })}</b>
-                  <br />
-                  {t("homework.howTo")}
-                </p>
+              <HomeworkHero
+                homework={homework}
+                page={lesson.bookPage}
+                title={lesson.title}
+                text={t("homework.howTo")}
+              >
                 {cards.length > 0 && (
                   <button
                     type="button"
-                    className="nb-btn nb-btn-ok nb-w-auto"
+                    className="nb-btn nb-btn-yellow nb-w-auto"
                     onClick={start}
                   >
                     <Icon
                       name="flag"
                       size={22}
-                      colours={{ fill: "color.surface", line: "color.surface" }}
+                      colours={{ fill: "color.highlight.ink", line: "color.highlight.ink" }}
                     />
                     {t("homework.start")}
                   </button>
                 )}
-              </div>
+              </HomeworkHero>
             )}
             {/* The dedication stays on the page's menu above; here the page itself comes first. */}
             <div className="nb-spread">

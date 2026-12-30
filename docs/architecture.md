@@ -136,6 +136,11 @@ Supabase's public keys open none of them.
 A teacher makes a homework from a lesson and sends its link. It asks for the page's challenge, a word game, a recording
 of the whole page (up to 5 minutes), or a recording of each card (up to 30 seconds).
 
+A student who signs in with a class code also finds their homework on their home, "My class" (`modules/classroom/mine.ts`,
+`GET /api/v1/me/class`), beside the page the class is on: the last one their teacher read with any of its students. A
+homework holds only the name the teacher typed, so it is matched by name among that teacher's homework; when two of the
+teacher's students share a name, neither is shown any, and the link is sent to them as before.
+
 Recordings are children's voices, so they are private:
 
 - They go straight from the browser to a private storage bucket through a signed link, and are heard through a link that

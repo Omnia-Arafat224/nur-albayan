@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CardsLesson } from "@/components/screens/cards-lesson";
+import { HomeworkFrame } from "@/components/screens/homework-frame";
 import { HomeworkGame } from "@/components/screens/homework-game";
 import { HomeworkRecord } from "@/components/screens/homework-record";
 import { getDb } from "@/db/client";
 import { cardAudioFor } from "@/modules/content/card-audio";
 import { ruleSlides } from "@/modules/content/rules";
 import { audioState, expired, homeworkRow } from "@/modules/homework/audio";
-import { homeworkByToken } from "@/modules/homework/service";
+import { homeworkByToken, homeworkTeacher } from "@/modules/homework/service";
 import { cardSoundFits } from "@/modules/homework/shared";
 import { pageTitle } from "@/modules/i18n/title";
 import { cachedLesson, cachedMessages } from "@/modules/site/cached";
@@ -26,14 +27,15 @@ export async function generateMetadata(props: PageProps<"/[locale]/hw/[token]">)
 }
 
 /**
- * One book page set as homework, opened from its link with no account: the page and its challenge only, with no
- * header, menus or links to other pages (it sits outside the learner layout). Finishing the challenge marks it done.
+ * One book page set as homework, opened from its link with no account: the page and its challenge only, under
+ * a light header that says who set it, with no menus (it sits outside the learner layout). Finishing the challenge marks it done.
  * When the teacher chose a word game instead, the link opens that game on all the page's words.
  */
 export default async function Page(props: PageProps<"/[locale]/hw/[token]">) {
   const { locale, token } = await props.params;
   const h = await homeworkByToken(await getDb(), token);
   if (!h) notFound();
+  const homework = { token: h.token, student: h.studentName, teacher: await homeworkTeacher(await getDb(), token), dueOn: h.dueOn };
   const soundOn = h.cardSound && cardSoundFits(h.game, h.audioMode);
   if (h.audioMode !== "none") {
     const db = await getDb();
@@ -52,26 +54,34 @@ export default async function Page(props: PageProps<"/[locale]/hw/[token]">) {
     const lesson = await cachedLesson(h.bookPage, locale);
     if (!lesson) notFound();
     return (
-      <HomeworkRecord
-        lesson={lesson}
-        homework={{ token: h.token, student: h.studentName }}
-        initial={await audioState(db, row)}
-        cardAudio={soundOn ? cardAudioFor(lesson) : {}}
-      />
+      <HomeworkFrame homework={homework}>
+        <HomeworkRecord
+          lesson={lesson}
+          homework={homework}
+          initial={await audioState(db, row)}
+          cardAudio={soundOn ? cardAudioFor(lesson) : {}}
+        />
+      </HomeworkFrame>
     );
   }
   if (h.game !== "challenge")
-    return <HomeworkGame homework={{ token: h.token, student: h.studentName }} game={h.game} page={h.bookPage} />;
+    return (
+      <HomeworkFrame homework={homework}>
+        <HomeworkGame homework={homework} game={h.game} page={h.bookPage} />
+      </HomeworkFrame>
+    );
   const lesson = await cachedLesson(h.bookPage, locale);
   if (!lesson) notFound();
   return (
-    <CardsLesson
-      lesson={lesson}
-      slides={ruleSlides(lesson.bookPage, locale)}
-      prev={null}
-      next={null}
-      homework={{ token: h.token, student: h.studentName }}
-      cardAudio={soundOn ? cardAudioFor(lesson) : {}}
-    />
+    <HomeworkFrame homework={homework}>
+      <CardsLesson
+        lesson={lesson}
+        slides={ruleSlides(lesson.bookPage, locale)}
+        prev={null}
+        next={null}
+        homework={homework}
+        cardAudio={soundOn ? cardAudioFor(lesson) : {}}
+      />
+    </HomeworkFrame>
   );
 }

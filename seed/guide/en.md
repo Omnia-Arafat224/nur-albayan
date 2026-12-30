@@ -253,7 +253,9 @@ On any lesson's menu, press **"Assign as homework"**:
 1. Type the student's name (the picked student fills it in) and the last day to hand it in.
 2. Pick the kind: **the page's challenge**, a **word game**, **record the whole page** (up to 5 minutes), or **record each card** (up to 30 seconds a card, assessed by the parent).
 3. If the page has recorded cards, **"The student can hear the cards"** (off by default) adds the Listen button to the homework link, for the challenge and for recording each card (while the student records, it is off). It is separate from your settings, and the link shows what you chose even when you open it yourself.
-4. Copy the link and send it to the parent; it opens without an account, with the page and how to do the homework.
+4. Copy the link and send it to the parent; it opens without an account, with your name, the last day, the page and how to do the homework.
+
+**A class student** who signs in with the class code also finds their homework on their **"My class"** page, under "My homework", with the last page you read with the class. So type their name as it is in the class. If two of your students have the same name, neither sees homework there: make the names differ, or send the link.
 
 **Who can hear a recording:** anyone who has the homework's link can hear its recordings, so send it to the parent alone, not to a group. 15 days after you made it, a recorded homework's link ends and its recordings can no longer be heard, so listen before then.
 

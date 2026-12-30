@@ -47,6 +47,7 @@ const STEPS: Record<string, TourStep[]> = {
     { target: mark("teach-blank") },
     { target: mark("teach-light") },
   ],
+  class: [{ target: ".nb-hero-go" }, { target: mark("my-homework") }, { target: ".nb-hd-menu-help" }],
 };
 
 export const WelcomeTour = () => <Tour id="welcome" steps={STEPS.welcome} />;
@@ -56,6 +57,8 @@ export const SettingsTour = () => <Tour id="settings" steps={STEPS.settings} />;
 export const HomeworkTour = () => <Tour id="homework" steps={STEPS.homework} />;
 export const LessonTour = () => <Tour id="lesson" steps={STEPS.lesson} />;
 export const GamesTour = () => <Tour id="games" steps={STEPS.games} />;
+/** A class student's first visit to their class's home; the Help menu plays it again. */
+export const ClassTour = ({ ready }: { ready: boolean }) => <Tour id="class" steps={STEPS.class} ready={ready} forStudent />;
 export const ToolsTour = () => <Tour id="tools" steps={STEPS.tools} />;
 
 /** The settings' "Replay the tours": every tour shows again, starting with the welcome on the dashboard. */

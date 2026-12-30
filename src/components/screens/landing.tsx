@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { Entry, type EntryProps, type EntryStep } from "@/components/app/entry";
-import { Brand } from "@/components/app/header";
+import { VisitHead } from "@/components/app/visit-head";
 import Link from "@/components/app/link";
 import { Clay, type ClayName } from "@/components/book/clay";
 import { Dua } from "@/components/book/dua";
@@ -34,7 +34,7 @@ export function Landing({
   verse: number;
   greeter: ClayName;
 }) {
-  const { locale, locales, lessons } = useApp();
+  const { locale, lessons } = useApp();
   const t = useT();
   const router = useRouter();
   const [step, setStep] = useState<EntryStep | null>(open);
@@ -59,29 +59,18 @@ export function Landing({
   return (
     <div className="nb-visit">
       {VERSE_FONT.url && <link rel="stylesheet" href={VERSE_FONT.url} precedence="default" />}
-      <header className="nb-visit-head">
-        <span className="nb-visit-strip" aria-hidden="true">
-          {["magenta", "red", "teal", "blue"].map((c) => (
-            <i key={c} style={{ background: tokenVar(`color.${c}`) }} />
-          ))}
-        </span>
-        <div className="nb-visit-bar">
-          <Brand href="/" />
+      <VisitHead
+        home="/"
+        start={
           <Link href={t.href("/guide")} className="nb-visit-link">
             {t("entry.guide")}
           </Link>
-          {locales
-            .filter((l) => l.code !== locale.code)
-            .map((l) => (
-              <Link key={l.code} href={`/${l.code}`} lang={l.code} hrefLang={l.code} className="nb-visit-link">
-                {l.name}
-              </Link>
-            ))}
-          <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
-            {t("signIn.title")}
-          </Button>
-        </div>
-      </header>
+        }
+      >
+        <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
+          {t("signIn.title")}
+        </Button>
+      </VisitHead>
       <main className="nb-page nb-land">
         <VerseBand at={verse} />
         <section className="nb-land-hero" aria-labelledby="nb-land-title">

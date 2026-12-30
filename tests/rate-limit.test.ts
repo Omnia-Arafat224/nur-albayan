@@ -30,7 +30,7 @@ describe("rate limiter", () => {
 });
 
 describe("session paths", () => {
-  it("match the old proxy's list", async () => {
+  it("match the pages that ask who is signed in", async () => {
     const src = (await import("node:fs")).readFileSync("src/proxy.ts", "utf8");
     const re = new RegExp(src.match(/const SESSION = \/(.+)\/;/)![1]);
     for (const p of [
@@ -39,10 +39,12 @@ describe("session paths", () => {
       "/en/admin/issues",
       "/ar/profile",
       "/ar/sign-in",
+      // The front page sends on whoever is signed in.
+      "/ar",
       "/api/v1/me",
     ])
       expect(re.test(p), p).toBe(true);
-    for (const p of ["/ar/cards/3", "/ar", "/ar/teachers", "/ar/profile/x", "/ar/games"])
+    for (const p of ["/ar/cards/3", "/ar/", "/ar/teachers", "/ar/profile/x", "/ar/games"])
       expect(re.test(p), p).toBe(false);
   });
 });

@@ -18,6 +18,6 @@ export async function GET(req: Request) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) return goTo(`/${locale}/sign-in?failed=1`);
-  await ensureAccount(db, data.user, locale);
+  await ensureAccount(db, data.user, locale, url.searchParams.get("as"));
   return goTo(safeNext);
 }

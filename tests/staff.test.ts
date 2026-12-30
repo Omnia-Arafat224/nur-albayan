@@ -413,6 +413,18 @@ describe("new accounts", () => {
     expect(other.roleKey).toBe("teacher");
     vi.unstubAllEnvs();
   });
+
+  it("makes a student of who came by the student's door, only as the account is made, and nothing higher", async () => {
+    const id = crypto.randomUUID();
+    const learner = await ensureAccount(db, { id, email: "learner@home.example" }, "ar", "student");
+    expect(learner.roleKey).toBe("student");
+    expect((await ensureAccount(db, { id, email: "learner@home.example" }, "ar")).roleKey).toBe("student");
+    const teacher = crypto.randomUUID();
+    await ensureAccount(db, { id: teacher, email: "t@school.example" }, "ar");
+    expect((await ensureAccount(db, { id: teacher, email: "t@school.example" }, "ar", "student")).roleKey).toBe("teacher");
+    const asked = await ensureAccount(db, { id: crypto.randomUUID(), email: "x@home.example" }, "ar", "admin");
+    expect(asked.roleKey).toBe("teacher");
+  });
 });
 
 describe("student PIN lock", () => {

@@ -34,7 +34,7 @@ No Supabase project is needed: a local database (PGlite) runs in a folder.
 pnpm install
 echo 'DATABASE_URL=pglite:.data/pglite' > .env.local
 pnpm db:local               # creates and fills the local database, with sample people
-pnpm dev                    # then /ar/sign-in offers the sample admin and teacher
+pnpm dev                    # then /ar/sign-in?as=teacher offers the sample admin and teacher
 ```
 
 With a real Supabase project, copy `.env.example` to `.env` and fill it in. Delete the optional lines you leave blank (a

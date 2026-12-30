@@ -12,6 +12,9 @@ import {
   progressKey,
 } from "@/modules/progress/local";
 import { readDevice, updateProfile, useDevice, writeDevice } from "@/modules/progress/store";
+import { useApp } from "@/components/app/app-data";
+import { addProfile } from "@/components/app/profiles";
+import { initialOf } from "@/lib/initial";
 import { opening } from "@/components/app/opening";
 import { createSentLog, sameAsAccount, sharedFor } from "@/components/app/sync-gate";
 
@@ -175,7 +178,7 @@ async function keepAllReaders(state: DeviceState): Promise<void> {
 
 /** What the site knows of the person signed in, as far as linking a device profile goes. */
 export type AccountLink = {
-  viewer: { staff: boolean } | null;
+  viewer: { staff: boolean; name?: string } | null;
   student: { claimedAt: string | null } | null;
 } | null;
 
@@ -267,6 +270,20 @@ export function ProgressSync() {
   useEffect(() => {
     void autoLink(account, me);
   }, [account, me]);
+  // A learner who comes in with their account on a device with no reader: the account's own, else a first one by their name.
+  const { catalog } = useApp();
+  const arrived = useRef(false);
+  useEffect(() => {
+    const v = account?.viewer;
+    if (!v || v.staff || arrived.current || readDevice().profiles.length > 0) return;
+    arrived.current = true;
+    void (async () => {
+      if (account.student && (await bringToDevice(readDevice()))) return;
+      // A record the account does hold but could not be fetched (offline, say) is never hidden by a new empty one.
+      if (!account.student && v.name && readDevice().profiles.length === 0)
+        addProfile(readDevice(), catalog, v.name, { kind: "letter", value: initialOf(v.name) });
+    })();
+  }, [account, catalog]);
   const device = useDevice();
   const staff = account?.viewer?.staff === true;
   useEffect(() => {

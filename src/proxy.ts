@@ -12,7 +12,7 @@ const KEY = "error.rateLimited";
 const tooMany = `${(arSeed.app as Record<string, string>)[KEY]}\n${(enSeed.app as Record<string, string>)[KEY]}\n`;
 
 /** Where a signed-in person can be, so the Supabase session is kept fresh there (staff areas, profile, sign-in, API). */
-const SESSION = /^\/(?:[^/]+\/(?:teacher|admin)(?:\/|$)|[^/]+\/(?:profile|sign-in)$|api\/v1\/)/;
+const SESSION = /^\/(?:[^/]+\/(?:teacher|admin)(?:\/|$)|[^/]+\/(?:profile|sign-in)$|[^/]+$|api\/v1\/)/;
 /**
  * The admin's pages and API, read from the decoded path as Next's router reads it: only there is Supabase asked whether
  * the session still stands. Everywhere else the session is checked by its signature.

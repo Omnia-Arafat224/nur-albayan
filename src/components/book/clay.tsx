@@ -15,6 +15,11 @@ export type ClayName =
   | "laurel"
   | "rosette"
   | "corner"
+  | "who-student"
+  | "who-teacher"
+  | "who-parents"
+  | "rocket"
+  | "dates"
   | "look-light"
   | "look-dark";
 

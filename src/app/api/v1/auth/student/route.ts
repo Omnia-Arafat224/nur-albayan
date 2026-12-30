@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { getDb } from "@/db/client";
+import { type Db, getDb } from "@/db/client";
+import * as s from "@/db/schema";
 import { body, privateJson, problem } from "@/lib/api";
 import {
   checkStudentPin,
@@ -11,6 +13,17 @@ import {
   studentToken,
 } from "@/modules/auth/student-session";
 import { classesAllowed } from "@/modules/classroom/service";
+
+/** The student's and the class's names, to greet them by. */
+async function welcome(db: Db, studentId: string, joinCode: string) {
+  const [row] = await db
+    .select({ name: s.students.displayName, className: s.classrooms.name })
+    .from(s.classroomMembers)
+    .innerJoin(s.students, eq(s.students.id, s.classroomMembers.studentId))
+    .innerJoin(s.classrooms, eq(s.classrooms.id, s.classroomMembers.classroomId))
+    .where(and(eq(s.classroomMembers.studentId, studentId), sql`upper(${s.classrooms.joinCode}) = ${joinCode.toUpperCase()}`));
+  return row ?? {};
+}
 
 /** A class student signs in with the class code, their username and PIN (no email). */
 export async function POST(req: Request) {
@@ -31,5 +44,6 @@ export async function POST(req: Request) {
   if (!r.ok) return problem(r.reason === "locked" ? 429 : 401, "Sign-in failed", { reason: r.reason });
   const token = studentToken(r.studentId);
   (await cookies()).set(STUDENT_COOKIE, token.value, studentCookie(token.maxAge));
-  return privateJson({ ok: true });
+  // Only now, with the right PIN, is the class named: a code alone tells a stranger nothing.
+  return privateJson({ ok: true, ...(await welcome(db, r.studentId, b.data.joinCode)) });
 }

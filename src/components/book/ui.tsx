@@ -10,7 +10,7 @@ import { tokenVar } from "./word";
 
 export type ButtonKind = "primary" | "yellow" | "soft" | "danger" | "quiet" | "ok";
 
-/** The arrows are white in the set (for the green button); on other kinds they take the kind's text colour. */
+/** The arrows and the printer are white in the set (for the green button); on other kinds they take the kind's text colour. */
 const ARROW_INK: Record<ButtonKind, string> = {
   primary: "color.action.ink",
   yellow: "color.highlight.ink",
@@ -19,7 +19,8 @@ const ARROW_INK: Record<ButtonKind, string> = {
   quiet: "color.purple.deep",
   ok: "color.surface",
 };
-const ARROWS = new Set(["forward", "back"]);
+/** One-colour drawings that take the button's text colour; a button that is off keeps its icon's own colours. */
+const INKED = new Set(["forward", "back", "print"]);
 export const arrowIn = (token: string) => ({ fill: token, line: token });
 
 /**
@@ -46,7 +47,7 @@ export function Button({
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">) {
   const cls = `nb-btn nb-btn-${kind} nb-tr-press${className ? ` ${className}` : ""}`;
   const mark = icon ? (
-    <Icon name={icon} size={20} colours={ARROWS.has(icon) ? arrowIn(ARROW_INK[kind]) : undefined} />
+    <Icon name={icon} size={20} colours={INKED.has(icon) && !rest.disabled ? arrowIn(ARROW_INK[kind]) : undefined} />
   ) : null;
   const after = icon === "forward";
   const inner = (

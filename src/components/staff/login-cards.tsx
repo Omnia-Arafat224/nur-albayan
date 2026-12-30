@@ -3,17 +3,24 @@
 import { useState } from "react";
 
 import { useT } from "@/components/app/app-data";
+import { Avatar } from "@/components/app/header";
 import Link from "@/components/app/link";
 import { Switch } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { PageHead, PrintSheet } from "@/components/book/parts";
-import { arrowIn, Button } from "@/components/book/ui";
+import { Button } from "@/components/book/ui";
 import type { Login } from "@/modules/classroom/logins";
 
 import { ClassPicker } from "./class-picker";
 
 type Room = { id: string; name: string; joinCode: string };
-type Student = { id: string; name: string; username: string | null };
+type Student = {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar: { kind: string; value: string };
+  colorTokenKey: string;
+};
 
 /** How many cards one A4 sheet holds: two across, five down. */
 const PER_SHEET = 10;
@@ -74,8 +81,7 @@ export function LoginCards({
           <p className="nb-sub nb-m0">{t("logins.intro")}</p>
         </div>
         <ClassPicker classes={classes} current={current.id} />
-        <Button kind="primary" disabled={!chosen.length || busy} onClick={() => void print(picked)}>
-          <Icon name="print" size={22} colours={chosen.length ? arrowIn("color.action.ink") : undefined} />
+        <Button kind="primary" icon="print" disabled={!chosen.length || busy} onClick={() => void print(picked)}>
           {chosen.length ? t("logins.print", { n: t.num(chosen.length) }) : t("logins.printNone")}
         </Button>
       </div>
@@ -102,7 +108,7 @@ export function LoginCards({
             </Button>
             <ul className="nb-plain nb-logins-list">
               {students.map((s) => (
-                <li key={s.id}>
+                <li key={s.id} data-on={picked.includes(s.id) ? "" : undefined}>
                   <label className="nb-check">
                     <input
                       type="checkbox"
@@ -111,6 +117,7 @@ export function LoginCards({
                         setPicked((p) => (e.target.checked ? [...p, s.id] : p.filter((x) => x !== s.id)))
                       }
                     />
+                    <Avatar profile={s} />
                     <span>{s.name}</span>
                   </label>
                   <button
@@ -138,7 +145,7 @@ export function LoginCards({
               <b>{t("logins.preview")}</b>
               {sheets > 0 && <span>{t("logins.sheets", { n: t.num(sheets) })}</span>}
             </p>
-            <div className="nb-logins-paper">
+            <div className="nb-logins-paper" data-empty={preview.length ? undefined : ""}>
               {preview.length ? (
                 <Cards room={current} cards={preview} fresh={fresh} />
               ) : (

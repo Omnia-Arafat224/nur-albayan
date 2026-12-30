@@ -78,7 +78,7 @@ export function PracticeLinks({ current, label }: { current?: WordsPart; label: 
             <b>{t(`words.tab${p.key}`)}</b>
             <span>{t(`words.tab${p.key}Hint`)}</span>
           </span>
-          <span className="nb-practice-tab-n">{t.num(count[p.part])}</span>
+          <span className="nb-practice-tab-n" data-part={p.part}>{t.num(count[p.part])}</span>
         </Link>
       ))}
     </nav>

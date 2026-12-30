@@ -91,6 +91,16 @@ async function toJpeg(file: File): Promise<string | null> {
   return null;
 }
 
+/** The picture of each kind of problem, beside its name. */
+const KIND_ICON: Record<IssueKind, string> = {
+  text: "text",
+  sound: "sound",
+  layout: "board",
+  game: "box",
+  reader: "bulb",
+  other: "question",
+};
+
 export function ReportDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   const context = useContext();
@@ -188,7 +198,7 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       actions={
         <>
-          <button type="button" className="nb-btn nb-btn-ok" onClick={send} disabled={busy}>
+          <button type="button" className="nb-btn nb-btn-primary" onClick={send} disabled={busy}>
             {t(busy ? "report.sending" : "report.send")}
           </button>
           <button type="button" className="nb-btn nb-btn-quiet" onClick={onClose}>
@@ -213,7 +223,7 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
                 setError("");
               }}
             >
-              {t(`report.kind.${k}`)}
+              <Icon name={KIND_ICON[k]} size={22} /> {t(`report.kind.${k}`)}
             </button>
           ))}
         </div>

@@ -8,6 +8,7 @@ import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { Shower } from "@/components/book/effect";
 import { Clay } from "@/components/book/clay";
 import { Select } from "@/components/book/controls";
+import { SeasonArt, useGreeting, useSeason } from "@/components/app/season";
 import { Icon } from "@/components/book/icon";
 import { Meter, PrintButton } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
@@ -111,6 +112,8 @@ export function Certificate({ me, position }: { me: LocalProfile | null; positio
   const router = useRouter();
   const [look, setLook] = useState<Look>("corners");
   const teacher = useTeacher(Boolean(me?.link));
+  const season = useSeason();
+  const greeting = useGreeting(season);
   const stages = stagesOf(lessons, me);
   const stage = stages.find((s) => s.position === position);
   const got = stages.filter(earned);
@@ -189,9 +192,17 @@ export function Certificate({ me, position }: { me: LocalProfile | null; positio
         <article
           className="nb-cert"
           data-look={look}
+          data-feast={season ?? undefined}
           aria-label={t("cert.heading")}
           style={{ "--name": nameSize(me.name) } as CSSProperties}
         >
+          {/* Printed in Ramadan or on a feast day: the season hangs at its top and its greeting sits on the frame. */}
+          {season && <SeasonArt season={season} />}
+          {greeting && (
+            <p className="nb-cert-feast" {...greeting.mark}>
+              {greeting.text}
+            </p>
+          )}
           <div className="nb-cert-in">
             {look === "corners" &&
               [1, 2, 3, 4].map((n) => <Clay key={n} name="corner" width={104} className="nb-cert-corner" />)}

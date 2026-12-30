@@ -9,6 +9,7 @@ import { AppDataProvider } from "@/components/app/app-data";
 import { BookFontNotice } from "@/components/app/book-font";
 import { GoogleOneTap } from "@/components/app/google-one-tap";
 import { SiteAnnouncement } from "@/components/app/announcement";
+import { SeasonBand } from "@/components/app/season";
 import { SkipLink } from "@/components/app/skip-link";
 import { DeviceSettings } from "@/components/app/device-settings";
 import { FaridaHost } from "@/components/app/farida";
@@ -17,6 +18,7 @@ import { UsageTracker } from "@/components/app/usage";
 import { FloatAway } from "@/components/app/float-away";
 import { FitText } from "@/components/book/fit-text";
 import { DEVICE_KEY } from "@/modules/progress/keys";
+import { seasonBoot, seasonDays } from "@/modules/season";
 import { getDb } from "@/db/client";
 import { feedbackMessages } from "@/db/schema";
 import {
@@ -84,6 +86,10 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
         <script dangerouslySetInnerHTML={{ __html: bookFontBoot(theme.bookFonts) }} />
         {/* Picks day or night before the first paint, so a night reader never sees a white flash. */}
         <script dangerouslySetInnerHTML={{ __html: themeBoot(catalog.settings["display.themeMode"]) }} />
+        {/* Marks today's season (Ramadan, the two Eids) the same way, so the page is dressed from the start. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: seasonBoot(seasonDays(new Date(), catalog.settings)) }}
+        />
       </head>
       <body>
         <AppDataProvider
@@ -106,6 +112,7 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
             <Announcer />
             {/* The first Tab stop on every page, before the announcement band and the header. */}
             <SkipLink />
+            <SeasonBand />
             <SiteAnnouncement />
             <UsageTracker />
             {props.children}

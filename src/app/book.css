@@ -3433,3 +3433,27 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{padding-inline:5px}
 }
 @container nb (max-width: 330px){.nb-lm-bar .nb-numnav-arrow{width:36px}.nb-lm-bar .nb-numnav-mid{padding-inline:6px;gap:5px}}
+
+/* Special days (Seasons board): <html data-season> is set before the first paint. --season is the day's colour. */
+:root[data-season="ramadan"]{--season:var(--nb-color-purple-night);--season-sky:var(--nb-color-purple-night);--season-chip:var(--nb-color-highlight);--season-chip-ink:var(--nb-color-highlight-ink)}
+:root[data-season="fitr"]{--season:var(--nb-color-purple);--season-sky:var(--nb-color-surface);--season-chip:var(--nb-color-purple);--season-chip-ink:var(--nb-color-action-ink)}
+:root[data-season="adha"]{--season:var(--nb-color-green-shadow);--season-sky:var(--nb-color-pill-mint-fill);--season-chip:var(--nb-color-green-shadow);--season-chip-ink:var(--nb-color-action-ink)}
+:root[data-season][data-theme="dark"]{--season-chip:var(--nb-color-highlight);--season-chip-ink:var(--nb-color-highlight-ink)}
+.nb-season{display:none}
+:root[data-season] .nb-season{position:relative;display:block;height:72px;overflow:hidden;background:var(--season-sky)}
+:root:is([data-season]):has(.nb-cards-play,.nb-game-stage,.nb-board) .nb-season{display:none}
+.nb-season-art{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.nb-season-greeting{position:absolute;inset-block-end:5px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:6px;padding:2px 16px;border-radius:999px;background:var(--season-chip);color:var(--season-chip-ink);font-weight:800;font-size:16px;line-height:1.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nb-season-greeting img{flex:none;width:30px;height:30px;margin-block:-2px;margin-inline-start:-8px}
+.nb-season-lantern{transform-box:fill-box;transform-origin:50% 0}
+.nb-season-flag,.nb-season-star{transform-box:fill-box;transform-origin:50% 0}
+.nb-season-star{transform-origin:center}
+:root[data-season] :is(.nb-hero-go,.nb-lm-hero,.nb-level-panel){--panel:var(--season)}
+:root[data-season][data-theme="dark"] :is(.nb-hero-go,.nb-lm-hero,.nb-level-panel){--panel:color-mix(in srgb,var(--season) 40%,var(--nb-color-page,var(--nb-color-paper)))}
+:root[data-season="ramadan"] .nb-land-sun{background:var(--season)}
+:root[data-season="adha"] .nb-land-sun{background:var(--nb-color-pill-mint-fill)}
+:root[data-season="fitr"] .nb-land-sun{background:var(--nb-color-pill-rose-fill)}
+.nb-cert .nb-season-art{inset:calc(8*var(--u)) 0 auto;height:calc(72*var(--u));z-index:1}
+.nb-cert[data-feast] .nb-cert-in{border-color:var(--season);outline-color:var(--season);padding-block-start:calc(48*var(--u))}
+.nb-cert[data-feast="ramadan"] .nb-season-art{height:calc(58*var(--u))}
+.nb-cert-feast{position:absolute;z-index:2;inset-block-end:calc(12*var(--u));inset-inline:0;margin:0 auto;width:fit-content;max-width:60%;padding:0 calc(16*var(--u));border-radius:999px;background:var(--season-chip);color:var(--season-chip-ink);font-weight:900;font-size:calc(17*var(--u));line-height:1.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

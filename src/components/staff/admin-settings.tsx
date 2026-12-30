@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useT } from "@/components/app/app-data";
+import Link from "@/components/app/link";
 import { Tabs } from "@/components/book/controls";
 import { Icon, ON_ACTION_LINE } from "@/components/book/icon";
 import type { AdminGame } from "@/modules/games/admin";
+import { PREVIEW_PARAM, SEASONS } from "@/modules/season";
 import { SITE_CLASSES_KEY } from "@/modules/settings/shared";
 import { TIMER_PRESETS } from "@/modules/teach/timer";
 import { TEACH_HIDDEN } from "@/modules/teach/tools";
@@ -91,6 +93,24 @@ export function AdminSettings({
             <h2 className="nb-h2" id={`nb-admin-set-${group}`}>
               {t(`setting.group.${group}`)}
             </h2>
+            {group === "season" && (
+              <>
+                <p className="nb-muted nb-m0">{t("admin.seasonIntro")}</p>
+                {/* In a tab of its own: the season is marked as a page loads, and stays until that tab is closed. */}
+                <div className="nb-row nb-row-btns">
+                  {SEASONS.map((s) => (
+                    <Link
+                      key={s}
+                      href={`${t.href("/cards")}?${PREVIEW_PARAM}=${s}`}
+                      target="_blank"
+                      className="nb-btn nb-btn-soft nb-w-auto"
+                    >
+                      {t(`admin.seasonPreview.${s}`)}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
             {items.map((s) => (
               <SettingControl
                 key={s.key}

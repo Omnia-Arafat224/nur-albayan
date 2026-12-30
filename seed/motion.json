@@ -649,6 +649,32 @@
         "0%": "transform:rotate(0)",
         "100%": "transform:rotate(360deg)"
       }
+    },
+    {
+      "key": "swing",
+      "use": "A Ramadan lantern swaying on its string",
+      "duration": "motion.loop.long",
+      "easing": "easing.gentle",
+      "iterations": "infinite",
+      "fill": "none",
+      "frames": {
+        "0%": "transform:rotate(-5deg)",
+        "50%": "transform:rotate(5deg)",
+        "100%": "transform:rotate(-5deg)"
+      }
+    },
+    {
+      "key": "flutter",
+      "use": "A flag of the Eid bunting moving in the air",
+      "duration": "motion.loop",
+      "easing": "easing.gentle",
+      "iterations": "infinite",
+      "fill": "none",
+      "frames": {
+        "0%": "transform:rotate(-6deg)",
+        "50%": "transform:rotate(6deg)",
+        "100%": "transform:rotate(-6deg)"
+      }
     }
   ],
   "transitions": [

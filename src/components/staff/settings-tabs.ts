@@ -20,6 +20,7 @@ export const ADMIN_TABS = ["site", "lesson", "games", "points", "tools", "issues
 export type AdminTab = (typeof ADMIN_TABS)[number];
 const ADMIN_TAB_OF: Record<string, AdminTab> = {
   site: "site",
+  season: "site",
   guests: "site",
   games: "games",
   gamification: "points",

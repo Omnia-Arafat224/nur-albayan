@@ -2413,6 +2413,27 @@
     "moment.nextBadge": "التالي: {name}",
     "moment.left": "باقي {n}",
     "moment.forStudent": "وسام جديد: {name}",
-    "moment.theirBadges": "كل الأوسمة"
+    "moment.theirBadges": "كل الأوسمة",
+    "season.ramadan.greeting": "رمضان كريم",
+    "season.ramadan.hello": "رمضان كريم!",
+    "season.fitr.greeting": "عيد مبارك",
+    "season.fitr.hello": "عيد سعيد!",
+    "season.adha.greeting": "عيد أضحى مبارك",
+    "season.adha.hello": "عيد مبارك!",
+    "setting.group.season": "المناسبات",
+    "setting.season.ramadan": "زينة رمضان",
+    "setting.season.fitr": "زينة عيد الفطر (٣ أيام)",
+    "setting.season.adha": "زينة عيد الأضحى (٤ أيام)",
+    "setting.season.ramadanGreeting": "تحية رمضان",
+    "setting.season.fitrGreeting": "تحية عيد الفطر",
+    "setting.season.adhaGreeting": "تحية عيد الأضحى",
+    "setting.season.ramadanGreetingIntro": "اتركها فارغة لتظهر «رمضان كريم».",
+    "setting.season.fitrGreetingIntro": "اتركها فارغة لتظهر «عيد مبارك».",
+    "setting.season.adhaGreetingIntro": "اتركها فارغة لتظهر «عيد أضحى مبارك».",
+    "setting.season.shift": "فرق رؤية الهلال بالأيام",
+    "admin.seasonIntro": "تظهر الزينة وحدها في أيامها بالتقويم الهجري، وتختفي بعدها. لتراها الآن افتحها في صفحة جديدة، ولا يراها غيرك.",
+    "admin.seasonPreview.ramadan": "عاين رمضان",
+    "admin.seasonPreview.fitr": "عاين عيد الفطر",
+    "admin.seasonPreview.adha": "عاين عيد الأضحى"
   }
 }

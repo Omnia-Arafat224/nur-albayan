@@ -33,6 +33,7 @@ export const GROUP_ORDER = [
   "teach",
   "timer",
   "site",
+  "season",
   "guests",
   "issues",
 ];
@@ -134,7 +135,8 @@ function TextSetting({
       <textarea
         id={id}
         className="nb-input"
-        rows={3}
+        // A greeting is a few words; an announcement may be a paragraph.
+        rows={setting.group === "season" ? 1 : 3}
         maxLength={TEXT_MAX}
         value={text}
         onChange={(e) => {

@@ -26,6 +26,7 @@ describe("rate limiter", () => {
     expect(kindOf("/ar/cards/3")).toBe("page");
     expect(kindOf("/api/v1/lessons/3")).toBe("api");
     expect(kindOf("/api/v1/words")).toBe("words");
+    expect(kindOf("/api/v1/live/some-class")).toBe("live");
   });
 });
 

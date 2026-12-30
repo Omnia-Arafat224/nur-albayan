@@ -145,6 +145,16 @@ Your settings choose which tools you see, or hide the bar altogether.
 ### The class timer
 The timer button is in the tools bar, with the time left under it: a countdown for the activity, with ready-made times you can adjust, pause and resume, and an extra minute. When time is up, it either alerts you or ends the activity. Drag the timer anywhere on the screen.
 
+### The live lesson
+From any lesson page press **"Live lesson"** in the tools bar and pick the class. Every student of the class sees a **"Join the lesson"** band on their class page, and what you choose changes on their screens at once:
+- **Card by card:** everyone reads the card; you mark it "Correct" or "Try again", and move with the arrows on both sides of the card or the dots above it.
+- **A question to all:** students hear the word (or see it) and pick it among four; you see how many picked each.
+- **Game:** you pick a game; whoever has the turn opens a cell and reads what is under it, and you mark it.
+- **The whole page:** press a word and it lights up on every screen, so they know where to read.
+- **Race:** pick the whole class, a group or one student, teams or alone, the number of questions and the time for each. Students come into the waiting room, you swap teams by pressing a face, then the score after each question and the podium at the end. Race points stay in the lesson and do not change the book's stars.
+
+Who you work with: the whole class, a group or one student, and "Give the turn" from the list of students. **"Step out"** pauses the lesson for students until you are back, and **"End the lesson"** closes it for everyone.
+
 ### Teaching online (Zoom and the like)
 Share the lesson's own window: the student sees the card you see, and you mark with the buttons or the keyboard. Turn on **"Sharing view"** so what is meant for you is hidden, and **"Board mode"** to enlarge the card. It works the same with a classroom projector.
 

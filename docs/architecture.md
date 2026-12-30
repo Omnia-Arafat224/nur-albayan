@@ -56,6 +56,7 @@ src/app/[locale]/(learn)/   cards, lesson, games, words, review, badges, placeme
 src/app/[locale]/(visitor)/ the front page, and /sign-in: the same page with its window open (`?as=student|teacher|save`)
 src/app/[locale]/(staff)/   teacher/ (students, classes, homework, login cards, notifications, settings) and admin/
 src/app/[locale]/hw/        a homework's page, opened from its link
+src/app/[locale]/live/      the live lesson: /live picks the class, /live/{class} is the lesson for the teacher and students
 src/app/api/v1/             the API, one folder per address
 src/components/app/         site-wide parts: header, teaching tools, timer, tours, sync, offline, keys
 src/components/book/        the book's look: words, pills, icons, dialogs, controls
@@ -80,6 +81,7 @@ tests/                      tests; a few stand beside the module they test
 | `homework` | Homework links, recordings, review |
 | `classroom`, `teachers`, `people` | Students and classes, reports, notes; teachers' facts; accounts |
 | `teach` | Teaching tools and the class timer |
+| `live` | The live lesson and race: the state the teacher sends whole (`shared.ts`), the teacher's moves as pure functions (`moves.ts`), the table, answers and cheers (`service.ts`) |
 | `settings`, `catalog`, `theme`, `i18n`, `sound` | Settings, registries, colours and icons, texts, sounds |
 | `auth` | Who is signed in and what they may do |
 | `site` | What every visitor sees alike, kept on the server |
@@ -96,6 +98,7 @@ The API in `src/app/api/v1`, by its first folder:
 | `homework` | Making homework; and, under a homework's token, recording, sending and review |
 | `admin` | The admin's screens ([admin.md](./admin.md)) |
 | `placement`, `usage`, `issues` | The placement test, use counts, problem reports |
+| `live` | A class's live lesson: GET what changed (`?tag=`, 204 when nothing did), POST to open it or to answer, cheer or open a game cell, PUT the whole state (the teacher), DELETE to end it. Screens ask every 1.5 s, every 6 s while hidden |
 
 ## 4. People and access
 

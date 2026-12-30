@@ -53,6 +53,20 @@ export function ClassHome({ home }: { home: Home }) {
           {room === undefined && <div className="nb-card nb-side-card" aria-hidden="true" />}
         </div>
       </div>
+      {/* While the teacher has the class's live lesson open, the way in comes first. */}
+      {room?.live && (
+        <section className="nb-card nb-live-join" aria-labelledby="nb-live-join">
+          <span className="nb-live-badge">
+            <i aria-hidden="true" /> {t("live.badge")}
+          </span>
+          <h2 id="nb-live-join" className="nb-h2 nb-m0">
+            {t("live.joinBand")}
+          </h2>
+          <Link href={t.href(`/live/${room.live}`)} className="nb-btn nb-btn-danger nb-btn-big">
+            {t("live.join")}
+          </Link>
+        </section>
+      )}
       {room && <MyHomeworkCard room={room} />}
       {room === undefined && <div className="nb-card nb-my-hw" aria-hidden="true" />}
       {near.length > 0 && (

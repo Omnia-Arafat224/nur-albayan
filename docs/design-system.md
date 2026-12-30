@@ -268,3 +268,12 @@ colour has a `.fill` and a `.line`.
 - Respect less motion: use the named motions, not new ones. Effects and ribbons are hidden with it; a picture still
   changes its face, and the phrase is still written.
 - Leave room for tall Arabic marks above and below a line.
+
+## 13. The live lesson
+
+- One screen for the teacher and the students (`src/components/live`): the head, the activity tabs (teacher only), the stage, and the list of students beside it (below it on a phone).
+- The card stage puts its arrows on both sides of the card, centred, with a row of dots above it, one per card; the marks sit under it, side by side on a phone.
+- Inside a choice, a game cell or the reveal, the word has no pill frame of its own: the box around it is the frame.
+- Words shrink with the width on a phone (`clamp` on the pill font size) and never push the page sideways.
+- The race keeps its own pictures: the rocket on the setup, the date palm and dove for the two teams, and the podium.
+- Motion stops under reduced motion; floating stars and claps are decoration only, the counts stay in the text.

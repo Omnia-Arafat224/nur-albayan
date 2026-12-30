@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import motionSeed from "../../../seed/motion.json";
 import iconSeed from "../../../seed/icons.json";
 import themeSeed from "../../../seed/theme.book-light.json";
+import nightSeed from "../../../seed/theme.book-night.json";
 import type { Db } from "@/db/client";
 import { designTokens, fonts, semanticRoles, themes } from "@/db/schema";
 
@@ -16,11 +17,26 @@ export const motion = motionSet.parse(motionSeed);
 /** bookFonts: the families that draw book and Qur'anic words, which must load before those words show. */
 export type Theme = { css: string; fontUrls: string[]; bookFonts: string[] };
 
+/**
+ * The database's tokens over the shipped ones. A release can use a token its database does not have yet (the seed was
+ * not run before publishing): it takes the shipped value, so no colour is ever left empty. What an admin set wins.
+ */
+export function withShipped<T extends { key: string; value: string }>(
+  rows: T[],
+  shipped: { key: string; value: string }[],
+): { key: string; value: string }[] {
+  const have = new Set(rows.map((r) => r.key));
+  return [...rows, ...shipped.filter((t) => !have.has(t.key))];
+}
+
 /** The default theme as one stylesheet (tokens, fonts, teaching roles, motion) plus the font stylesheets to load. */
 export async function getTheme(db: Db): Promise<Theme> {
   const [theme] = await db.select().from(themes).where(eq(themes.isDefault, true));
   if (!theme) throw new Error("No default theme: run the seed");
-  const tokens = await db.select().from(designTokens).where(eq(designTokens.themeId, theme.id));
+  const tokens = withShipped(
+    await db.select().from(designTokens).where(eq(designTokens.themeId, theme.id)),
+    themeSeed.tokens,
+  );
   const fontRows = await db
     .select()
     .from(fonts)
@@ -30,7 +46,9 @@ export async function getTheme(db: Db): Promise<Theme> {
     .select()
     .from(themes)
     .where(and(eq(themes.mode, "dark"), eq(themes.isDefault, false)));
-  const nightTokens = night ? await db.select().from(designTokens).where(eq(designTokens.themeId, night.id)) : [];
+  const nightTokens = night
+    ? withShipped(await db.select().from(designTokens).where(eq(designTokens.themeId, night.id)), nightSeed.tokens)
+    : [];
   const css = [
     compileThemeCss(tokens, fontRows, roles),
     // Night colours when the learner picks them; day colours otherwise.
@@ -55,7 +73,7 @@ export async function tokenValues(db: Db): Promise<Map<string, string>> {
   const [theme] = await db.select().from(themes).where(eq(themes.isDefault, true));
   if (!theme) return new Map();
   const rows = await db.select().from(designTokens).where(eq(designTokens.themeId, theme.id));
-  return new Map(rows.map((r) => [r.key, r.value]));
+  return new Map(withShipped(rows, themeSeed.tokens).map((r) => [r.key, r.value]));
 }
 
 /** The default theme's colours as shipped, for when the database cannot be asked. */

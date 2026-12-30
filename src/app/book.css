@@ -2683,6 +2683,8 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-reader-add{border-style:dashed;background:transparent;color:var(--nb-color-purple-deep);font-weight:800;padding-inline:16px}
 .nb-profile-cols>.nb-col-side{flex:1 1 300px;position:static;max-height:none;overflow:visible;margin:0;padding:0}
 .nb-profile-cols>.nb-col-main{flex:3 1 560px}
+/* A parent or teacher may have nothing here: the page then takes the whole width. */
+.nb-profile-cols>.nb-col-side:empty{display:none}
 .nb-level-panel{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;padding:32px 30px 24px;border-radius:32px;background:var(--panel);color:var(--panel-ink)}
 .nb-level-panel::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-purple) 0 25%,var(--nb-color-red) 25% 50%,var(--nb-color-green) 50% 75%,var(--nb-color-blue) 75%)}
 .nb-level-ring{position:relative;flex:none;display:grid;place-items:center;width:150px;height:150px}
@@ -2691,6 +2693,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-level-ring circle{fill:none;stroke-width:12;stroke:color-mix(in srgb,var(--panel-ink) 20%,transparent)}
 .nb-level-ring circle.on{stroke:var(--nb-color-highlight);stroke-linecap:round}
 .nb-level-ring circle.on[stroke-dasharray^="0 "]{stroke:none}
+/* A plain gold star under the picture: the number, in dark ink, reads before the picture has loaded. */
+.nb-level-ring::before{content:"";grid-area:1/1;width:76px;height:76px;margin-top:4px;background:var(--nb-color-highlight);clip-path:polygon(50% 0,64% 32%,98% 35%,72% 58%,80% 92%,50% 74%,20% 92%,28% 58%,2% 35%,36% 32%)}
+.nb-level-ring>:is(img,b){position:relative}
 .nb-level-ring b{font-size:28px;font-weight:900;color:var(--nb-color-highlight-ink);margin-top:8px}
 .nb-level-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .nb-level-text h2{margin:0;font-size:36px;font-weight:900;line-height:1.3}

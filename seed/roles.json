@@ -35,6 +35,18 @@
           "label": "Student"
         }
       }
+    },
+    {
+      "key": "parent",
+      "position": 3,
+      "i18n": {
+        "ar": {
+          "label": "ولي أمر"
+        },
+        "en": {
+          "label": "Parent"
+        }
+      }
     }
   ],
   "permissions": [
@@ -195,6 +207,11 @@
     ],
     "student": [
       "content.read",
+      "progress.own"
+    ],
+    "parent": [
+      "content.read",
+      "reports.view",
       "progress.own"
     ]
   }

@@ -172,7 +172,7 @@ export const forgetClassStudents = () => {
 export function useClassStudents(): ClassStudent[] {
   const viewer = useMe().me?.viewer;
   // Without classes, the teacher's readers are on the device already, as readers of their own.
-  const staff = viewer?.staff === true && !viewer.ownGroup;
+  const staff = viewer?.teaches === true && !viewer.ownGroup;
   const [list, setList] = useState<ClassStudent[]>([]);
   useEffect(() => {
     if (!staff) return;

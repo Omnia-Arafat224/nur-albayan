@@ -4,7 +4,7 @@ import { id, timestamps } from "./_columns";
 import { translationsForKey } from "./_i18n";
 import { locales } from "./platform";
 
-/** admin, teacher, student. What each can do is in role_permissions. */
+/** admin, teacher, parent, student. What each can do is in role_permissions. */
 export const roles = pgTable("roles", {
   key: text("key").primaryKey(),
   position: integer("position").notNull().default(0),
@@ -116,6 +116,24 @@ export const students = pgTable("students", {
   drafts: jsonb("drafts").$type<Record<string, unknown>>().notNull().default({}),
   ...timestamps(),
 }).enableRLS();
+
+/**
+ * A parent linked to a child who is in a teacher's class (with the card the child signs in with). The parent's own
+ * children are not here: those are readers kept in their account (students.keptByProfileId). Both parents may be linked.
+ */
+export const guardians = pgTable(
+  "guardians",
+  {
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    linkedAt: timestamp("linked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.studentId] })],
+).enableRLS();
 
 /** A teacher's pen drawing on one page of the book, so it follows them from the device they prepare on to the class. */
 export const teacherPens = pgTable(

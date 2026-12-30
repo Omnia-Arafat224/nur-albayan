@@ -32,7 +32,7 @@ export function callbackUrl(req: Request, locale: string, next?: string, as?: st
   const path = safePath(next);
   if (path) back.searchParams.set("next", path);
   // Which door they came in by, read only if the account is new (see `ensureAccount`).
-  if (as === "student") back.searchParams.set("as", as);
+  if (as === "student" || as === "parent") back.searchParams.set("as", as);
   return back.toString();
 }
 

@@ -11,6 +11,7 @@ import { tokenVar } from "@/components/book/word";
 import { active, NO_READER } from "@/modules/progress/local";
 import { readDevice, useDevice, writeDevice } from "@/modules/progress/store";
 import { opening } from "@/components/app/opening";
+import { staffArea } from "./staff-area";
 import { forgetTeachView } from "@/components/app/teach-view";
 import { forgetClassStudents } from "@/components/screens/class-reading";
 
@@ -62,7 +63,7 @@ export const signOut = async () => {
 export type Methods = { email: boolean; local: boolean; social: string[]; student: boolean };
 
 type Me = {
-  viewer: { name: string; avatar?: string | null; roleKey: string; staff: boolean; ownGroup?: string | null } | null;
+  viewer: { name: string; avatar?: string | null; roleKey: string; staff: boolean; teaches?: boolean; ownGroup?: string | null } | null;
   student: { id: string; claimedAt: string | null } | null;
   /** The learner's class, if any. */
   className?: string | null;
@@ -98,8 +99,8 @@ export function useMe() {
   return { me, ready, reload: () => setTick((n) => n + 1) };
 }
 
-/** Which door someone came in by: a new account made at the student's is a student's, any other a teacher's. */
-export type As = "student" | "teacher";
+/** Which door someone came in by: a new account made at the student's or the parent's is theirs, any other a teacher's. */
+export type As = "student" | "teacher" | "parent";
 
 /** Email field that sends a one-time sign-in link (no password). */
 function EmailSignIn({ next, as }: { next?: string; as: As }) {
@@ -505,10 +506,10 @@ export function AccountCard() {
       <div className="nb-row nb-row-btns">
         {me.viewer.staff && (
           <Link
-            href={t.href(me.viewer.roleKey === "admin" ? "/admin" : "/teacher")}
+            href={t.href(staffArea(me.viewer.roleKey).path)}
             className="nb-btn nb-btn-soft nb-w-auto"
           >
-            {t("account.toDashboard")}
+            {t(me.viewer.teaches === false ? "parent.title" : "account.toDashboard")}
           </Link>
         )}
         <button type="button" className="nb-btn nb-btn-quiet" onClick={leave}>

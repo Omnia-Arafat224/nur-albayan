@@ -13,7 +13,7 @@ const input = z.object({
   locale: z.string().max(10),
   next: z.string().max(200).optional(),
   /** The door a new account came in by (see `ensureAccount`). */
-  as: z.enum(["student", "teacher"]).optional(),
+  as: z.enum(["student", "teacher", "parent"]).optional(),
   /** A new account's name. */
   name: z.string().trim().max(80).optional(),
 });

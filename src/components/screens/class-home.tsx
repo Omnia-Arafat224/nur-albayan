@@ -81,13 +81,7 @@ const PICTURE: Record<HomeworkStatus, ClayName> = { late: "pencil", waiting: "pe
 /** "My homework": what to do first (the nearest day first), then what was sent and what is finished. */
 function MyHomeworkCard({ room }: { room: MyClass }) {
   const t = useT();
-  const today = localDay();
   const left = homeworkLeft(room);
-  const of = (s: HomeworkStatus) =>
-    room.homework
-      .filter((h) => statusOf(h, today) === s)
-      .sort((a, b) => (s === "done" ? b.createdAt.localeCompare(a.createdAt) : a.dueOn.localeCompare(b.dueOn)));
-  const rows = ORDER.flatMap((s) => (s === "done" ? of(s).slice(0, DONE_SHOWN) : of(s)).map((h) => ({ h, s })));
   return (
     <section id="homework" className="nb-card nb-my-hw" aria-labelledby="nb-my-hw-title" data-tour="my-homework">
       <div className="nb-row">
@@ -96,16 +90,29 @@ function MyHomeworkCard({ room }: { room: MyClass }) {
         </h2>
         {left > 0 && <Tag palette="salmon">{t("home.homeworkNew", { n: t.num(left) })}</Tag>}
       </div>
-      {rows.length === 0 ? (
+      {room.homework.length === 0 ? (
         <p className="nb-muted nb-m0">{t("home.homeworkNone")}</p>
       ) : (
-        <ul className="nb-plain nb-hw-items">
-          {rows.map(({ h, s }) => (
-            <HomeworkLine key={h.token} h={h} status={s} />
-          ))}
-        </ul>
+        <HomeworkItems room={room} />
       )}
     </section>
+  );
+}
+
+/** A student's homework in the order to do it: also what their parent sees. */
+export function HomeworkItems({ room }: { room: MyClass }) {
+  const today = localDay();
+  const of = (s: HomeworkStatus) =>
+    room.homework
+      .filter((h) => statusOf(h, today) === s)
+      .sort((a, b) => (s === "done" ? b.createdAt.localeCompare(a.createdAt) : a.dueOn.localeCompare(b.dueOn)));
+  const rows = ORDER.flatMap((s) => (s === "done" ? of(s).slice(0, DONE_SHOWN) : of(s)).map((h) => ({ h, s })));
+  return (
+    <ul className="nb-plain nb-hw-items">
+      {rows.map(({ h, s }) => (
+        <HomeworkLine key={h.token} h={h} status={s} />
+      ))}
+    </ul>
   );
 }
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
+import { staffArea } from "@/components/app/staff-area";
 import { opening } from "@/components/app/opening";
 
 /** The site's Google client id (public). Without it, One Tap stays off and the "Sign in with Google" button is all. */
@@ -98,6 +99,8 @@ export function GoogleOneTap() {
               credential,
               nonce: nonce.raw,
               locale: locale.code,
+              // The parent's or the student's door, when that is the one open: a new account is then theirs.
+              as: onSignIn ? new URLSearchParams(window.location.search).get("as") : null,
             }),
           }).catch(() => null);
           const d = r?.ok ? ((await r.json()) as { roleKey: string | null }) : null;
@@ -108,7 +111,7 @@ export function GoogleOneTap() {
             router.push(
               next?.startsWith("/") && !next.startsWith("//")
                 ? next
-                : t.href(d.roleKey === "admin" ? "/admin" : d.roleKey === "teacher" ? "/teacher" : "/profile"),
+                : t.href(!d.roleKey || d.roleKey === "student" ? "/profile" : staffArea(d.roleKey).path),
             );
           router.refresh();
         },

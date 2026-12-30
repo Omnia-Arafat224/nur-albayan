@@ -8,19 +8,22 @@ import { Icon } from "@/components/book/icon";
 import { Tag } from "@/components/book/parts";
 import { Button } from "@/components/book/ui";
 
+import { useParentViewer } from "@/components/staff/reader-chip";
+
 import { BookLists, GoToPage, ReviewBand, type Home } from "./home-parts";
 
 /**
- * A teacher's home (the TeachHome board): kept calm. One row says who they read with and where that student goes on,
+ * A teacher's home (the TeachHome board), and a parent's with their child (PHome): kept calm. One row says who they read with and where that student goes on,
  * then the whole book as folding units of page tiles, as the old site had. With no student picked, the row says to
  * pick one in the header (the one place a teacher picks a student).
  */
 export function TeacherHome({ home, rulePages }: { home: Home; rulePages: number[] }) {
   const t = useT();
   const { me, of, next, lessons } = home;
+  const child = useParentViewer() ? "Child" : "";
   return (
     <main className="nb-page nb-cards-home nb-home">
-      <section className="nb-card nb-with-row nb-anim-rise" aria-label={t("home.withLabel")}>
+      <section className="nb-card nb-with-row nb-anim-rise" aria-label={t(`home.withLabel${child}`)}>
         {me && of ? (
           <>
             <Avatar profile={me} />
@@ -53,8 +56,8 @@ export function TeacherHome({ home, rulePages }: { home: Home; rulePages: number
               <Icon name="profile" size={28} tone="sky" />
             </span>
             <span className="nb-with-text">
-              <b className="nb-with-name">{t("home.pickTitle")}</b>
-              <span className="nb-muted nb-small">{t("home.pickText")}</span>
+              <b className="nb-with-name">{t(`home.pickTitle${child}`)}</b>
+              <span className="nb-muted nb-small">{t(`home.pickText${child}`)}</span>
             </span>
           </>
         )}

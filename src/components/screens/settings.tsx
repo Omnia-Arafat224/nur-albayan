@@ -110,7 +110,7 @@ export function LearnerSettings({ back }: { back: { href: string; label: string 
   const { locale, locales } = useApp();
   const { me, edit, set: put } = useReaderEdit();
   const locked = useLockedSettings();
-  const staff = useMe().me?.viewer?.staff === true;
+  const staff = useMe().me?.viewer?.teaches === true;
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);

@@ -8,7 +8,7 @@ import { announce } from "@/components/app/announce";
 import { lessMotion } from "@/components/app/less-motion";
 import { track } from "@/components/app/usage";
 import { Icon } from "@/components/book/icon";
-import { useStaffViewer } from "@/components/staff/reader-chip";
+import { useParentViewer, useStaffViewer } from "@/components/staff/reader-chip";
 import { TOURS, type TourId } from "@/modules/onboarding/tours";
 
 /**
@@ -124,7 +124,9 @@ export function Tour({
   forStudent?: boolean;
 }) {
   const t = useT();
-  const staff = useStaffViewer();
+  // The tours of the teacher's screens speak of students and classes: a parent has none, so they stay closed.
+  const parent = useParentViewer();
+  const staff = useStaffViewer() && !parent;
   const current = useSyncExternalStore(
     subscribe,
     () => owner,

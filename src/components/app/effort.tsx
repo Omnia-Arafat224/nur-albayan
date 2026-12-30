@@ -16,49 +16,100 @@ export function duration(t: T, seconds: number) {
 /** Days shown in the week's strip. */
 const WEEK = 7;
 
-/**
- * The learner's effort log: the time they have read, the words and the days, and this week day by day.
- * It shows what they have built, not how well they scored.
- */
-export function EffortLog({ me }: { me: LocalProfile }) {
+/** The minutes read on each of the last seven days, as bars. */
+export function WeekBars({ me }: { me: LocalProfile }) {
   const t = useT();
   const { locale } = useApp();
-  const all = effortTotals(me);
   const weekday = new Intl.DateTimeFormat(locale.code, { weekday: "short" });
+  const letter = new Intl.DateTimeFormat(locale.code, { weekday: "narrow" });
   const week = Array.from({ length: WEEK }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (WEEK - 1 - i));
     const e = me.effort[dayKey(d)] ?? { seconds: 0, words: 0 };
-    return { key: dayKey(d), name: weekday.format(d), ...e };
+    return {
+      key: dayKey(d),
+      name: weekday.format(d),
+      letter: letter.format(d),
+      ...e,
+    };
   });
   const top = Math.max(60, ...week.map((d) => d.seconds));
+  return (
+    <ol className="nb-effort-week nb-plain">
+      {week.map((d) => (
+        <li
+          key={d.key}
+          title={t("effort.dayTip", {
+            time: duration(t, d.seconds),
+            words: t.num(d.words),
+          })}
+        >
+          <span className="nb-effort-bar" style={{ blockSize: 4 + Math.round((d.seconds / top) * 92) }} />
+          <b>{d.seconds >= 60 ? t("effort.min", { m: t.num(Math.floor(d.seconds / 60)) }) : "·"}</b>
+          <span className="nb-muted">{d.name}</span>
+          {/* The day's one letter, where seven names do not fit. */}
+          <span className="nb-muted" aria-hidden="true">
+            {d.letter}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * The learner's effort log: the time they have read, the words and the days, and this week day by day.
+ * It shows what they have built, not how well they scored.
+ */
+export function EffortLog({
+  me,
+  ofChild,
+}: {
+  me: LocalProfile;
+  /** Seen by the child's parent: named, not "my". */ ofChild?: boolean;
+}) {
+  const t = useT();
+  const all = effortTotals(me);
   const stats = [
-    { icon: "timer", pal: "peach", value: duration(t, all.seconds), label: "effort.time" },
-    { icon: "book", pal: "mint", value: t.num(all.words), label: "effort.words" },
-    { icon: "candle", pal: "salmon", value: t.num(all.days), label: "effort.days" },
+    {
+      icon: "timer",
+      pal: "peach",
+      value: duration(t, all.seconds),
+      label: "effort.time",
+    },
+    {
+      icon: "book",
+      pal: "mint",
+      value: t.num(all.words),
+      label: "effort.words",
+    },
+    {
+      icon: "candle",
+      pal: "salmon",
+      value: t.num(all.days),
+      label: "effort.days",
+    },
   ];
 
   return (
     <section className="nb-card nb-anim-rise" aria-labelledby="nb-effort-title">
       <h2 className="nb-h2" id="nb-effort-title">
-        {t("effort.title")}
+        {ofChild ? t("parent.effortOf", { name: me.name }) : t("effort.title")}
       </h2>
-      <p className="nb-sub">
-        {all.words || all.seconds
-          ? t("effort.sentence", { time: duration(t, all.seconds), words: t.num(all.words), days: t.num(all.days) })
-          : t("effort.none")}
-      </p>
+      {!ofChild && (
+        <p className="nb-sub">
+          {all.words || all.seconds
+            ? t("effort.sentence", {
+                time: duration(t, all.seconds),
+                words: t.num(all.words),
+                days: t.num(all.days),
+              })
+            : t("effort.none")}
+        </p>
+      )}
       <Kpis layout="wide" items={stats.map((k) => ({ ...k, label: t(k.label) }))} />
       <h3 className="nb-h3">{t("effort.week")}</h3>
-      <ol className="nb-effort-week nb-plain">
-        {week.map((d) => (
-          <li key={d.key} title={t("effort.dayTip", { time: duration(t, d.seconds), words: t.num(d.words) })}>
-            <span className="nb-effort-bar" style={{ blockSize: 4 + Math.round((d.seconds / top) * 92) }} />
-            <b>{d.seconds >= 60 ? t("effort.min", { m: t.num(Math.floor(d.seconds / 60)) }) : "·"}</b>
-            <span className="nb-muted">{d.name}</span>
-          </li>
-        ))}
-      </ol>
+      <WeekBars me={me} />
     </section>
   );
 }

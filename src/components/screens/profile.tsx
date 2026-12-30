@@ -18,7 +18,7 @@ import { Icon } from "@/components/book/icon";
 import { PageHead } from "@/components/book/parts";
 import { LinkCard } from "@/components/book/ui";
 import { pillVars, tokenVar } from "@/components/book/word";
-import { useStaffViewer } from "@/components/staff/reader-chip";
+import { useParentViewer, useStaffViewer } from "@/components/staff/reader-chip";
 import { CHARACTERS, characterImage, COMPANION_SETTING } from "@/modules/characters";
 import { active, addedSince, type LocalProfile } from "@/modules/progress/local";
 import { skillLevelOf, unitsOf } from "@/modules/progress/skill";
@@ -167,8 +167,10 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
       live = false;
     };
   }, [linked]);
-  const ownName = !linked || classTeacher === null;
   const keepsAll = useStaffViewer();
+  // A parent names their own children.
+  const parent = useParentViewer();
+  const ownName = !linked || classTeacher === null || parent;
   const friend = useCompanion();
   const remove = () => {
     if (!me) return;
@@ -199,10 +201,10 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
                 if (name !== e.target.value) edit((p) => ({ ...p, name }));
                 // In an account with no teacher, the account takes the new name too (it wins at the next sync).
                 if (me.link)
-                  void fetch("/api/v1/me", {
-                    method: "PATCH",
+                  void fetch(parent ? "/api/v1/me/readers" : "/api/v1/me", {
+                    method: parent ? "POST" : "PATCH",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ name }),
+                    body: JSON.stringify(parent ? { ...me, name } : { name }),
                   }).catch(() => {});
               }}
             />

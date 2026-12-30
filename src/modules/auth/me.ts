@@ -36,6 +36,8 @@ export async function meFor(db: Db, viewer: Viewer | null, site: Awaited<ReturnT
       avatar: viewer.avatar ?? null,
       roleKey: viewer.roleKey,
       staff: viewer.permissions.includes("reports.view"),
+      /** Works with students of their own (a teacher or an admin); a parent reads with their children only. */
+      teaches: Boolean(teaches),
       ownGroup,
     },
     student: student ?? null,

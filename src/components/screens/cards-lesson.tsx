@@ -1,5 +1,6 @@
 "use client";
 
+import { LangSwitch } from "@/components/app/lang-switch";
 import { LessonTour } from "@/components/app/tours";
 import Link from "@/components/app/link";
 import { useRouter } from "next/navigation";
@@ -575,6 +576,7 @@ export function CardsLesson({
           >
             <Icon name="grid-3" size={22} /> {t("cards.allPages")}
           </Link>
+          <LangSwitch />
           <NumberNav
             id="nb-cards-page"
             label={t("lesson.navPage")}

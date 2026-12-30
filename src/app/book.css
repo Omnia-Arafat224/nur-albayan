@@ -970,6 +970,12 @@ html[data-offline] .nb-app{padding-bottom:110px}
 /* The language button: the other language's name, its two letters where the header is tight. */
 .nb-lang{color:var(--nb-color-purple-deep);font-weight:800;text-decoration:none;white-space:nowrap}
 .nb-lang>b{display:none}
+/* In the teacher's lesson bar on a small screen it shares the page number's place; while cards are read there is no
+   room beside the page and card menus, and the page's own menu has it. */
+@container nb (max-width:640px){.nb-cards-nav .nb-lang{grid-area:page;justify-self:end}.nb-cards-nav:has(.nb-cards-card-menu,.nb-cards-timer) .nb-lang{display:none}}
+.nb-lm-bar .nb-lang{margin-inline-end:auto}
+.nb-live-none>.nb-lang{position:absolute;inset-block-start:16px;inset-inline-end:16px}
+@container nb (max-width:480px){.nb-lm-bar .nb-lang>span{display:none}.nb-lm-bar .nb-lang>b{display:inline}}
 .nb-hd-end .nb-lang,.nb-cards-tools .nb-lang{font-size:14px}
 @container nb (max-width:900px){.nb-hd-end .nb-lang>span,.nb-cards-tools .nb-lang>span{display:none}.nb-hd-end .nb-lang>b,.nb-cards-tools .nb-lang>b{display:inline}}
 /* The settings are also on "My achievements": on a small phone the header keeps the language instead. */
@@ -2198,6 +2204,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-numnav-mid{flex:none}
 .nb-numnav-input{flex:none}
 @container nb (max-width: 420px){
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home score praise report me" "page page page page page"}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}
+}
+/* The same two rows a little wider, where the language button leaves the page number too little room. */
+@container nb (min-width:420px) and (max-width:520px){
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home score praise report me" "page page page page page"}
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}

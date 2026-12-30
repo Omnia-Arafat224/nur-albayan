@@ -794,6 +794,7 @@ function LiveOver({ role, link, startPage }: { role: "teacher" | "student"; link
   const [busy, setBusy] = useState(false);
   return (
     <main className="nb-live nb-live-none">
+      <LangSwitch />
       <section className="nb-card nb-live-over">
         <Icon name="flag" size={40} tone="lavender" />
         <h1 className="nb-live-title">{t("live.over")}</h1>

@@ -2,9 +2,9 @@
 
 import Link from "@/components/app/link";
 import { useT } from "@/components/app/app-data";
+import { Clay } from "@/components/book/clay";
 import { Icon } from "@/components/book/icon";
 import { Button } from "@/components/book/ui";
-import { pageScan } from "@/modules/book/page-image";
 import type { LessonListItem } from "@/modules/content/service";
 
 import { GoToPage, type Home } from "./home-parts";
@@ -23,13 +23,21 @@ export function HomeHero({ home, page, tag }: { home: Home; page?: LessonListIte
   const targetStage = stages.find((st) => st.units.some((u) => u.pages.includes(target)));
   const stagePages = targetStage?.units.flatMap((u) => u.pages) ?? [];
   const stageDone = stagePages.filter((p) => isDone(me, p.bookPage)).length;
-  const scan = pageScan(target.bookPage, true);
+  // The last word of the title in gold, as on the board; a title of one word (or one ending in a sign between
+  // brackets) stays white.
+  const gap = target.title.trim().endsWith(")") ? -1 : target.title.trim().lastIndexOf(" ");
   return (
     <section className="nb-hero-go nb-anim-rise" aria-labelledby="nb-hero-title">
       <div className="nb-hero-go-text">
         <span className="nb-hero-go-tag">{tag ?? t(started ? "home.goOnTag" : "home.startTag")}</span>
         <h2 id="nb-hero-title" className="nb-hero-go-title nb-book-text" lang="ar">
-          {target.title}
+          {gap < 0 ? (
+            target.title
+          ) : (
+            <>
+              {target.title.trim().slice(0, gap)} <em>{target.title.trim().slice(gap + 1)}</em>
+            </>
+          )}
         </h2>
         <span className="nb-hero-go-where">
           {t("home.where", {
@@ -58,7 +66,7 @@ export function HomeHero({ home, page, tag }: { home: Home; page?: LessonListIte
           </span>
         )}
         <span className="nb-row nb-wrap">
-          <Button kind="yellow" icon="forward" href={t.href(`/cards/${target.bookPage}`)} className="nb-w-auto">
+          <Button kind="yellow" icon="play" href={t.href(`/cards/${target.bookPage}`)} className="nb-w-auto">
             {started ? t("home.goOn") : t("home.start")}
           </Button>
           <Link href={t.href(`/cards/${target.bookPage}?view=page`)} className="nb-btn nb-hero-go-alt nb-w-auto">
@@ -67,13 +75,9 @@ export function HomeHero({ home, page, tag }: { home: Home; page?: LessonListIte
           </Link>
         </span>
       </div>
-      <span className="nb-hero-go-pic" aria-hidden="true">
-        {scan ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={scan} alt="" />
-        ) : (
-          <Icon name="book" size={72} />
-        )}
+      <span className="nb-hero-art" aria-hidden="true">
+        <span className="nb-hero-say">{t("home.heroSay", { page: t.num(target.bookPage) })}</span>
+        <Clay name="giraffe" width={220} />
       </span>
     </section>
   );
@@ -84,6 +88,9 @@ export function GoBar({ home }: { home: Home }) {
   const t = useT();
   return (
     <div className="nb-card nb-go-bar">
+      <span className="nb-go-icon" aria-hidden="true">
+        <Icon name="book" size={24} />
+      </span>
       <GoToPage lessons={home.lessons} wide />
       <ul className="nb-plain nb-legend" aria-label={t("home.legend")}>
         <li>

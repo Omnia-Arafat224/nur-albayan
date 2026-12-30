@@ -279,6 +279,15 @@ const parseFolded = (raw: string): number[] | null => {
 /** The units' colours in the book's order (the TeachHome board), for a unit whose data names none. */
 const UNIT_COLOURS = ["blue", "magenta", "teal", "purple", "red", "gold", "olive"].map((c) => `color.${c}`);
 
+/** A stage's place in the book: units are numbered and coloured among themselves; a stage of one page has its initial. */
+export function stageMark(stages: Home["stages"], position: number): { colour: string; unit: number | null } {
+  const units = stages.filter((st) => st.units.flatMap((u) => u.pages).length > 1);
+  const n = units.findIndex((st) => st.position === position);
+  const own = stages.find((st) => st.position === position)?.tagToken;
+  const alone = stages.findIndex((st) => st.position === position) % 2 ? "color.red" : "color.purple";
+  return { colour: own ?? (n < 0 ? alone : UNIT_COLOURS[n % UNIT_COLOURS.length]), unit: n < 0 ? null : n + 1 };
+}
+
 /**
  * The whole book as folding stage panels of page tiles: the teacher's home and a class student's. A stage of one
  * page (the introduction, the alphabet) is a tile on its own, with no panel to fold.

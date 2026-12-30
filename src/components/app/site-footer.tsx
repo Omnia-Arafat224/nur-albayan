@@ -23,6 +23,9 @@ export function SiteFooter() {
           {dua} <span className="nb-dua-by">— {credits.duaBy}</span>
         </p>
       )}
+      <Link href={t.href("/learn")} className="nb-foot-team">
+        {t("learn.link")}
+      </Link>
       <Link href={t.href("/credits")} className="nb-foot-team">
         {t("credits.title")}
       </Link>

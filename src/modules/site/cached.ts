@@ -4,7 +4,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 
 import { getDb } from "@/db/client";
 import { getCatalog } from "@/modules/catalog/service";
-import { getLesson, listLessons } from "@/modules/content/service";
+import { firstWords, getLesson, listLessons } from "@/modules/content/service";
 import { getLocales, getMessages } from "@/modules/i18n/service";
 import { settingsAt } from "@/modules/settings/service";
 import { getTheme, seededTokens, tokenValues } from "@/modules/theme/service";
@@ -43,6 +43,9 @@ export const cachedCatalog = kept("catalog", async (locale: string) => getCatalo
 export const cachedLessons = keptBook("lessons", async (locale: string) => listLessons(await getDb(), locale));
 export const cachedLesson = keptBook("lesson", async (page: number, locale: string) =>
   getLesson(await getDb(), page, locale),
+);
+export const cachedFirstWords = keptBook("first-words", async (pages: number[], each: number) =>
+  firstWords(await getDb(), pages, each),
 );
 export const cachedTheme = kept("theme", async () => getTheme(await getDb()));
 /** The theme's token values as pairs (a Map does not survive being kept). */

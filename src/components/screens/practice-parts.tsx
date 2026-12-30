@@ -51,8 +51,17 @@ export function PracticeBand({
   );
 }
 
-/** The three parts of the practice as cards, each with its count; `current` is the part on screen, if any. */
-export function PracticeLinks({ current, label }: { current?: WordsPart; label: string }) {
+/** The three parts of the practice as cards, each with its count; `current` is the part on screen, if any; `of` when
+ * a teacher or a parent reads them: they are the reader's words, not "mine". */
+export function PracticeLinks({
+  current,
+  label,
+  of = false,
+}: {
+  current?: WordsPart;
+  label: string;
+  of?: boolean;
+}) {
   const t = useT();
   const me = active(useDevice());
   const count = {
@@ -75,8 +84,8 @@ export function PracticeLinks({ current, label }: { current?: WordsPart; label: 
             <Clay name={p.pic} width={44} />
           </span>
           <span className="nb-practice-tab-text">
-            <b>{t(`words.tab${p.key}`)}</b>
-            <span>{t(`words.tab${p.key}Hint`)}</span>
+            <b>{t(of && p.part === "learned" ? "words.tabWordsOf" : `words.tab${p.key}`)}</b>
+            <span>{t(of && p.part === "learned" ? "words.tabWordsOfHint" : `words.tab${p.key}Hint`)}</span>
           </span>
           <span className="nb-practice-tab-n" data-part={p.part}>{t.num(count[p.part])}</span>
         </Link>

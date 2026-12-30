@@ -26,7 +26,7 @@ export function HomeworkFrame({ homework, children }: { homework: HomeworkOf; ch
   const t = useT();
   return (
     <>
-      <VisitHead home="/cards">
+      <VisitHead>
         {homework.teacher && <span className="nb-hw-from">{t("homework.from", { name: homework.teacher })}</span>}
       </VisitHead>
       {children}

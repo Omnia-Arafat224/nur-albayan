@@ -2019,7 +2019,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-page-tile-name{font-size:17px;font-weight:900}
 .nb-page-tile-badge{font-size:12px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--nb-color-surface);color:var(--nb-color-success);border:1.5px solid var(--nb-color-pill-green-line)}
 .nb-page-tile-here{background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);border-color:var(--nb-color-purple-deep)}
-.nb-page-tile-title{font-family:var(--nb-font-naskh);font-weight:700;font-size:16px;line-height:1.7;color:var(--nb-color-purple);overflow-wrap:break-word}
+.nb-page-tile-title{font-family:var(--nb-font-naskh);font-weight:700;font-size:16px;line-height:1.7;color:var(--nb-color-ink);overflow-wrap:break-word}
 .nb-page-tile-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
 .nb-page-tile-rule{padding:0 8px;border-radius:999px;background:var(--nb-color-pill-peach-fill);color:var(--nb-color-ink)}
 .nb-page-tile-stars{display:inline-flex;gap:1px}

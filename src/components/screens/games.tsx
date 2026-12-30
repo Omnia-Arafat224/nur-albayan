@@ -14,7 +14,7 @@ import { Icon } from "@/components/book/icon";
 import { Clay } from "@/components/book/clay";
 import { PageHead } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
-import { useStaffViewer, useTeacherViewer } from "@/components/staff/reader-chip";
+import { useParentViewer, useStaffViewer, useTeacherViewer } from "@/components/staff/reader-chip";
 import { GAME_TABS, gamePlay, gameTab, PLAYABLE, type GameTab } from "@/modules/games/screens";
 import { active, openMistakes } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
@@ -28,6 +28,7 @@ export function Games({ page }: { page: number | null }) {
   const staff = useStaffViewer();
   // A race belongs to a class, so it is offered to teachers only.
   const teaches = useTeacherViewer();
+  const parent = useParentViewer();
   const t = useT();
   const router = useRouter();
   const me = active(useDevice());
@@ -62,6 +63,8 @@ export function Games({ page }: { page: number | null }) {
       .sort((a, b) => Number(v === "word" && a.kind === "break") - Number(v === "word" && b.kind === "break"));
   const tabs = GAME_TABS.filter((v) => inTab(v).length > 0);
   const shown = tabs.includes(tab) ? tab : (tabs[0] ?? "word");
+  // A class is a teacher's word: a parent plays these with the family.
+  const play = (p: string) => (p === "read" && parent ? "games.play.family" : `games.play.${p}`);
   const card = (g: (typeof games)[number], i: number) => {
     const pal = g.fillTokenKey.split(".")[2];
     const ready = PLAYABLE.has(g.key) && (g.kind === "break" || source !== "");
@@ -72,7 +75,7 @@ export function Games({ page }: { page: number | null }) {
         </span>
         <span className="nb-game-words">
           <b>{g.name}</b>
-          <span>{t(ready ? `games.play.${gamePlay(g.key)}` : "games.soon")}</span>
+          <span>{t(ready ? play(gamePlay(g.key)) : "games.soon")}</span>
         </span>
       </>
     );
@@ -157,7 +160,7 @@ export function Games({ page }: { page: number | null }) {
           <Icon name="question" size={40} tone="pink" />
           <div className="nb-grow">
             <h2 className="nb-h3 nb-m0">{t("games.tourTitle")}</h2>
-            <p className="nb-muted nb-m0">{t("games.tourText", { n: t.num(4) })}</p>
+            <p className="nb-muted nb-m0">{t(parent ? "games.tourTextHome" : "games.tourText", { n: t.num(4) })}</p>
           </div>
           <button type="button" className="nb-btn nb-btn-soft nb-w-auto" onClick={() => startTour("games")}>
             {t("games.tourStart")}

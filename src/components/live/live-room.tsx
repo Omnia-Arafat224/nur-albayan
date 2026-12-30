@@ -209,7 +209,7 @@ function LiveHead({ view, link, scope, onScope }: { view: LiveView; link: LiveLi
         ))}
       </span>
       <div className="nb-live-bar">
-        <Brand href={view.role === "teacher" ? `/cards/${s.page}` : "/cards"} />
+        <Brand />
         <span className="nb-live-badge">
           <i aria-hidden="true" /> {t("live.badge")}
         </span>

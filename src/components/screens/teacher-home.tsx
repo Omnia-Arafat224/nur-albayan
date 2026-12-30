@@ -3,7 +3,7 @@
 import { WelcomeTour } from "@/components/app/tours";
 import { Avatar } from "@/components/app/header";
 import { useT } from "@/components/app/app-data";
-import { Dua } from "@/components/book/dua";
+import { SiteFooter } from "@/components/app/site-footer";
 import { Icon } from "@/components/book/icon";
 import { Tag } from "@/components/book/parts";
 import { Button } from "@/components/book/ui";
@@ -75,8 +75,8 @@ export function TeacherHome({ home, rulePages }: { home: Home; rulePages: number
 
       <ReviewBand home={home} />
       <BookLists home={home} rulePages={rulePages} />
-      {/* The dedication, once at the foot of the book's index rather than on every page. */}
-      <Dua />
+      {/* The dedication and our contacts, once at the foot of the book's index rather than on every page. */}
+      <SiteFooter />
       {/* A teacher's first visit: who to read with, the book, a lesson, the games and the dashboard. */}
       <WelcomeTour />
     </main>

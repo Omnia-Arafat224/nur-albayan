@@ -773,7 +773,18 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-numnav-input::placeholder{color:var(--nb-color-ink-muted);opacity:1}
 
 /* the dedication line at the top of every book page */
-.nb-dua{margin:0;align-self:stretch;text-align:center;font-weight:700;font-size:14px;line-height:1.7;padding:4px 14px;border-radius:14px;border:1.5px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-pill-lavender-fill);color:var(--nb-color-purple-deep)}
+.nb-dua{margin:0;text-align:center;font-weight:700;font-size:15px;line-height:1.8;color:var(--nb-color-ink)}
+/* The foot of the site: one line under a thin rule; on a phone its parts stand under one another. */
+.nb-foot{border-block-start:1px solid var(--nb-color-border);padding:12px 20px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
+.nb-page>.nb-foot{margin-block-start:28px}
+.nb-foot>*+*{display:flex;align-items:center}
+.nb-foot>*+*::before{content:"";width:5px;height:5px;margin-inline-end:14px;border-radius:50%;background:var(--nb-color-pill-lavender-line)}
+.nb-foot ul{gap:8px}
+.nb-foot ul::before{margin-inline-end:6px}
+.nb-foot-team{min-height:44px;color:var(--nb-color-purple-deep);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.nb-foot li a{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--nb-color-action-soft)}
+.nb-foot li a:hover{background:var(--nb-color-pill-lavender-fill)}
+@media (max-width:760px){.nb-foot{flex-direction:column}.nb-foot>*+*::before{display:none}}
 /* Confetti after a right answer (src/components/book/celebrate.tsx): pieces start at the card's centre. */
 .nb-confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .nb-confetti-bit{position:absolute;left:50%;top:45%;display:block}
@@ -1125,9 +1136,7 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 [data-group="review"] .nb-credit-link span:last-child{display:none}
 .nb-credit-method{display:grid;gap:10px;line-height:1.8}
 /* The dua's author and the link to the team page, under the dua. */
-.nb-cards-home>.nb-dua{margin-block-start:28px}
-.nb-dua-by{display:block;font-size:.92em;margin-top:2px}
-.nb-dua-by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.nb-dua-by{color:var(--nb-color-ink-muted);font-weight:500;white-space:nowrap}
 .nb-game-switches{margin-top:8px}
 /* Farida, the cheering friend: a card at the bottom corner, above everything, that closes on a tap. */
 .nb-farida{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:flex-end;gap:10px;max-width:min(420px,calc(100vw - 32px));padding:0;background:none;border:0;font:inherit;color:var(--nb-color-ink);cursor:pointer;text-align:start}
@@ -3059,13 +3068,12 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 .nb-visit-link:hover{background:var(--nb-color-pill-lavender-fill)}
 .nb-btn.nb-visit-in{width:auto;flex:none;min-height:44px;border-radius:999px;padding-inline:22px;font-size:16px;white-space:nowrap}
 .nb-land{flex:1;width:100%;max-width:1180px;gap:28px;padding-block-start:20px}
-.nb-land>.nb-dua{margin-block-start:auto;align-self:center}
 
 .nb-verse{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;isolation:isolate;text-align:center;padding-block:8px}
 .nb-verse::before{content:"";position:absolute;z-index:-1;inset-block:0;inset-inline:0;margin:auto;max-width:720px;height:170px;background:radial-gradient(closest-side,var(--glow),transparent)}
 .nb-verse blockquote{margin:0;font-family:var(--verse),var(--nb-font-quran);font-size:clamp(26px,7vw,44px);line-height:1.9;color:var(--nb-color-ink);text-wrap:balance}
 .nb-verse blockquote[data-long]{font-size:clamp(20px,5.4vw,30px);line-height:2.1}
-.nb-verse figcaption{font-size:14px;font-weight:700;color:var(--nb-color-ink-muted)}
+.nb-verse figcaption{margin-block-start:10px;font-size:14px;font-weight:700;color:var(--nb-color-ink-muted)}
 
 .nb-land-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);align-items:center;gap:32px}
 .nb-land-text{display:flex;flex-direction:column;align-items:flex-start;gap:16px;font-size:18px;line-height:1.8}

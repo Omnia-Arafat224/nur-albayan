@@ -1928,8 +1928,8 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 
 /* ---------- redesign: the dashboard frame and the shared parts in src/components/book/ui.tsx ---------- */
 /* Teacher, parent and admin areas: a cream header box, a cream side menu and a white page box, the same border and corners. */
-.nb-frame>.nb-header.nb-hd{margin:12px 12px 0;border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);background:var(--nb-color-note);top:12px}
-.nb-frame .nb-sidenav{background:var(--nb-color-note);border-width:1.5px;box-shadow:none}
+.nb-frame>.nb-header.nb-hd{margin:12px 12px 0;border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);background:var(--nb-color-surface);top:12px}
+.nb-frame .nb-sidenav{background:var(--nb-color-surface);border-width:1.5px;box-shadow:none}
 .nb-frame .nb-dash>.nb-col-main{background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);box-shadow:var(--nb-shadow-lift);padding:24px;box-sizing:border-box}
 .nb-frame .nb-table thead th{position:sticky;top:calc(var(--nb-header-h,0px) + 12px);z-index:1;background:var(--nb-color-surface);padding-block:8px}
 @container nb (max-width: 640px){
@@ -3516,7 +3516,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-cert-feast{position:absolute;z-index:2;inset-block-end:calc(12*var(--u));inset-inline:0;margin:0 auto;width:fit-content;max-width:60%;padding:0 calc(16*var(--u));border-radius:999px;background:var(--season-chip);color:var(--season-chip-ink);font-weight:900;font-size:calc(17*var(--u));line-height:1.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* The live lesson (Live* boards): its own bar, the activity tabs, the stage and the class beside it. */
 .nb-live{min-height:100vh;background:var(--nb-color-page,var(--nb-color-paper));display:flex;flex-direction:column}
-.nb-live-head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--nb-color-paper) 35%,var(--nb-color-surface));border-bottom:1px solid var(--nb-color-border)}
+.nb-live-head{position:sticky;top:0;z-index:20;background:var(--nb-color-surface);border-bottom:1px solid var(--nb-color-border)}
 .nb-live-head .nb-visit-strip{display:flex;height:4px}.nb-live-head .nb-visit-strip i{flex:1}
 .nb-live-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:10px clamp(12px,3vw,28px)}
 .nb-live-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--nb-color-pill-pink-fill);color:var(--nb-color-red-text);font-weight:800;font-size:14px}

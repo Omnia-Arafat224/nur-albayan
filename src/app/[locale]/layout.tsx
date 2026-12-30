@@ -19,6 +19,7 @@ import { FloatAway } from "@/components/app/float-away";
 import { FitText } from "@/components/book/fit-text";
 import { DEVICE_KEY } from "@/modules/progress/keys";
 import { seasonBoot, seasonDays } from "@/modules/season";
+import { siteUrl } from "@/modules/site/seo";
 import { getDb } from "@/db/client";
 import { feedbackMessages } from "@/db/schema";
 import {
@@ -56,6 +57,9 @@ export async function generateMetadata(props: LayoutProps<"/[locale]">): Promise
     // Each page names itself; the site's name follows, so the reader hears where they are first.
     title: { default: messages.app?.["brand.name"] ?? "", template: `%s · ${messages.app?.["brand.name"] ?? ""}` },
     description: messages.app?.["brand.tagline"],
+    metadataBase: siteUrl(),
+    // Out of search unless a page asks in (openMeta): what is a reader's own, a teacher's or an administrator's.
+    robots: { index: false, follow: true },
     icons: { apple: "/app-icon/apple-180.png" },
     appleWebApp: { capable: true, title: messages.app?.["brand.name"] },
   };

@@ -3,8 +3,16 @@ import { redirect } from "next/navigation";
 import { VisitorPage } from "@/components/screens/visitor-page";
 import { getDb } from "@/db/client";
 import { getViewer } from "@/modules/auth/viewer";
+import { pageText } from "@/modules/i18n/title";
 import { NO_READER } from "@/modules/progress/local";
 import { DEVICE_KEY } from "@/modules/progress/keys";
+import { openMeta, siteFacts } from "@/modules/site/seo";
+
+export async function generateMetadata(props: PageProps<"/[locale]">) {
+  const { locale } = await props.params;
+  const [title, description] = [await pageText(locale, "seo.home.title"), await pageText(locale, "seo.home.text")];
+  return openMeta({ locale, path: "", title, description, whole: true });
+}
 
 /**
  * The site's front page, for someone who is new here. Whoever is signed in goes straight to the book's pages, and so
@@ -18,6 +26,7 @@ export default async function Page(props: PageProps<"/[locale]">) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: boot }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: await siteFacts(locale) }} />
       <VisitorPage />
     </>
   );

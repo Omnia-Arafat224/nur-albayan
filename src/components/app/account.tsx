@@ -99,6 +99,16 @@ export function useMe() {
   return { me, ready, reload: () => setTick((n) => n + 1) };
 }
 
+/** Someone new: no account and no reader on this device. True until known otherwise, as the server draws the page. */
+export function useNewcomer() {
+  const { me } = useMe();
+  const none = useDevice().profiles.length === 0;
+  return none && !me?.viewer && !me?.student && !lastStaff();
+}
+
+/** The pages about the site itself, which a newcomer opens from the front page: they get its light header. */
+export const ABOUT = /^\/[^/]+\/(?:credits|guide)(?:\/|$)/;
+
 /** Which door someone came in by: a new account made at the student's or the parent's is theirs, any other a teacher's. */
 export type As = "student" | "teacher" | "parent";
 

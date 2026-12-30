@@ -4,14 +4,22 @@ import { CardsLesson } from "@/components/screens/cards-lesson";
 import { pageParam } from "@/lib/api";
 import { cardAudioFor } from "@/modules/content/card-audio";
 import { ruleSlides } from "@/modules/content/rules";
-import { pageTitle } from "@/modules/i18n/title";
+import { pageText, pageTitle } from "@/modules/i18n/title";
 import { cachedLesson, cachedLessons } from "@/modules/site/cached";
+import { openMeta } from "@/modules/site/seo";
 
 export async function generateMetadata(props: PageProps<"/[locale]/cards/[page]">) {
   const { locale, page } = await props.params;
   const n = pageParam.safeParse(page);
   const lesson = n.success ? (await cachedLessons(locale)).find((l) => l.bookPage === n.data) : undefined;
-  return pageTitle(locale, "lesson.pageTag", { page: n.success ? n.data : page }, lesson?.title);
+  if (!lesson) return pageTitle(locale, "lesson.pageTag", { page });
+  const said = { page: lesson.bookPage, title: lesson.title };
+  return openMeta({
+    locale,
+    path: `/cards/${lesson.bookPage}`,
+    title: `${await pageText(locale, "lesson.pageTag", said)} · ${lesson.title}`,
+    description: await pageText(locale, "seo.page.text", said),
+  });
 }
 
 /** One page of the book: its menu, the full page, its rules and the challenge card by card. */

@@ -5,17 +5,25 @@ import { describe, expect, it } from "vitest";
 
 import { loadSeed } from "@/db/seed/files";
 
-import { CHARACTERS, characterOf, DEFAULT_CHARACTER } from "./characters";
+import { avatarImage, PEOPLE_AVATARS } from "./avatars";
+import { characterImage, CHARACTERS, characterOf, DEFAULT_CHARACTER } from "./characters";
 
 const seed = loadSeed();
 const MOMENTS = ["streak", "page", "level", "next"];
 
 describe("reading friends", () => {
-  it("has a picture for each friend, and a safe one: no scripts or outside links", () => {
-    for (const c of CHARACTERS) {
-      const file = join(process.cwd(), "public", "characters", `${c.key}.svg`);
-      expect(existsSync(file), c.key).toBe(true);
-      expect(readFileSync(file, "utf8")).not.toMatch(/<script|\son\w+=|href=/i);
+  it("has a small WebP picture for each friend and each person avatar", () => {
+    const { children, parents, teachers } = PEOPLE_AVATARS;
+    const pictures = [
+      ...CHARACTERS.map((c) => characterImage(c.key)),
+      ...[...children, ...parents, ...teachers].map(avatarImage),
+    ];
+    for (const path of pictures) {
+      const file = join(process.cwd(), "public", path);
+      expect(existsSync(file), path).toBe(true);
+      const bytes = readFileSync(file);
+      expect(bytes.toString("latin1", 8, 12), path).toBe("WEBP");
+      expect(bytes.length, path).toBeLessThan(40_000);
     }
   });
 

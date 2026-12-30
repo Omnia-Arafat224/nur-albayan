@@ -10,12 +10,9 @@ import { Brand } from "./header";
  * colours, its name, the language button, and what the page adds.
  */
 export function VisitHead({
-  home,
   start,
   children,
 }: {
-  /** Where the book's name leads. */
-  home: string;
   start?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -27,7 +24,7 @@ export function VisitHead({
         ))}
       </span>
       <div className="nb-visit-bar">
-        <Brand href={home} />
+        <Brand />
         {start}
         <LangSwitch className="nb-visit-link" />
         {children}

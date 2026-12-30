@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { Entry, type EntryProps, type EntryStep } from "@/components/app/entry";
+import { SEASON_PIC, useGreeting, useSeason } from "@/components/app/season";
 import { VisitHead } from "@/components/app/visit-head";
 import Link from "@/components/app/link";
 import { Clay, type ClayName } from "@/components/book/clay";
@@ -23,7 +24,7 @@ export function Landing({
   open = null,
   stay,
   verse,
-  greeter,
+  greeter: visitor,
   ...entry
 }: EntryProps & {
   /** The window open when the page arrives (the sign-in address). */
@@ -37,6 +38,9 @@ export function Landing({
   const { locale, lessons } = useApp();
   const t = useT();
   const router = useRouter();
+  const season = useSeason();
+  const greeting = useGreeting(season);
+  const greeter = (season && SEASON_PIC[season]) || visitor;
   const [step, setStep] = useState<EntryStep | null>(open);
   // The windows are drawn over the document, so one that is open from the start waits for the browser.
   const here = useSyncExternalStore(noChange, () => true, () => false);
@@ -118,7 +122,9 @@ export function Landing({
                 </span>
               ))}
             <span className="nb-land-greeter">
-              <span className="nb-land-hello">{t("landing.hello")}</span>
+              <span className="nb-land-hello" {...greeting?.mark}>
+                {greeting?.hello ?? t("landing.hello")}
+              </span>
               <Clay name={greeter} width={170} />
             </span>
           </div>

@@ -2365,6 +2365,27 @@
     "moment.nextBadge": "Next: {name}",
     "moment.left": "{n} to go",
     "moment.forStudent": "A new badge: {name}",
-    "moment.theirBadges": "All badges"
+    "moment.theirBadges": "All badges",
+    "season.ramadan.greeting": "Ramadan Kareem",
+    "season.ramadan.hello": "Ramadan Kareem!",
+    "season.fitr.greeting": "Eid Mubarak",
+    "season.fitr.hello": "Happy Eid!",
+    "season.adha.greeting": "Eid al-Adha Mubarak",
+    "season.adha.hello": "Eid Mubarak!",
+    "setting.group.season": "Special days",
+    "setting.season.ramadan": "Ramadan decoration",
+    "setting.season.fitr": "Eid al-Fitr decoration (3 days)",
+    "setting.season.adha": "Eid al-Adha decoration (4 days)",
+    "setting.season.ramadanGreeting": "Ramadan greeting",
+    "setting.season.fitrGreeting": "Eid al-Fitr greeting",
+    "setting.season.adhaGreeting": "Eid al-Adha greeting",
+    "setting.season.ramadanGreetingIntro": "Leave it empty to show \"Ramadan Kareem\".",
+    "setting.season.fitrGreetingIntro": "Leave it empty to show \"Eid Mubarak\".",
+    "setting.season.adhaGreetingIntro": "Leave it empty to show \"Eid al-Adha Mubarak\".",
+    "setting.season.shift": "New moon: days earlier or later",
+    "admin.seasonIntro": "The decoration shows by itself on its days by the Hijri calendar, then leaves. To see it now, open it in a new page; nobody else sees it.",
+    "admin.seasonPreview.ramadan": "Preview Ramadan",
+    "admin.seasonPreview.fitr": "Preview Eid al-Fitr",
+    "admin.seasonPreview.adha": "Preview Eid al-Adha"
   }
 }

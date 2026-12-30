@@ -197,6 +197,7 @@ The **My practice** page has three parts:
 - **A level is a skill, not points:** a student reaches a new level each time they complete a unit of the book (read all its pages), from "Little explorer" to "Crown of Nur Al-Bayan". If a student asks why their level did not rise with all their points, it is because their unit is not finished yet.
 - **Badges:** First step, Ten pages, Five golden pages, No hard words (twenty words mastered from the box), and Peak reached (on the Ascension Ladder).
 - **A new badge, a finished unit:** coloured ribbons fall and a window shows what the reader achieved and what comes next. When you read with a student from your account, the badge shows as a small notice that leaves by itself.
+- **Special days:** in Ramadan and on the days of the two Eids the site wears a decoration at the top of its pages and a greeting, and a certificate printed on those days carries it too. It comes and goes by itself, and stays out of the cards and the games.
 - **Certificates:** each stage has a completion certificate with the student's name, to print and give to the family. Pick one of four designs before printing: ornate corners, laurel wreath, ribbon medal or playful.
 - **The student's page:** level, badges, album and practice in one place, under the student's name in the menu. **Name and picture** there changes their name, picture, colour and reading friend; **Levels and certificates** opens the rest.
 - Your settings can hide points from a student who finds the competition stressful.

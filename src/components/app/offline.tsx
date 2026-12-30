@@ -47,7 +47,8 @@ export function OfflineSupport() {
   );
 }
 
-const SAVED_KEY = "nur-albayan.offline-saved";
+/** Goes up with VERSION in public/sw.js, which clears what was saved: the book is then offered to be saved again. */
+const SAVED_KEY = "nur-albayan.offline-saved.2";
 
 /** The pages and book data a learner needs offline, in this locale. */
 function bookUrls(locale: string, pages: number[]) {

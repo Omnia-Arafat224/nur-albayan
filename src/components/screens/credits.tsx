@@ -8,19 +8,55 @@ import { Tag, PageHead } from "@/components/book/parts";
 
 import credits from "../../../seed/credits.json";
 
+/** The icon of each way to reach someone; a number opens WhatsApp, an address opens a new mail. */
+const CONTACT_ICON: Record<string, string> = {
+  whatsapp: "whatsapp",
+  email: "mail",
+  telegram: "telegram",
+  github: "github",
+  linkedin: "linkedin",
+};
+
 /** The colours behind the first letters, in turn; white reads on each of them. */
 const COLOURS = ["color.danger", "color.blue", "color.teal.deep", "color.purple.deep"];
 
 /**
- * The team and review board (seed/credits.json, from the original site's credits page). The people and
- * their descriptions are Arabic in every language; only the headings are translated.
+ * The team and review board (seed/credits.json). Each text is Arabic with its English beside it; a language with
+ * neither shows the Arabic.
  */
 type Contact = { kind: string; label: string; href: string };
-type Person = { role: string; name: string; letter?: string; about: string; affiliation?: string; dua?: string; contacts?: Contact[] };
+type Words = { role: string; name: string; letter?: string; about: string; affiliation?: string; dua?: string };
+type Person = Words & { en: Words; contacts?: Contact[] };
+
+function Contacts({ of, name }: { of: Contact[]; name: string }) {
+  const t = useT();
+  return (
+    <ul className="nb-plain nb-credit-contacts">
+      {of.map((c) => (
+        <li key={c.href}>
+          <a
+            href={c.href}
+            className="nb-credit-link nb-tr-press"
+            title={c.label}
+            aria-label={`${t(`credits.contact.${c.kind}`)}: ${name}, ${c.label}`}
+            target={c.href.startsWith("http") ? "_blank" : undefined}
+            rel="noreferrer"
+          >
+            <Icon name={CONTACT_ICON[c.kind]} size={22} />
+            <span>{t(`credits.contact.${c.kind}`)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function Credits() {
   const { locale } = useApp();
   const t = useT();
+  const english = locale.code === "en";
+  const say = <T extends object>(x: T & { en: T }): T => (english ? x.en : x);
+  const words = { dir: english ? "ltr" : "rtl", lang: english ? "en" : "ar" };
   return (
     <main className="nb-page nb-credits">
       <PageHead title={t("credits.title")} intro={t("credits.intro")}>
@@ -35,67 +71,58 @@ export function Credits() {
       {credits.groups.map((g) => (
         <section key={g.key} id={`nb-credits-${g.key}`} className="nb-card nb-anim-rise nb-jump-to">
           <h2 className="nb-h2">{t(`credits.group.${g.key}`)}</h2>
-          <p className="nb-muted" dir="rtl" lang="ar">
-            {g.intro}
+          <p className="nb-muted nb-credits-intro" {...words}>
+            {say<{ intro: string }>(g).intro}
           </p>
-          <ul className="nb-plain nb-credits-grid">
-            {(g.people as Person[]).map((p, i) => (
-              <li key={p.name} className="nb-credit" dir="rtl" lang="ar">
-                <div className="nb-credit-head">
-                  <span
-                    className="nb-credit-letter"
-                    aria-hidden="true"
-                    style={{ background: tokenVar(COLOURS[i % COLOURS.length]) }}
-                  >
-                    {p.letter ?? initialOf(p.name)}
-                  </span>
-                  <span className="nb-credit-who">
-                    <Tag palette={g.key === "team" ? "lime" : "sky"}>{p.role}</Tag>
-                    <h3 className="nb-credit-name">{p.name}</h3>
-                  </span>
-                </div>
-                {p.affiliation && <p className="nb-muted nb-small nb-m0">{p.affiliation}</p>}
-                <details className="nb-credit-more">
-                  <summary lang={locale.code} dir={locale.dir}>
-                    {t("credits.more")}
-                  </summary>
-                  <p className="nb-muted nb-m0">{p.about}</p>
-                </details>
-                {p.dua && <p className="nb-dua">{p.dua}</p>}
-                {p.contacts && (
-                  <ul className="nb-plain nb-credit-contacts">
-                    {p.contacts.map((c) => (
-                      <li key={c.href}>
-                        <bdi className="nb-muted">{t(`credits.contact.${c.kind}`)}</bdi>{" "}
-                        <a
-                          href={c.href}
-                          dir="ltr"
-                          target={c.href.startsWith("http") ? "_blank" : undefined}
-                          rel="noreferrer"
-                        >
-                          {c.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+          <ul className="nb-plain nb-credits-grid" data-group={g.key} {...words}>
+            {(g.people as Person[]).map((person, i) => {
+              const p = say<Words>(person);
+              const team = g.key === "team";
+              return (
+                <li key={p.name} className="nb-credit">
+                  <div className="nb-credit-head">
+                    <span
+                      className="nb-credit-letter"
+                      aria-hidden="true"
+                      style={team ? { background: tokenVar(COLOURS[i % COLOURS.length]) } : undefined}
+                    >
+                      {p.letter ?? initialOf(p.name)}
+                    </span>
+                    <span className="nb-credit-who">
+                      {team && <Tag palette="lime">{p.role}</Tag>}
+                      <h3 className="nb-credit-name">{p.name}</h3>
+                      {!team && <span className="nb-credit-role">{p.affiliation ?? p.role}</span>}
+                    </span>
+                  </div>
+                  {person.contacts && <Contacts of={person.contacts} name={p.name} />}
+                  <details className="nb-credit-more">
+                    <summary lang={locale.code} dir={locale.dir}>
+                      {t("credits.more")}
+                    </summary>
+                    <p className="nb-credit-about">{p.about}</p>
+                  </details>
+                  {p.dua && <p className="nb-credit-dua">{p.dua}</p>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
       <section id="nb-credits-method" className="nb-card nb-anim-rise nb-jump-to">
         <h2 className="nb-h2">{t("credits.group.method")}</h2>
-        <ul className="nb-plain nb-credit-method" dir="rtl" lang="ar">
-          {credits.method.map((m) => (
-            <li key={m.lead}>
-              <Icon name="check" size={20} tone="lime" /> <b>{m.lead}</b> {m.text}
-            </li>
-          ))}
+        <ul className="nb-plain nb-credit-method" {...words}>
+          {credits.method.map((m) => {
+            const { lead, text } = say<{ lead: string; text: string }>(m);
+            return (
+              <li key={lead}>
+                <Icon name="check" size={20} tone="lime" /> <b>{lead}</b> {text}
+              </li>
+            );
+          })}
         </ul>
       </section>
-      <p className="nb-muted nb-center nb-small" dir="rtl" lang="ar">
-        {credits.footer}
+      <p className="nb-muted nb-center nb-small" {...words}>
+        {say<{ footer: string }>(credits).footer}
       </p>
     </main>
   );

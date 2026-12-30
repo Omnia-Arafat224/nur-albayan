@@ -195,7 +195,8 @@ Keep it so: ask for one combined query rather than several, and never read lists
 `public/sw.js` keeps built files, and the learner pages, page scans and public book data that were opened. "Save the book on
 this device" adds every lesson and the game screens, but not the scans. Card recordings and `public/nur-bayan` are not kept by
 the worker; without that package, the site's own drawing of the words shows. Sign-in, dashboards and personal answers are never stored. Progress is saved to the
-account once the connection returns.
+account once the connection returns. When what devices kept must go (a new look, for one), raise `VERSION` there and
+`SAVED_KEY` in `offline.tsx` together: the old copies are deleted at the next visit, and the book is offered to be saved again.
 
 ## 9. Working rules
 

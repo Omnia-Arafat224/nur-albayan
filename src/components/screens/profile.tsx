@@ -29,6 +29,9 @@ import { LevelPanel, Medals } from "./achievements";
 import { PracticeLinks } from "./practice-parts";
 import { QuickSettings } from "./settings";
 
+/** The readers shown before "All readers": more than this and a shared device's page starts with a wall of names. */
+const READERS_SHOWN = 3;
+
 /**
  * The reader's own page, as on the Profile board: who is reading, their level, medals and practice, and on the side
  * the account and the settings used most. The reader's name, picture and friend are changed on its second page.
@@ -40,6 +43,12 @@ export function Profile() {
   const device = useDevice();
   const me = active(device);
   const staff = useStaffViewer();
+  const [allReaders, setAllReaders] = useState(false);
+  // The one reading now is always among those shown; one name over the limit is shown rather than hidden behind a button.
+  const many = device.profiles.length > READERS_SHOWN + 1;
+  const first = device.profiles.slice(0, READERS_SHOWN);
+  const few = me && !first.some((p) => p.id === me.id) ? [me, ...first.slice(0, -1)] : first;
+  const readers = many && !allReaders ? few : device.profiles;
   const { me: account } = useMe();
   const inAccount = Boolean(account?.viewer && me?.link && account.student?.id === me.link.studentId);
   const levelNo = (p: LocalProfile) => skillLevelOf(unitsOf(lessons, p)).current.position;
@@ -71,7 +80,7 @@ export function Profile() {
           <h1 className="nb-h1 nb-m0" id="nb-readers-title">
             {t("profile.who")}
           </h1>
-          {device.profiles.map((p) => (
+          {readers.map((p) => (
             <button
               key={p.id}
               type="button"
@@ -87,6 +96,16 @@ export function Profile() {
               </span>
             </button>
           ))}
+          {many && (
+            <button
+              type="button"
+              className="nb-btn nb-btn-quiet nb-w-auto"
+              aria-expanded={allReaders}
+              onClick={() => setAllReaders(!allReaders)}
+            >
+              {allReaders ? t("profile.fewer") : t("profile.all", { n: t.num(device.profiles.length) })}
+            </button>
+          )}
           <button type="button" className="nb-reader nb-reader-add nb-tr-press" onClick={add}>
             + {t("profile.add")}
           </button>

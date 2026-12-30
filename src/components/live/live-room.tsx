@@ -534,7 +534,7 @@ function GameStage({ ctx }: { ctx: StageCtx }) {
   return (
     <div className="nb-live-game">
       <h2 className="nb-live-title">
-        <Icon name={GAME_ICON[g.key]} size={26} /> {t(`live.game.${g.key}`)} ·{" "}
+        <Icon name={GAME_ICON[g.key]} size={26} /> {t(`live.game.${g.key}`)}
         <span className="nb-muted">{teacher ? t("live.gameOn") : mine ? t("live.gameYours") : t("live.gameGo")}</span>
       </h2>
       {g.now ? (

@@ -215,7 +215,7 @@ export function PageTile({
       </span>
       {done && (
         <span className="nb-page-tile-seal" aria-hidden="true">
-          <Icon name="check" size={22} colours={{ fill: "color.success", line: "color.surface" }} />
+          <Icon name="check" size={22} colours={{ fill: "color.success", line: "color.success", accent: "color.surface" }} />
         </span>
       )}
       <span className="nb-page-tile-text">

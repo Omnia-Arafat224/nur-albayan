@@ -66,7 +66,6 @@ function AboutHead() {
   const t = useT();
   return (
     <VisitHead
-      home="/"
       start={
         <Link href={t.href("/guide")} className="nb-visit-link">
           {t("entry.guide")}
@@ -341,13 +340,14 @@ function AccountMenu({
   );
 }
 
-/** The book's name and logo, linking home. */
+/** The front page, also for someone the site knows: without the mark it would send them on to the book's pages. */
+const HOME = "/?home=1";
+
+/** The book's name and logo, leading to the front page from everywhere. */
 export function Brand({
-  href = "/cards",
   className,
   tag,
 }: {
-  href?: string;
   className?: string;
   /** Whose view of the site this is, beside the name (a teacher's, an admin's). */
   tag?: string;
@@ -355,7 +355,7 @@ export function Brand({
   const t = useT();
   return (
     <Link
-      href={t.href(href)}
+      href={t.href(HOME)}
       className={`nb-hd-brand${className ? ` ${className}` : ""}`}
     >
       <span className="nb-hd-logo">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
+import { useMe, useNewcomer } from "@/components/app/account";
 import { Entry, type EntryProps, type EntryStep } from "@/components/app/entry";
 import { SEASON_PIC, useGreeting, useSeason } from "@/components/app/season";
 import { VisitHead } from "@/components/app/visit-head";
@@ -23,14 +24,17 @@ import { VERSE_FONT, VERSES } from "@/modules/site/verses";
 export function Landing({
   open = null,
   stay,
+  known = false,
   verse,
   greeter: visitor,
   ...entry
 }: EntryProps & {
   /** The window open when the page arrives (the sign-in address). */
   open?: EntryStep | null;
-  /** Stay here even when this device has a reader: they came to sign in. */
+  /** Stay here even when this device has a reader: they came to sign in, or by the logo. */
   stay?: boolean;
+  /** Someone signed in, as the server knows: they go on reading, with no way in to pick. */
+  known?: boolean;
   /** This visit's verse, by its place in the list. */
   verse: number;
   greeter: ClayName;
@@ -38,6 +42,9 @@ export function Landing({
   const { locale, lessons } = useApp();
   const t = useT();
   const router = useRouter();
+  const newcomer = useNewcomer() && !known;
+  const { me } = useMe();
+  const signedIn = known || !!me?.student;
   const season = useSeason();
   const greeting = useGreeting(season);
   const greeter = (season && SEASON_PIC[season]) || visitor;
@@ -64,16 +71,17 @@ export function Landing({
     <div className="nb-visit">
       {VERSE_FONT.url && <link rel="stylesheet" href={VERSE_FONT.url} precedence="default" />}
       <VisitHead
-        home="/"
         start={
           <Link href={t.href("/guide")} className="nb-visit-link">
             {t("entry.guide")}
           </Link>
         }
       >
-        <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
-          {t("signIn.title")}
-        </Button>
+        {!signedIn && (
+          <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
+            {t("signIn.title")}
+          </Button>
+        )}
       </VisitHead>
       <main className="nb-page nb-land">
         <VerseBand at={verse} />
@@ -86,12 +94,20 @@ export function Landing({
             </h1>
             <p className="nb-m0">{t("landing.text")}</p>
             <div className="nb-land-do">
-              <Button kind="yellow" icon="play" onClick={(e) => start("who", e)}>
-                {t("landing.start")}
-              </Button>
-              <Button kind="soft" onClick={(e) => start("level", e)}>
-                {t("placement.title")}
-              </Button>
+              {newcomer ? (
+                <>
+                  <Button kind="yellow" icon="play" onClick={(e) => start("who", e)}>
+                    {t("landing.start")}
+                  </Button>
+                  <Button kind="soft" onClick={(e) => start("level", e)}>
+                    {t("placement.title")}
+                  </Button>
+                </>
+              ) : (
+                <Button kind="yellow" icon="play" href={t.href("/cards")}>
+                  {t("home.goOn")}
+                </Button>
+              )}
             </div>
           </div>
           <div className="nb-land-art" aria-hidden="true">

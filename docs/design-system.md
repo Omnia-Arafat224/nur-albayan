@@ -161,6 +161,8 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Games** (Games board): the page's words in a `Select` beside the title, three `Tabs` (word, break and movement games) and a card per game: its small clay scene (seed/game-scenes.json, drawn by `GameScene`; it moves on hover and focus, never with less motion), its name and how it is played.
 - **The reader's page** (Profile board, «إنجازاتي»): who is reading as chips, the purple level panel (`LevelPanel`: the ring to the next level round the star count, three figures, the giraffe), the badges as medals (`Medals`), links to the album and letter shapes, the three practice cards (`PracticeLinks`), and on the side `SaveCard` and `QuickSettings`. The name and picture (?part=edit) and all the settings (?part=settings) are pages behind it with a square back button. `/badges` shows the same panel and medals, then every level, the certificates and the records.
 - **Certificate** (Certificate board): one A4 sheet lying down whose sizes are all in `--u` (a thousandth of its width), so it shrinks whole on a phone and prints the same; it never re-arranges. Paper that keeps the day colours at night, a purple double frame and a gold star; four looks to pick (corners, laurel, ribbon, playful) and confetti once.
+- **The logo** leads to the front page from every bar (`Brand`, `/?home=1`). Opened by its plain address, that page sends
+  whoever the site knows on to the book's pages; by the logo it stays, with "Go on reading" in place of "Start here".
 - **Front page** (Landing board): one verse, picked anew at each load from seed/verses.json (set in Amiri Quran, checked by the
   review board), the two calls, and the stack of cards with an animal picked for the visit. **The way in** (components/app/entry)
   is a chain of `Dialog`s over it: who are you, how do you read, class code then PIN keys, name and avatar, where to save, sign in.
@@ -168,7 +170,7 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Guide** (Guide board): `Tabs` for the teacher, student and parent, `SearchField` over everyone's questions
   (seed/guide/questions.json, both languages in one entry), and the whole teacher guide under the teacher's tab. **Team page**
   (Credits board): jump links, a letter tile and "read more" for each person.
-- **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning. Pointing at the card a picture belongs to, touching it or reaching it with the keyboard makes the picture smile and hop once (the smiling face is `#ok` of the same file, made by scripts/clay-smiles.mjs); reduced motion keeps the smile alone, and a certificate stays still. Cards rise a little under the pointer (the end of book.css).
+- **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning. Pointing at a picture or touching it makes that picture alone smile and hop once, and so does reaching its button or link with the keyboard (the smiling face is `#ok` of the same file, made by scripts/clay-smiles.mjs); reduced motion keeps the smile alone, and a certificate stays still. Cards rise a little under the pointer (the end of book.css).
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 
 ## 9. How the site carries it

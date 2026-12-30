@@ -23,10 +23,10 @@ export function Words({ part }: { part: WordsPart }) {
       <PageHead
         bare
         title={of ? t("words.practiceTitleOf", { name: of }) : t("words.practiceTitle")}
-        intro={t("words.practiceIntro")}
+        intro={of ? t("words.practiceIntroOf", { name: of }) : t("words.practiceIntro")}
         back={{ href: t.href("/cards"), label: t("nav.cards") }}
       />
-      <PracticeLinks current={part} label={t("words.show")} />
+      <PracticeLinks current={part} label={t("words.show")} of={!!of} />
     </>
   );
   if (part === "learned") return <Album top={top} />;

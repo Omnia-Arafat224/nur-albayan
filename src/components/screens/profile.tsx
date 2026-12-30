@@ -126,7 +126,7 @@ export function Profile() {
               />
             )}
           </div>
-          <PracticeLinks label={t("words.practiceTitle")} />
+          <PracticeLinks label={t("words.practiceTitle")} of={staff} />
         </div>
         <aside className="nb-col-side" aria-label={t("profile.side")}>
           {/* A teacher signs out, and sets a student's settings, in their dashboard. */}

@@ -46,10 +46,10 @@ const SMILES = new Set<ClayName>([
   "who-parents",
 ]);
 
-/** What a picture belongs to: pointing at any of it wakes the picture. A certificate stays still. */
-const HOST = "a,button,label,li,article,section,.nb-card";
-
-/** A clay picture. It smiles and hops once when its card is pointed at, touched or reached with the keyboard. */
+/**
+ * A clay picture. It smiles and hops once when it is itself pointed at or touched (each picture alone), or when the
+ * button or link it is in is reached with the keyboard. On a certificate it stays still.
+ */
 export function Clay({
   name,
   width = 48,
@@ -66,17 +66,17 @@ export function Clay({
   useEffect(() => {
     const img = pic.current;
     if (!img || img.closest(".nb-cert")) return;
-    const host = img.closest<HTMLElement>(HOST) ?? img;
+    const host = img.closest<HTMLElement>("a,button") ?? img;
     const wake = () => setHappy(true);
     const rest = () => setHappy(false);
     const focus = () => host.matches(":focus-visible") && wake();
-    host.addEventListener("pointerenter", wake);
-    host.addEventListener("pointerleave", rest);
+    img.addEventListener("pointerenter", wake);
+    img.addEventListener("pointerleave", rest);
     host.addEventListener("focus", focus);
     host.addEventListener("blur", rest);
     return () => {
-      host.removeEventListener("pointerenter", wake);
-      host.removeEventListener("pointerleave", rest);
+      img.removeEventListener("pointerenter", wake);
+      img.removeEventListener("pointerleave", rest);
       host.removeEventListener("focus", focus);
       host.removeEventListener("blur", rest);
     };

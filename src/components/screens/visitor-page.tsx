@@ -14,7 +14,7 @@ import { anyOf, GREETERS, VERSES } from "@/modules/site/verses";
 import { Landing } from "./landing";
 
 /** The front page as the server prepares it: the ways to sign in, and this visit's verse and animal. */
-export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landing>, "open" | "next" | "notice" | "stay">) {
+export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landing>, "open" | "next" | "notice" | "stay" | "known">) {
   const local = localSignIn();
   const db = await getDb();
   const people = local

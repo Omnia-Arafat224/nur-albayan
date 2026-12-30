@@ -4,6 +4,7 @@ import { and, desc, eq, isNull, ne, or } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
+import { liveNow } from "@/modules/live/service";
 import { homeworkOf, sameLearner } from "@/modules/homework/service";
 import { audioEndsAt, type HomeworkRow } from "@/modules/homework/shared";
 
@@ -38,6 +39,8 @@ export type MyClass = {
   /** The page the teacher last read with anyone in the class; none before the first. */
   page: number | null;
   homework: MyHomework[];
+  /** The class's id while a live lesson is open in it, to go in by; else null. */
+  live: string | null;
 };
 
 /**
@@ -83,7 +86,7 @@ export async function myClass(db: Db, studentId: string): Promise<MyClass | null
     .from(s.students)
     .where(eq(s.students.id, studentId));
   if (!student) return null;
-  const [[last], homework] = await Promise.all([
+  const [[last], homework, live] = await Promise.all([
     db
       .select({ page: s.lessons.bookPage })
       .from(s.classroomMembers)
@@ -100,6 +103,7 @@ export async function myClass(db: Db, studentId: string): Promise<MyClass | null
       .orderBy(desc(s.attempts.occurredAt))
       .limit(1),
     homeworkFor(db, room.teacherId, student),
+    liveNow(db, room.id),
   ]);
   return {
     name: room.name,
@@ -107,5 +111,6 @@ export async function myClass(db: Db, studentId: string): Promise<MyClass | null
     picture: classPicture(room.id, room.picture),
     page: last?.page ?? null,
     homework,
+    live: live ? room.id : null,
   };
 }

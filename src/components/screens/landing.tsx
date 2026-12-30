@@ -9,7 +9,7 @@ import { SEASON_PIC, useGreeting, useSeason } from "@/components/app/season";
 import { VisitHead } from "@/components/app/visit-head";
 import Link from "@/components/app/link";
 import { Clay, type ClayName } from "@/components/book/clay";
-import { Dua } from "@/components/book/dua";
+import { SiteFooter } from "@/components/app/site-footer";
 import { Button } from "@/components/book/ui";
 import { tokenVar } from "@/components/book/word";
 import { active } from "@/modules/progress/local";
@@ -129,8 +129,8 @@ export function Landing({
             </span>
           </div>
         </section>
-        <Dua />
       </main>
+      <SiteFooter />
       {here && step && <Entry {...entry} step={step} go={go} />}
     </div>
   );

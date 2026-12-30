@@ -6,7 +6,8 @@
  * - Learner pages and public book data: from the network first, the cache when offline.
  * - Anything personal (sign-in, staff dashboards, /api/v1/me, admin APIs) is never stored.
  */
-const VERSION = "nb-1";
+// Raised when what devices kept must go (nb-2: the pages saved in the look before the redesign).
+const VERSION = "nb-2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const DATA = `${VERSION}-data`;

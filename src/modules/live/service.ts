@@ -108,7 +108,7 @@ export async function liveNow(db: Db, classroomId: string) {
 }
 
 /** Opens the class's lesson at `page`, or goes back into the one already open. */
-export async function openLive(db: Db, classroomId: string, page: number) {
+export async function openLive(db: Db, classroomId: string, page: number, race = false) {
   const now = new Date();
   // Finished lessons, and one left open long ago, go: nothing in them is a record of the students' reading.
   await db
@@ -121,7 +121,7 @@ export async function openLive(db: Db, classroomId: string, page: number) {
   // Two presses at once open one lesson: the second insert meets the first's row.
   const made = await db
     .insert(s.liveLessons)
-    .values({ classroomId, state: freshState(page) })
+    .values({ classroomId, state: freshState(page, race ? "race" : "card") })
     .onConflictDoNothing()
     .returning({ id: s.liveLessons.id });
   if (!made.length)
@@ -130,7 +130,10 @@ export async function openLive(db: Db, classroomId: string, page: number) {
       .set({
         teacherSeenAt: now,
         version: sql`${s.liveLessons.version} + 1`,
-        state: sql`jsonb_set(${s.liveLessons.state}, '{paused}', 'false')`,
+        // Asked for a race in a lesson already open: it goes to setting one up, unless a race is on now.
+        state: race
+          ? sql`${s.liveLessons.state} || case when ${s.liveLessons.state}->>'activity' = 'race' then '{"paused":false}'::jsonb else '{"paused":false,"activity":"race","race":null}'::jsonb end`
+          : sql`jsonb_set(${s.liveLessons.state}, '{paused}', 'false')`,
       })
       .where(openOf(classroomId));
   forget(classroomId);

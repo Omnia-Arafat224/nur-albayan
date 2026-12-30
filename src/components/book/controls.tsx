@@ -404,8 +404,8 @@ export function Stepper({
 }
 
 /**
- * The search box: filters as each letter is typed, with the book's own clear button in place of the
- * browser's. Matching itself is the caller's (see matchesSearch), so every list searches the same way.
+ * The search box: a magnifier and what can be searched inside the box itself (a screen reader hears it as the label).
+ * It filters as each letter is typed, with the book's own clear button in place of the browser's. Matching itself is the caller's (see matchesSearch), so every list searches the same way.
  */
 export function SearchField({
   label,
@@ -421,8 +421,9 @@ export function SearchField({
   const input = useRef<HTMLInputElement>(null);
   return (
     <label className="nb-field nb-search">
-      <span className="nb-label">{label}</span>
+      <span className="nb-sr-only">{label}</span>
       <span className="nb-search-box">
+        <span className="nb-search-glass" aria-hidden="true" />
         <input
           ref={input}
           className="nb-input"
@@ -431,6 +432,7 @@ export function SearchField({
           enterKeyHint="search"
           autoComplete="off"
           spellCheck={false}
+          placeholder={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && value && onChange("")}

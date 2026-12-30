@@ -11,9 +11,10 @@ import { startTour } from "@/components/app/tour";
 import { Select, Tabs } from "@/components/book/controls";
 import { GameScene, hasScene, SceneDefs } from "@/components/book/game-scene";
 import { Icon } from "@/components/book/icon";
+import { Clay } from "@/components/book/clay";
 import { PageHead } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
-import { useStaffViewer } from "@/components/staff/reader-chip";
+import { useStaffViewer, useTeacherViewer } from "@/components/staff/reader-chip";
 import { GAME_TABS, gamePlay, gameTab, PLAYABLE, type GameTab } from "@/modules/games/screens";
 import { active, openMistakes } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
@@ -25,6 +26,8 @@ export function Games({ page }: { page: number | null }) {
   const { lessons, locale } = useApp();
   const games = useGames();
   const staff = useStaffViewer();
+  // A race belongs to a class, so it is offered to teachers only.
+  const teaches = useTeacherViewer();
   const t = useT();
   const router = useRouter();
   const me = active(useDevice());
@@ -92,6 +95,23 @@ export function Games({ page }: { page: number | null }) {
       <SceneDefs />
       {fromLesson && lessonPage && (
         <StageBar back={{ label: t("cards.backToMenu"), href: t.href(`/cards/${lessonPage}`) }} />
+      )}
+      {teaches && lessonPage && (
+        <section className="nb-stack nb-no-print" aria-labelledby="nb-challenges">
+          <h2 className="nb-h2 nb-m0" id="nb-challenges">
+            {t("games.challenges")}
+          </h2>
+          <Link href={t.href(`/live?page=${lessonPage}&race=1`)} className="nb-race-card nb-tr-press">
+            <span className="nb-race-card-pic">
+              <Clay name="rocket" width={70} height={70} />
+            </span>
+            <span className="nb-race-card-text">
+              <b>{t("games.race")}</b>
+              <span>{t("games.raceText")}</span>
+            </span>
+            <span className="nb-btn nb-btn-red nb-w-auto">{t("live.race.setup")}</span>
+          </Link>
+        </section>
       )}
       <PageHead
         bare

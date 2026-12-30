@@ -5,7 +5,7 @@ import { useNumbering, useApp, useT } from "@/components/app/app-data";
 import { homeworkLeft, useMyClass } from "@/components/app/my-class";
 import { ClassTour } from "@/components/app/tours";
 import { Clay, type ClayName } from "@/components/book/clay";
-import { Dua } from "@/components/book/dua";
+import { SiteFooter } from "@/components/app/site-footer";
 import { Icon } from "@/components/book/icon";
 import { Tag } from "@/components/book/parts";
 import type { MyClass, MyHomework } from "@/modules/classroom/mine";
@@ -83,7 +83,7 @@ export function ClassHome({ home }: { home: Home }) {
       <GoBar home={home} />
       <ReviewBand home={home} />
       <Journey home={home} />
-      <Dua />
+      <SiteFooter />
       <ClassTour ready={Boolean(room)} />
     </main>
   );

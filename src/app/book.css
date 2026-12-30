@@ -3356,9 +3356,9 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-issue-pick b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.6}
 .nb-issue-detail{min-width:0;scroll-margin-block-start:12px}
 .nb-issue-detail:focus{outline:none}
-.nb-level-steps{display:flex;flex-wrap:wrap;gap:8px}
-.nb-level-steps li{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 12px;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-note);font-weight:800}
-.nb-level-steps b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-size:14px}
+.nb-level-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nb-level-chips li{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 12px;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-note);font-weight:800}
+.nb-level-chips b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-size:14px}
 .nb-announce-look{border:2px solid var(--nb-color-pill-yellow-line);border-radius:14px}
 .nb-notice-more{padding:12px 14px;border:2px solid var(--nb-color-border);border-radius:16px}
 .nb-notice-more summary{min-height:28px;font-weight:900;cursor:pointer}

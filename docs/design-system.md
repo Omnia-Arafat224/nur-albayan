@@ -163,6 +163,7 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Certificate** (Certificate board): one A4 sheet lying down whose sizes are all in `--u` (a thousandth of its width), so it shrinks whole on a phone and prints the same; it never re-arranges. Paper that keeps the day colours at night, a purple double frame and a gold star; four looks to pick (corners, laurel, ribbon, playful) and confetti once.
 - **The logo** leads to the front page from every bar (`Brand`, `/?home=1`). Opened by its plain address, that page sends
   whoever the site knows on to the book's pages; by the logo it stays, with "Go on reading" in place of "Start here".
+- **The guide** (Guide and TGuide boards): a mint band with the giraffe and the search, and three cards with a clay picture for who it is for. **Starting a live lesson** shows each class with its own clay picture under the light header.
 - **Front page** (Landing board): one verse, picked anew at each load from seed/verses.json (set in Amiri Quran, checked by the
   review board), the two calls, and the stack of cards with an animal picked for the visit. **The way in** (components/app/entry)
   is a chain of `Dialog`s over it: who are you, how do you read, class code then PIN keys, name and avatar, where to save, sign in.

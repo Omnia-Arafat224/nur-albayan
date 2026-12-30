@@ -2221,6 +2221,7 @@
     "landing.hello": "أهلًا بك!",
     "landing.verse": "آية",
     "guide.name": "الدليل",
+    "guide.nameFor": "الدليل {who}",
     "guide.intro": "إجابات قصيرة لما يُسأل عنه كثيرًا، وتحتها دليل المعلم كاملًا.",
     "guide.for": "الدليل لمن؟",
     "guide.for.teacher": "للمعلم",

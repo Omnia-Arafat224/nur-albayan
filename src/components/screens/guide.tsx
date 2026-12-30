@@ -5,6 +5,7 @@ import { useToolUse } from "@/components/app/usage";
 import { Fragment, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
+import { Clay, type ClayName } from "@/components/book/clay";
 import { SearchField, Tabs } from "@/components/book/controls";
 import type { Block, Heading, Inline, List } from "@/modules/guide/markdown";
 import { matchesSearch } from "@/modules/i18n/search";
@@ -12,10 +13,13 @@ import { matchesSearch } from "@/modules/i18n/search";
 /** Common questions of a teacher, a student or a parent, in the page's language (seed/guide/questions.json). */
 export type Questions = { for: "teacher" | "student" | "parent"; items: { q: string; a: string }[] };
 
+/** Who each part is for, as the TGuide board draws them. */
+const PICTURE: Record<Questions["for"], ClayName> = { teacher: "pencil", student: "sheep", parent: "house" };
+
 const PANEL = "nb-guide-panel";
 
 /**
- * The guide (the Guide board): short answers for a teacher, a student and a parent, found by tab or by search, and
+ * The guide (the Guide and TGuide boards): short answers for a teacher, a student and a parent, found by tab or by search, and
  * under the teacher's the whole written guide (seed/guide/<locale>.md) with its contents list.
  */
 export function Guide({
@@ -42,7 +46,17 @@ export function Guide({
   const [title, ...rest] = blocks[0]?.kind === "heading" && blocks[0].level === 1 ? blocks : [null, ...blocks];
   return (
     <main className="nb-page nb-guide" lang={lang} dir={dir}>
-      <PageHead title={t("guide.name")} intro={t("guide.intro")}>
+      <section className="nb-guide-top" aria-labelledby="nb-guide-title">
+        <div className="nb-guide-top-text">
+          <h1 className="nb-h1 nb-m0" id="nb-guide-title">
+            {looking ? t("guide.name") : t("guide.nameFor", { who: t(`guide.for.${who}`) })}
+          </h1>
+          <p className="nb-m0">{t("guide.intro")}</p>
+          <SearchField label={t("guide.search")} clearLabel={t("guide.clear")} value={find} onChange={setFind} />
+        </div>
+        <Clay name="giraffe" width={130} />
+      </section>
+      <div className="nb-guide-who">
         <Tabs
           label={t("guide.for")}
           tabs={questions.map((g) => g.for)}
@@ -51,11 +65,15 @@ export function Guide({
             setWho(v);
             setFind("");
           }}
-          name={(v) => t(`guide.for.${v}`)}
+          name={(v) => (
+            <>
+              <Clay name={PICTURE[v]} width={48} />
+              {t(`guide.for.${v}`)}
+            </>
+          )}
           panel={PANEL}
         />
-        <SearchField label={t("guide.search")} clearLabel={t("guide.clear")} value={find} onChange={setFind} />
-      </PageHead>
+      </div>
       <section id={PANEL} role="tabpanel" aria-labelledby={`nb-tab-${who}`} className="nb-guide-qs">
         {shown.map((x, i) => (
           <details key={`${x.of}-${x.q}`} className="nb-card nb-guide-q" open={i === 0 && !looking}>

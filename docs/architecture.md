@@ -69,7 +69,7 @@ src/lib/                    API helpers, request limits, Supabase client
 db/migrations/              SQL migrations
 seed/                       default data, texts, the guide, the book's content and pictures
 public/                     nur-bayan, fonts, page scans, card recordings, game pictures, the offline worker
-scripts/                    seeding, the local database, checks, book import and sync, screenshots
+scripts/                    seeding, the local database, checks, the tab icon, book import and sync, screenshots
 tests/                      tests; a few stand beside the module they test
 ```
 

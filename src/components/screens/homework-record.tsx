@@ -9,11 +9,13 @@ import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { CardListen, toggleCardSound } from "@/components/app/card-sound";
 import { GradeTag, ReadGrade, useShortcuts } from "@/components/app/keys";
 import { useRecorder, type RecorderError, type Take } from "@/components/app/recorder";
+import { CardFace } from "@/components/book/card-face";
+import { Shower } from "@/components/book/effect";
 import { Icon } from "@/components/book/icon";
 import { NurPageView } from "@/components/book/nur";
 import { PageNumber } from "@/components/book/page-number";
 import { Tag } from "@/components/book/parts";
-import { BigWord, pillVars, wordName } from "@/components/book/word";
+import { pillVars, wordName } from "@/components/book/word";
 import type { Lesson } from "@/modules/content/service";
 import type { AudioState, RecordingView } from "@/modules/homework/audio";
 import { CARD_MAX_MS, HOMEWORK_AUDIO_DAYS, PAGE_MAX_MS } from "@/modules/homework/shared";
@@ -115,6 +117,8 @@ export function HomeworkRecord({
   const { token } = homework;
   const [state, setState] = useState(initial);
   const [sending, setSending] = useState(false);
+  // Handed in just now (not a later visit): the ribbons fall once.
+  const [handedIn, setHandedIn] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     const r = await fetch(`/api/v1/homework/${token}/audio`, { cache: "no-store" }).catch(() => null);
@@ -172,6 +176,7 @@ export function HomeworkRecord({
       setSendError(r?.status === 410 ? "record.ended" : r ? "record.notReady" : "record.offline");
       return;
     }
+    setHandedIn(true);
     await reload();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -189,6 +194,7 @@ export function HomeworkRecord({
     return (
       <main className="nb-page nb-hw-audio">
         {head}
+        {handedIn && <Shower />}
         <Sent state={state} token={token} cards={cards} />
       </main>
     );
@@ -577,7 +583,7 @@ function CardStep({
               <Tag palette="sky">{t("record.cardsLeft", { n: t.num(left) })}</Tag>
             )}
           </span>
-          <BigWord segments={card.it.segments} card={card.it.card} kind={card.kind} />
+          <CardFace item={card.it} kind={card.kind} />
           {soundUrl && <CardListen url={soundUrl} disabled={recording} />}
         </div>
         <button

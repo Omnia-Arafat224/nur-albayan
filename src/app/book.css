@@ -1196,7 +1196,7 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 .nb-timer-chip-x{display:flex;padding:2px;border:0;background:transparent;cursor:pointer}
 .nb-timer-chip-x:disabled{opacity:.3;cursor:default}
 @media (max-width:640px){
-.nb-timer-open{inset-inline-end:58px;width:44px;height:44px;border-radius:14px}
+.nb-timer-open{inset-inline-end:8px;width:44px;height:44px;border-radius:14px}
 .nb-timer{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline-end:calc(58px + max(env(safe-area-inset-left),env(safe-area-inset-right)));gap:6px;padding:4px 6px 4px 10px}
 .nb-timer-time{font-size:26px}
 .nb-timer-btn{min-width:34px;height:34px}
@@ -2597,16 +2597,16 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @container medals (max-width:760px){.nb-medal-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container medals (max-width:460px){.nb-medal-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nb-medal{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:24px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-surface);text-align:center;min-width:0}
-.nb-medal-pic{position:relative;width:86px;height:96px}
+.nb-medal-pic{display:block;position:relative;width:86px;height:96px}
 .nb-medal-pic svg{display:block}
 .nb-medal-pic>.nb-icon{position:absolute;left:30px;top:45px}
 .nb-medal-pic .ribbon{fill:var(--nb-color-locked)}
 .nb-medal-pic .disc{fill:color-mix(in srgb,var(--nb-color-ink-muted) 80%,var(--nb-color-surface))}
 .nb-medal-pic .rim{fill:none;stroke:var(--nb-color-surface);stroke-opacity:.5;stroke-width:2.5}
-.nb-medal[data-on] .ribbon{fill:var(--nb-color-red)}
-.nb-medal[data-on]:nth-child(2n) .ribbon{fill:var(--nb-color-highlight)}
-.nb-medal[data-on]:nth-child(3n) .ribbon{fill:var(--nb-color-purple)}
-.nb-medal[data-on] .disc{fill:color-mix(in srgb,var(--line) 80%,var(--nb-color-ink))}
+.nb-medal-pic[data-on] .ribbon{fill:var(--nb-color-red)}
+.nb-medal:nth-child(2n) .nb-medal-pic[data-on] .ribbon{fill:var(--nb-color-highlight)}
+.nb-medal:nth-child(3n) .nb-medal-pic[data-on] .ribbon{fill:var(--nb-color-purple)}
+.nb-medal-pic[data-on] .disc{fill:color-mix(in srgb,var(--line) 80%,var(--nb-color-ink))}
 .nb-medal b{font-size:15px;line-height:1.4}
 .nb-medal-what{font-size:12px;font-weight:700;color:var(--nb-color-ink-muted);flex:1}
 .nb-medal-state{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--nb-color-pill-gray-fill);color:var(--nb-color-ink)}
@@ -3331,3 +3331,105 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-admin-line{flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding-block:10px}
 .nb-admin-line-text{order:1;flex:1 1 100%}
 }
+/* The small effect over a card after each answer (EffectsMap board): stages of 240 by 240 round the card, or one in its middle. Never takes a click, never over the buttons. */
+.nb-bigcard-row{position:relative}
+.nb-fx{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;border-radius:36px}
+.nb-fx-stage{position:absolute;width:240px;height:240px;margin:-110px 0 0 -120px;left:14%;top:26%}
+.nb-fx-stage:nth-of-type(2){left:84%}
+.nb-fx-stage:nth-of-type(3){left:50%;top:44%}
+.nb-fx-stage:nth-of-type(4){left:18%;top:76%}
+.nb-fx-stage:nth-of-type(5){left:82%;top:76%}
+.nb-fx-stage[data-once]{left:50%;top:50%;scale:2.1}
+.nb-fx[data-kind="rain"] .nb-fx-stage{left:62%;top:30%;scale:1.2}
+.nb-fx-stage>*{position:absolute;display:block;box-sizing:border-box}
+.nb-fx-ring{border-radius:50%;border:4px solid currentColor}
+.nb-fx-balloon{border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,var(--nb-color-surface) 0 12%,currentColor 14%)}
+.nb-fx-balloon::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:18px;background:var(--nb-color-ink-muted)}
+.nb-fx-bubble{border-radius:50%;border:2.5px solid currentColor;background:radial-gradient(circle at 35% 30%,var(--nb-color-surface) 0 18%,transparent 20%)}
+.nb-fx-ray{border-radius:3px;background:currentColor;transform-origin:50% 50%}
+.nb-fx-petal{border-radius:80% 0;background:currentColor}
+.nb-fx-halo{border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--nb-color-highlight) 55%,transparent),transparent 68%)}
+.nb-fx-sweep{position:absolute;left:0;top:-20%;width:30%;height:140%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--nb-color-highlight) 28%,transparent),transparent)}
+.nb-fx-sweep[data-gold]{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--nb-color-highlight) 60%,transparent),transparent)}
+.nb-fx-cloud{left:78px;top:10px;width:84px;height:56px;fill:var(--nb-color-ink-muted)}
+.nb-fx-cloud .puff{fill:color-mix(in srgb,var(--fx-tint,var(--nb-color-blue)) 26%,var(--nb-color-surface));stroke:color-mix(in srgb,var(--fx-tint,var(--nb-color-blue)) 45%,var(--nb-color-surface))}
+.nb-fx-cloud .mouth{fill:none;stroke:var(--nb-color-ink-muted);stroke-width:1.6;stroke-linecap:round}
+.nb-fx-drop{left:102px;top:66px;width:10px;height:14px;fill:var(--nb-color-blue)}
+.nb-fx-drop:last-child{left:126px;animation-delay:200ms}
+.nb-praise-pill[data-miss]{border-color:var(--nb-color-pill-lavender-line);color:var(--nb-color-purple-deep)}
+.nb-cards-play .nb-cards-deck:not([data-solo]) .nb-bigcard-praise{transform:translate(-50%,10px)}
+/* The ribbons of the big moments: over everything, once (Moments board). */
+.nb-shower{position:fixed;inset:0;z-index:300;overflow:hidden;pointer-events:none}
+.nb-shower>span{position:absolute;top:-40px;display:block}
+@media (prefers-reduced-motion:reduce){.nb-fx,.nb-shower{display:none}}
+[data-motion="less"] :is(.nb-fx,.nb-shower){display:none}
+@media print{.nb-fx,.nb-shower{display:none}}
+/* A picture word on its card: the clay picture over the word. */
+.nb-picword{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0}
+.nb-picword-pic{display:flex;flex:none}
+.nb-picword-pic img{width:clamp(110px,30svh,230px);height:auto;aspect-ratio:1}
+.nb-picword .nb-bigcard-word{font-size:.62em;line-height:1.5}
+/* The window of a big moment (Moments board). */
+.nb-moment-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-top:4px}
+.nb-moment-rays{position:absolute;top:0;width:150px;height:150px;border-radius:50%;background:repeating-conic-gradient(var(--nb-color-pill-yellow-fill) 0 12deg,transparent 12deg 24deg)}
+.nb-moment-rays[data-gold]{width:190px;height:190px;top:-20px;background:repeating-conic-gradient(color-mix(in srgb,var(--nb-color-highlight) 35%,transparent) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,black 40%,transparent 70%);mask:radial-gradient(circle,black 40%,transparent 70%)}
+.nb-moment-disc{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:19px;border-radius:50%;background:var(--nb-color-success);color:var(--nb-color-surface);font-size:56px;font-weight:800;line-height:1;box-shadow:0 8px 0 color-mix(in srgb,var(--nb-color-success) 70%,var(--nb-color-ink))}
+.nb-moment-giraffe{position:absolute;top:82px;left:calc(50% + 46px)}
+.nb-moment-medal{position:relative;scale:1.5;margin:26px 0 34px}
+.nb-moment-tag{position:relative;padding:4px 14px;border-radius:999px;font-size:15px;font-weight:800;line-height:1.6;color:var(--nb-color-ink)}
+.nb-moment-tag[data-tone="ok"]{background:var(--nb-color-pill-mint-fill)}
+.nb-moment-tag[data-tone="gold"]{background:var(--nb-color-pill-yellow-fill)}
+.nb-moment-text{text-align:center;font-size:17px}
+.nb-moment-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.nb-moment-figs li{display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:18px;background:var(--fill);font-size:13px;font-weight:800;color:var(--nb-color-ink)}
+.nb-moment-figs b{font-size:28px;line-height:1.2}
+.nb-moment-path{display:flex;align-items:flex-start;width:100%}
+.nb-moment-path li{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;line-height:1.35;text-align:center;color:var(--nb-color-ink-muted)}
+.nb-moment-path li>span:first-child{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-sizing:border-box;font-size:14px;font-weight:800;background:var(--nb-color-surface);border:2px dashed var(--nb-color-border)}
+.nb-moment-path li+li::before{content:"";position:absolute;top:15px;inset-inline-end:50%;width:100%;height:4px;background:var(--nb-color-border)}
+.nb-moment-path li[data-state]{color:var(--nb-color-ink)}
+.nb-moment-path li[data-state="done"]>span:first-child{border:0;background:var(--nb-color-success);color:var(--nb-color-surface)}
+.nb-moment-path li[data-state="next"]>span:first-child{border:0;background:var(--nb-color-highlight);color:var(--nb-color-on-highlight,var(--nb-color-purple-deep));box-shadow:0 0 0 4px var(--nb-color-pill-yellow-fill)}
+.nb-moment-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;width:100%}
+.nb-lm-fan-disc:has(img){align-content:center;justify-items:center;font-size:26px;line-height:1.3}
+.nb-moment-way{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:20px;border:1.5px solid var(--nb-color-border);font-size:14px;font-weight:700}
+.nb-moment-way>b{flex:1 0 100%;text-align:start}
+.nb-moment-way .nb-meter{flex:1 1 120px;min-width:0}
+.nb-moment-notice{position:fixed;z-index:75;top:16px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:min(520px,calc(100vw - 24px));padding:10px 16px;border-radius:22px;border:2px solid var(--nb-color-highlight);background:var(--nb-color-surface);color:var(--nb-color-ink);box-shadow:var(--nb-shadow-soft);font-family:var(--nb-font-ui);font-size:14px}
+.nb-moment-notice>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.nb-moment-notice b{font-size:17px}
+.nb-moment-notice a{font-weight:800;white-space:nowrap}
+.nb-moment-notice .nb-medal-pic{scale:.7;margin:-14px;flex:none}
+@media (max-width:640px){
+.nb-cards-play .nb-cards-deck:not([data-solo]) .nb-bigcard-praise{transform:translate(-50%,46px)}
+.nb-fx-stage{scale:.75}
+.nb-fx-stage[data-once]{scale:1.3}
+.nb-fx[data-kind="rain"] .nb-fx-stage{scale:1;left:74%;top:max(30%,186px)}
+.nb-picword-pic img{width:clamp(96px,22svh,170px)}
+:root:has(.nb-moment-art) .nb-farida{display:none}
+.nb-moment-path li b{display:none}
+.nb-moment-path li[data-state="next"] b{display:block;white-space:nowrap}
+}
+/* A small phone, a card on screen: the page box needs its whole width, so the score and Reward move to the card's row. */
+@container nb (max-width: 400px){
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu){display:flex;flex-wrap:wrap;gap:6px}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-numnav{flex:1 0 98px;min-width:0;justify-content:space-between}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-numnav-arrow{width:28px}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-cards-me .chev{display:none}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-numnav-mid{flex:1 0 auto;justify-content:center;padding-inline:3px}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-cards-back{flex:none;width:40px}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) :is(.nb-cards-card-menu,.nb-cards-score,.nb-praise-menu,.nb-cards-timer){order:2}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-cards-card-menu{flex:1 1 130px;max-width:none}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-cards-score{min-height:44px;box-sizing:border-box}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-praise-menu .nb-dropdown-btn{width:44px;padding:0;justify-content:center}
+.nb-cards-play .nb-cards-nav:has(.nb-cards-card-menu) .nb-praise-menu .nb-dropdown-face>b{font-size:0;gap:0}
+.nb-cards-play .nb-focus-btns{gap:8px}
+.nb-cards-play .nb-focus-btns .nb-btn-big{font-size:16px;padding-inline:4px;gap:5px;white-space:nowrap}
+}
+/* The tools' tab sits on the screen's edge beside the card: the full-screen button keeps clear of it. */
+@media (max-width:640px){:root:has(.nb-teach:not([data-open])) .nb-cards-play .nb-bigcard-full{inset-inline-end:34px}}
+@container nb (max-width: 330px){
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){gap:5px}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{padding-inline:5px}
+}
+@container nb (max-width: 330px){.nb-lm-bar .nb-numnav-arrow{width:36px}.nb-lm-bar .nb-numnav-mid{padding-inline:6px;gap:5px}}

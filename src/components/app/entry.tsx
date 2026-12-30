@@ -14,6 +14,7 @@ import { bringToDevice } from "@/components/app/sync";
 import { Clay, type ClayName } from "@/components/book/clay";
 import { PinInput } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
+import { Shower } from "@/components/book/effect";
 import { Icon } from "@/components/book/icon";
 import { Button } from "@/components/book/ui";
 import { tokenVar } from "@/components/book/word";
@@ -279,7 +280,12 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
     return (
       <Dialog
         title={t("entry.welcome", { name: joined.name ?? "" })}
-        art={<Clay name="who-student" width={120} />}
+        art={
+          <>
+            <Shower />
+            <Clay name="who-student" width={120} />
+          </>
+        }
         onClose={enter}
         actions={
           <Button kind="yellow" icon="play" onClick={enter}>

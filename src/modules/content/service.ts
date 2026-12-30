@@ -3,6 +3,8 @@ import { and, asc, count, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
 
+import { WORD_PICTURES } from "./word-pictures";
+
 export type LessonListItem = {
   slug: string;
   bookPage: number;
@@ -34,6 +36,8 @@ export type Item = {
   segments: Segment[];
   /** Cells printed before the word in its section's strip (the letter's forms over a picture), else empty. */
   strip: Segment[];
+  /** The clay picture of a picture word (public/clay/words, pages 3 to 5), or null. */
+  picture: string | null;
   /** The card as nur-albayan-dataset records it, drawn letter by letter in its colours by public/nur; else null. */
   card: NurCard | null;
 };
@@ -140,6 +144,12 @@ export async function listLessons(db: Db, locale: string, bookPage?: number): Pr
   });
 }
 
+/** The clay picture for what the content keeps as book/images/giraffe.webp: "giraffe"; null when none is drawn. */
+const pictureOf = (path: string) => {
+  const name = /([\w-]+)\.\w+$/.exec(path)?.[1];
+  return name && WORD_PICTURES.has(name) ? name : null;
+};
+
 /** One printed page with its sections, items and coloured segments, in print order. */
 export async function getLesson(db: Db, bookPage: number, locale: string): Promise<Lesson | null> {
   const fb = await defaultLocale(db);
@@ -161,6 +171,17 @@ export async function getLesson(db: Db, bookPage: number, locale: string): Promi
   const items = sectionIds.length
     ? await db.select().from(s.items).where(inArray(s.items.sectionId, sectionIds)).orderBy(asc(s.items.position))
     : [];
+  const pictureIds = items.flatMap((i) => (i.imageAssetId ? [i.imageAssetId] : []));
+  const pictures = new Map(
+    pictureIds.length
+      ? (
+          await db
+            .select({ id: s.assets.id, path: s.assets.storagePath })
+            .from(s.assets)
+            .where(inArray(s.assets.id, pictureIds))
+        ).map((a) => [a.id, pictureOf(a.path)])
+      : [],
+  );
   const itemIds = items.map((i) => i.id);
   const segs = itemIds.length
     ? await db
@@ -203,6 +224,7 @@ export async function getLesson(db: Db, bookPage: number, locale: string): Promi
             isDrillable: i.isDrillable,
             searchText: i.searchText,
             tint: i.tintTokenKey?.replace(/^color\./, "") ?? null,
+            picture: (i.imageAssetId && pictures.get(i.imageAssetId)) || null,
             card: (i.card as NurCard | null) ?? null,
             ...splitStrip(
               segs

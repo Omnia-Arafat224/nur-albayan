@@ -81,6 +81,20 @@ export const useLessonSetting = useSettings;
  * `keep` saves the challenge as it goes, so leaving never asks: by setting lesson.leaveMode, after every card
  * (the learner comes back to it), or by finishing with the cards read when the screen is left.
  */
+export type Answer = {
+  /** Counts the answers, so the same effect plays again. */
+  n: number;
+  result: "correct" | "wrong";
+  /** Right answers in a row, this one included. */
+  run: number;
+  picture: string | null;
+  /** True while the card just read is still the one on screen. */
+  here: boolean;
+};
+
+/** How long a picture reacts before the next card. */
+const REACT_MS = 1000;
+
 export function useCardSession(
   lesson: Lesson,
   { running, keep = false }: { running: boolean; keep?: boolean },
@@ -109,7 +123,10 @@ export function useCardSession(
   const [i, setI] = useState(0);
   const [reads, setReads] = useState<CardRead[]>([]);
   const [result, setResult] = useState<ResultData | null>(null);
-  const [burst, setBurst] = useState(0);
+  // The last answer, for its reaction on the card (the phrase, the small effect, the picture's face).
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  // A picture word stays a moment after its answer, so its picture can react; other cards move on at once.
+  const wait = useRef<{ id: number; reads: CardRead[] } | null>(null);
   const [breakGame, setBreakGame] = useState<string | null>(null);
   const [onBreak, setOnBreak] = useState(false);
   // A challenge taken up again: its cards as they were dealt (in their order and kinds), not a new deal.
@@ -207,10 +224,10 @@ export function useCardSession(
       ).score
     : 0;
 
-  const toCard = (n: number) => setI(Math.min(Math.max(n, 0), cards.length - 1));
+  const toCard = (n: number) => !wait.current && setI(Math.min(Math.max(n, 0), cards.length - 1));
 
   const grade = (res: "correct" | "wrong") => {
-    if (!card || !rules) return;
+    if (!card || !rules || wait.current) return;
     play(i + 1 < cards.length ? (res === "correct" ? "correct" : "again") : "finish");
     // Going back to a card and grading it again replaces its earlier grade.
     const nextReads = [
@@ -229,12 +246,24 @@ export function useCardSession(
     ];
     setReads(nextReads);
     if (leaveMode === "resume" && i + 1 < cards.length) keepDraft(nextReads, i + 1);
-    if (res === "correct") {
-      setBurst((n) => n + 1);
-      // Every ten right answers in a row, Farida comes to cheer.
-      const run = nextReads.length - 1 - nextReads.findLastIndex((r) => r.result !== "correct");
-      if (run > 0 && run % 10 === 0) cheerFarida("streak", { n: run });
-    }
+    const run = nextReads.length - 1 - nextReads.findLastIndex((r) => r.result !== "correct");
+    // Every ten right answers in a row, Farida comes to cheer.
+    if (run > 0 && run % 10 === 0) cheerFarida("streak", { n: run });
+    const picture = card.it.picture;
+    setAnswer((a) => ({ n: (a?.n ?? 0) + 1, result: res, run, picture, here: picture !== null }));
+    if (!picture) return move(nextReads);
+    wait.current = {
+      reads: nextReads,
+      id: window.setTimeout(() => {
+        wait.current = null;
+        moveRef.current(nextReads);
+      }, REACT_MS),
+    };
+  };
+
+  /** On to the next card, a break inside the deck, or the end. */
+  const move = (nextReads: CardRead[]) => {
+    setAnswer((a) => a && { ...a, here: false });
     if (i + 1 < cards.length) {
       setI(i + 1);
       if (breakAt.includes(i + 1) && breakGames.length) {
@@ -244,6 +273,15 @@ export function useCardSession(
       return;
     }
     finish(nextReads);
+  };
+
+  const moveRef = useRef(move);
+  useEffect(() => {
+    moveRef.current = move;
+  });
+  const stopWait = () => {
+    if (wait.current) window.clearTimeout(wait.current.id);
+    wait.current = null;
   };
 
   /** This page's half-read challenge, as kept on the device (only while its cards are still those of the page). */
@@ -261,6 +299,7 @@ export function useCardSession(
   /** Fold the reads into the active device profile (one is created on first use) and show the result. */
   const finish = (nextReads: CardRead[], quiet = false) => {
     if (!rules) return;
+    stopWait();
     const me = ensureProfile(device, catalog, t("profile.defaultName"));
     const part = short ? { cards: cards.length, total: all.length } : undefined;
     const done = finishLesson(me, rules, lesson.bookPage, nextReads, new Date(), part);
@@ -289,6 +328,8 @@ export function useCardSession(
   };
 
   const restart = () => {
+    stopWait();
+    setAnswer(null);
     setDealt(null);
     setReads([]);
     setI(0);
@@ -317,6 +358,10 @@ export function useCardSession(
   const leaveRef = useRef<() => void>(() => {});
   useEffect(() => {
     leaveRef.current = () => {
+      // Leaving while the last picture still reacts: the challenge is over, so it is saved as finished.
+      const last = wait.current && i + 1 >= cards.length ? wait.current.reads : null;
+      stopWait();
+      if (last) return finish(last, true);
       if (leaveMode !== "finish" || !reads.length || result) return;
       finish(reads, true);
       restart();
@@ -357,7 +402,7 @@ export function useCardSession(
     left,
     streak,
     cheer,
-    burst,
+    answer,
     celebrate,
     breakGames,
     breakGame,

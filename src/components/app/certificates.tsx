@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useState } from "react";
 
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
-import { Celebrate } from "@/components/book/celebrate";
+import { Shower } from "@/components/book/effect";
 import { Clay } from "@/components/book/clay";
 import { Select } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
@@ -153,7 +153,7 @@ export function Certificate({ me, position }: { me: LocalProfile | null; positio
   return (
     <>
       {/* Once, as the certificate opens: it is the learner's moment (hidden with less motion). */}
-      <Celebrate burst={position} big />
+      <Shower seed={position} />
       <div className="nb-cert-bar nb-no-print">
         <Link href={t.href("/badges")} className="nb-btn nb-btn-quiet nb-w-auto">
           <Icon name="back" size={20} tone="lavender" /> {t("cert.back")}

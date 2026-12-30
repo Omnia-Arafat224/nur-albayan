@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { type Db, getDb } from "@/db/client";
 import * as s from "@/db/schema";
+import { staffArea } from "@/components/app/staff-area";
 import { can, getViewer } from "@/modules/auth/viewer";
 import { teacherGroups } from "@/modules/classroom/service";
 import { cachedMessages } from "@/modules/site/cached";
@@ -17,7 +18,9 @@ export async function requireStaff(locale: string, permission: string) {
   const db = await getDb();
   const viewer = await getViewer(db);
   if (!viewer) redirect(`/${locale}/sign-in`);
-  if (!can(viewer, permission)) redirect(`/${locale}/sign-in?denied=1`);
+  // A parent has an area of their own, so a teacher's link leads there and not to a teacher's sign-in.
+  if (!can(viewer, permission))
+    redirect(`/${locale}${viewer.roleKey === "parent" ? staffArea("parent").path : "/sign-in?denied=1"}`);
   const [label] = await db
     .select({ label: s.rolesI18n.label })
     .from(s.rolesI18n)

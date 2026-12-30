@@ -21,7 +21,7 @@ export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landin
     ? await db
         .select({ id: s.profiles.id, name: s.profiles.displayName, roleKey: s.profiles.roleKey })
         .from(s.profiles)
-        .where(inArray(s.profiles.roleKey, ["admin", "teacher"]))
+        .where(inArray(s.profiles.roleKey, ["admin", "teacher", "parent"]))
     : [];
   return (
     <Landing

@@ -19,8 +19,8 @@ const nameOf = (meta?: Record<string, unknown>) => {
 
 /**
  * The profile row for a Supabase user, created on first sign-in. The site is made for teachers: whoever makes an
- * account is a teacher at once, unless they came in by the student's door (`as`). A role asked for this way is only ever
- * read when the account is made, and only "student" is taken, which can do less than a teacher. Accounts made
+ * account is a teacher at once, unless they came in by the student's or the parent's door (`as`). A role asked for this
+ * way is only ever read when the account is made, and only those two are taken, which can do less than a teacher. Accounts made
  * before keep their role; the admin changes roles on the people page.
  */
 export async function ensureAccount(
@@ -46,7 +46,7 @@ export async function ensureAccount(
       locale,
       // Admin only for an address its owner has confirmed (a Google sign-in comes confirmed), so a sign-up
       // with someone else's address in ADMIN_EMAILS never gets the admin role.
-      roleKey: user.email_confirmed_at && adminEmails().includes(email) ? "admin" : as === "student" ? "student" : "teacher",
+      roleKey: user.email_confirmed_at && adminEmails().includes(email) ? "admin" : as === "student" || as === "parent" ? as : "teacher",
     })
     .onConflictDoNothing()
     .returning();

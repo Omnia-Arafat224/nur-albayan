@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       email: z.email().max(200),
       locale: z.string().max(10),
       next: z.string().max(200).optional(),
-      as: z.enum(["student", "teacher"]).optional(),
+      as: z.enum(["student", "teacher", "parent"]).optional(),
     }),
   );
   if (b.error) return b.error;

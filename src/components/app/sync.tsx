@@ -38,7 +38,7 @@ async function snapshot(): Promise<Snapshot | null> {
 }
 
 /**
- * A teacher's or an admin's account keeps every reader of its devices (each found by its device id); a learner's
+ * A teacher's, a parent's or an admin's account keeps every reader of its devices (each found by its device id); a learner's
  * account keeps its one reader. Asked of the visit's shared answer, so it costs no request of its own.
  */
 let keeps: Promise<boolean> | null = null;
@@ -243,6 +243,20 @@ export async function readWithStudent(room: NonNullable<LocalProfile["room"]>, k
   const p = { ...linkedTo({ ...remote.profile, id: crypto.randomUUID() }, room.studentId), room };
   const latest = readDevice();
   writeDevice({ ...latest, profiles: [...latest.profiles, p], activeId: p.id });
+  return true;
+}
+
+/**
+ * Takes a class child off a parent's account and off this device; their record stays with their class. The shared
+ * answer is asked for afresh before the reader goes, so the sync does not bring them back.
+ */
+export async function dropLinkedReader(studentId: string): Promise<boolean> {
+  const r = await fetch(`/api/v1/me/children/${studentId}`, { method: "DELETE" }).catch(() => null);
+  if (!r?.ok || !(await keptReaders(true))) return false;
+  const latest = readDevice();
+  const profiles = latest.profiles.filter((p) => p.link?.studentId !== studentId);
+  const kept = profiles.some((p) => p.id === latest.activeId);
+  writeDevice({ ...latest, profiles, activeId: kept ? latest.activeId : (profiles[0]?.id ?? null) });
   return true;
 }
 

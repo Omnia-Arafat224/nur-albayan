@@ -8,6 +8,7 @@ import { type As, type Methods, type SignInMode, SignInForm, SocialSignIn } from
 import { useApp, useT } from "@/components/app/app-data";
 import { PersonAvatars } from "@/components/app/avatar-picker";
 import { Avatar } from "@/components/app/header";
+import { staffArea } from "@/components/app/staff-area";
 import { addProfile } from "@/components/app/profiles";
 import { bringToDevice } from "@/components/app/sync";
 import { Clay, type ClayName } from "@/components/book/clay";
@@ -146,7 +147,7 @@ export function Entry({
 
   if (step === "save") {
     // Kept as the child's own account, or as the parent's, which keeps every reader of theirs.
-    const as: As = forChild ? "teacher" : "student";
+    const as: As = forChild ? "parent" : "student";
     const mine = active(readDevice());
     return (
       <Dialog key="save" title={t(forChild ? "entry.saveChildren" : "entry.save")} onClose={close}>
@@ -164,7 +165,7 @@ export function Entry({
                 <SocialSignIn
                   providers={methods.social}
                   as={as}
-                  next={next ?? t.href("/cards")}
+                  next={next ?? t.href(forChild ? "/parent" : "/cards")}
                   label={(p) => `entry.either.${p}`}
                 />
               )}
@@ -195,12 +196,12 @@ export function Entry({
       key={step}
       door={step}
       methods={methods}
-      people={step === "teacher" ? people : []}
+      people={people.filter((p) => (step === "teacher" ? p.roleKey !== "parent" : step === p.roleKey))}
       next={next}
       notice={said}
       back={() => go(step === "email" ? "save" : "who")}
       onClose={close}
-      onSignedIn={(roleKey) => enter(roleKey === "admin" ? "/admin" : step === "teacher" ? "/teacher" : "/cards")}
+      onSignedIn={(roleKey) => enter(step === "email" ? "/cards" : staffArea(roleKey ?? step).path)}
       onTry={
         step === "parent"
           ? () => {
@@ -519,8 +520,8 @@ function SignInStep({
         methods={methods}
         mode={mode}
         onMode={setMode}
-        as={door === "email" ? "student" : "teacher"}
-        next={next ?? t.href(door === "teacher" ? "/teacher" : "/cards")}
+        as={door === "email" ? "student" : door}
+        next={next ?? t.href(door === "email" ? "/cards" : staffArea(door).path)}
         onSignedIn={() => onSignedIn()}
       />
       {!methods.email && !methods.local && <p className="nb-muted nb-m0">{t("signIn.soon")}</p>}
@@ -541,7 +542,7 @@ function SignInStep({
                   <span className="nb-avatar-letter">{initialOf(p.name)}</span>
                 </span>
                 <b dir="auto">{p.name}</b>
-                <span className="nb-muted">{t(p.roleKey === "admin" ? "staff.admin" : "staff.teacher")}</span>
+                <span className="nb-muted">{t(staffArea(p.roleKey).label)}</span>
               </button>
             ))}
           </div>

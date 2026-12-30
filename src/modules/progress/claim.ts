@@ -1,7 +1,7 @@
 import { initialOf } from "@/lib/initial";
 import "server-only";
 
-import { and, asc, eq, gte, inArray, isNotNull, sql, sum } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, or, sql, sum } from "drizzle-orm";
 
 import { cleanBest, mergeBest } from "@/modules/games/rewards";
 import type { Db } from "@/db/client";
@@ -476,9 +476,19 @@ export async function progressSnapshot(db: Db, studentId: string, today = new Da
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The readers a teacher's or an admin's account keeps from its devices, each as a device profile to bring in. */
+/** The children in a teacher's class that a parent's account is linked to. */
+const linkedIds = (db: Db, profileId: string) =>
+  db.select({ id: s.guardians.studentId }).from(s.guardians).where(eq(s.guardians.profileId, profileId));
+
+/**
+ * The readers a teacher's, a parent's or an admin's account keeps from its devices, each as a device profile to bring
+ * in; with them, a parent's children who are in a teacher's class.
+ */
 export async function keptReaders(db: Db, profileId: string, today = new Date()) {
-  const rows = await db.select({ id: s.students.id }).from(s.students).where(eq(s.students.keptByProfileId, profileId));
+  const rows = await db
+    .select({ id: s.students.id })
+    .from(s.students)
+    .where(or(eq(s.students.keptByProfileId, profileId), inArray(s.students.id, linkedIds(db, profileId))));
   const out: { studentId: string; profile: LocalProfile }[] = [];
   for (const r of rows) {
     const profile = await progressSnapshot(db, r.id, today);
@@ -489,7 +499,8 @@ export async function keptReaders(db: Db, profileId: string, today = new Date())
 
 /**
  * Keeps one reader from a teacher's or an admin's device in that account (safe to repeat): the reader is found by its
- * device id, and made the first time. Null when that device id is already another account's or a class student's.
+ * device id, and made the first time. Null when that device id is already another account's or a class student's,
+ * unless this account is linked to that student: then the reading goes to their record, and their name stays the class's.
  */
 export async function keepReader(db: Db, profileId: string, device: LocalProfile, today = new Date()) {
   // Only what finding the reader needs: the row also holds the half-read decks (drafts), the heaviest column.
@@ -504,13 +515,22 @@ export async function keepReader(db: Db, profileId: string, device: LocalProfile
     [byId] = await db
       .select(cols)
       .from(s.students)
-      .where(and(eq(s.students.id, id), eq(s.students.keptByProfileId, profileId)));
+      .where(
+        and(
+          eq(s.students.id, id),
+          or(eq(s.students.keptByProfileId, profileId), inArray(s.students.id, linkedIds(db, profileId))),
+        ),
+      );
     if (byId) break;
   }
   const found = byDevice ?? byId;
-  if (found && found.keptByProfileId !== profileId) return null;
+  const own = found?.keptByProfileId === profileId;
+  if (found && !own) {
+    const linked = await linkedIds(db, profileId);
+    if (!linked.some((x) => x.id === found.id)) return null;
+  }
   // The account's own reader: the name is the one the teacher gives it on their device.
-  if (found && found.displayName !== device.name)
+  if (found && own && found.displayName !== device.name)
     await db.update(s.students).set({ displayName: device.name }).where(eq(s.students.id, found.id));
   const student =
     found ??

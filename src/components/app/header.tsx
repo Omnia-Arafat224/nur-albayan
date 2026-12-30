@@ -15,6 +15,7 @@ import { AdultAvatarDialog } from "./avatar-picker";
 
 import { lastStaff, rememberStaff, signOut, useMe } from "./account";
 import { useApp, useT } from "./app-data";
+import { staffArea } from "./staff-area";
 import { useStickyHeader } from "./sticky-header";
 import { ReportDialog } from "@/components/app/report-issue";
 import { Dropdown } from "@/components/book/controls";
@@ -98,13 +99,9 @@ export function Header({
           : null,
       );
   }, [account, viewer, staffName, staffRole, staffAvatar]);
-  // The dashboard is a tab of its own: the admin's area, or the teacher's.
-  const dashboard = staff
-    ? staff.roleKey === "admin"
-      ? "/admin"
-      : "/teacher"
-    : null;
-  const inDashboard = /^\/(teacher|admin)(\/|$)/.test(rest);
+  // The dashboard is a tab of its own: the admin's area, the teacher's or the parent's.
+  const area = staff ? staffArea(staff.roleKey) : null;
+  const inDashboard = /^\/(teacher|admin|parent)(\/|$)/.test(rest);
   // In a dashboard the header is the dashboard's own: its name, the notifications and the way back to the cards.
   const board = staff && inDashboard;
   const router = useRouter();
@@ -120,8 +117,8 @@ export function Header({
 
   return (
     <header className="nb-header nb-hd" role="banner" ref={bar}>
-      <Brand tag={staff ? t(staff.roleKey === "admin" ? "nav.tagAdmin" : "nav.tagTeacher") : undefined} />
-      {board && <b className="nb-hd-title">{t("nav.dashboard")}</b>}
+      <Brand tag={area ? t(area.tag) : undefined} />
+      {board && <b className="nb-hd-title">{t(staff.roleKey === "parent" ? "parent.title" : "nav.dashboard")}</b>}
       {!board && (
         <nav className={`nb-hd-nav${staff ? " nb-hd-nav-staff" : ""}`} aria-label={t("nav.label")} ref={strip}>
           <Link
@@ -240,18 +237,18 @@ export function Header({
             {board && (
               <Link href={t.href("/cards")} className="nb-btn nb-btn-primary nb-hd-open nb-tr-press">
                 <Icon name="book" size={20} colours={ON_ACTION} />
-                <span>{t("nav.openCards")}</span>
+                <span>{t(area?.open ?? "nav.openCards")}</span>
               </Link>
             )}
-            {dashboard && !board && (
+            {area && !board && (
               <Link
-                href={t.href(dashboard)}
+                href={t.href(area.path)}
                 className="nb-hd-dash nb-tr-press"
                 data-tour="dashboard-tab"
-                title={t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}
+                title={t(area.label)}
               >
                 <Icon name="grid-3" size={20} />
-                <span>{t(staff.roleKey === "admin" ? "staff.admin" : "staff.teacher")}</span>
+                <span>{t(area.label)}</span>
               </Link>
             )}
             <AccountMenu name={staff.name} avatar={staff.avatar ?? null} />

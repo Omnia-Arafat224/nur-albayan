@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 
 import { lastStaff, useMe } from "@/components/app/account";
+import { staffArea } from "@/components/app/staff-area";
 import { announce } from "@/components/app/announce";
 import { useT } from "@/components/app/app-data";
 import { Avatar } from "@/components/app/header";
@@ -21,6 +22,12 @@ export function useStaffViewer(): boolean {
   const { me } = useMe();
   // While the account is being asked, the teacher last seen on this visit is still the one signed in.
   return me ? me.viewer?.staff === true : lastStaff() !== null;
+}
+
+/** True for a signed-in parent: a grown-up who reads with their own children, and has no students or classes. */
+export function useParentViewer(): boolean {
+  const { me } = useMe();
+  return (me ? me.viewer?.roleKey : lastStaff()?.roleKey) === "parent";
 }
 
 /**
@@ -45,6 +52,7 @@ export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
   const me = active(device);
   const viewer = useMe().me?.viewer;
   const classStudents = useClassStudents();
+  const parent = useParentViewer();
   const router = useRouter();
 
   const groups = new Map<string, { title: string; options: ComboOption[] }>();
@@ -61,7 +69,7 @@ export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
     if (sid) here.add(sid);
     // Without classes (the teacher's choice, or the site's), a class student is listed with the teacher's own.
     if (p.room && !viewer?.ownGroup) add(p.room.classroomId, p.room.className, { value: p.id, label: p.name });
-    else add("own", t(viewer?.ownGroup ? "reader.mine" : "reader.others"), { value: p.id, label: p.name });
+    else add("own", t(parent ? "reader.mineChild" : viewer?.ownGroup ? "reader.mine" : "reader.others"), { value: p.id, label: p.name });
   }
   for (const c of classStudents)
     if (!here.has(c.studentId))
@@ -83,8 +91,9 @@ export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
     ...(me
       ? [{ value: "end", label: t("reader.end"), hint: t("reader.endHint"), icon: <Icon name="stop" size={22} /> }]
       : []),
+    ...(parent ? [{ value: "child", label: t("parent.add"), icon: <Icon name="profile" size={22} /> }] : []),
     // With no student yet and classes on, students are added there. Without classes, the empty list says to type a name.
-    ...(lists.length || own
+    ...(lists.length || own || parent
       ? []
       : [{ value: "classes", label: t("reader.noStudents"), icon: <Icon name="grid-3" size={22} /> }]),
   ];
@@ -118,6 +127,7 @@ export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
     if (value.startsWith("add:")) return void addStudent(value.slice(4));
     if (value === "end") return writeDevice({ ...readDevice(), activeId: NO_READER });
     if (value === "profile" || value === "placement") return router.push(t.href(`/${value}`));
+    if (value === "child") return router.push(t.href("/parent?add"));
     if (value === "classes") return router.push(t.href("/teacher/classes"));
     const [kind, classroomId, studentId] = value.split(":");
     if (kind !== "class") return writeDevice({ ...readDevice(), activeId: value });
@@ -130,8 +140,8 @@ export function ReaderChip({ inBar = false }: { inBar?: boolean }) {
 
   return (
     <Combobox
-      label={t("reader.menu")}
-      placeholder={t("reader.pick")}
+      label={t(parent ? "reader.menuChild" : "reader.menu")}
+      placeholder={t(parent ? "reader.pickChild" : "reader.pick")}
       value={me?.id ?? null}
       groups={lists}
       actions={actions}
@@ -152,15 +162,16 @@ export function NeedsReader({ children }: { children: ReactNode }) {
   const t = useT();
   const staff = useStaffViewer();
   const me = active(useDevice());
-  const admin = useMe().me?.viewer?.roleKey === "admin";
+  const area = staffArea(useMe().me?.viewer?.roleKey ?? lastStaff()?.roleKey ?? "teacher");
+  const child = useParentViewer() ? "Child" : "";
   if (!staff || me) return children;
   return (
     <main className="nb-page">
-      <PageHead title={t("reader.needTitle")} intro={t("reader.needIntro")}>
+      <PageHead title={t(`reader.needTitle${child}`)} intro={t(`reader.needIntro${child}`)}>
         <div className="nb-row nb-center-y">
           <ReaderChip />
-          <Link href={t.href(admin ? "/admin" : "/teacher")} className="nb-btn nb-btn-soft nb-w-auto">
-            <Icon name="tools" size={22} /> {t(admin ? "staff.admin" : "staff.teacher")}
+          <Link href={t.href(area.path)} className="nb-btn nb-btn-soft nb-w-auto">
+            <Icon name="tools" size={22} /> {t(area.label)}
           </Link>
         </div>
       </PageHead>

@@ -53,8 +53,8 @@ export function HomeworkAssign({ bookPage, hasCardSound }: { bookPage: number; h
 
   useEffect(() => {
     let live = true;
-    void opening<{ viewer?: { staff?: boolean } | null }>("me", "/api/v1/me").then((m) => {
-      if (!live || !m?.viewer?.staff) return;
+    void opening<{ viewer?: { teaches?: boolean } | null }>("me", "/api/v1/me").then((m) => {
+      if (!live || !m?.viewer?.teaches) return;
       setStaff(true);
       void fetch("/api/v1/homework")
         .then((r) => (r.ok ? (r.json() as Promise<{ audio?: boolean }>) : null))

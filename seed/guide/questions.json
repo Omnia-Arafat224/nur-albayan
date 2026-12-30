@@ -124,6 +124,26 @@
       },
       {
         "q": {
+          "ar": "كيف أضيف أكثر من طفل؟",
+          "en": "How do I add more than one child?"
+        },
+        "a": {
+          "ar": "من صفحة «قرّائي» في حسابك اضغط «أضف طفلًا» لكل واحد. لكل طفل كتابه وتقدّمه، واختر من تقرأ معه قبل أن تبدأ.",
+          "en": "On “My readers” in your account, press “Add a child” for each one. Each child has their own book and progress; pick who you are reading with before you start."
+        }
+      },
+      {
+        "q": {
+          "ar": "ابني في فصل مع معلم، كيف أتابعه؟",
+          "en": "My child is in a teacher’s class. How do I follow them?"
+        },
+        "a": {
+          "ar": "من «قرّائي» اضغط «اربط طفلًا في فصل»، واكتب ما في بطاقة دخوله: رمز الفصل واسم المستخدم والرقم السري. فترى واجباته وملاحظات معلمه. وإن لم تكن معك البطاقة فاطلبها من المعلم.",
+          "en": "On “My readers” press “Link a child in a class” and type what is on their sign-in card: the class code, username and PIN. You then see their homework and the teacher’s notes. If you do not have the card, ask the teacher for it."
+        }
+      },
+      {
+        "q": {
           "ar": "كيف أقرأ مع ابني؟",
           "en": "How do I read with my child?"
         },

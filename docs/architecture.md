@@ -91,7 +91,7 @@ The API in `src/app/api/v1`, by its first folder:
 |---|---|
 | `lessons`, `words`, `catalog`, `theme`, `messages`, `locales` | What everyone sees alike: the book, words, registries, colours and texts |
 | `auth` | Signing in and out, for accounts and class students |
-| `me` | The signed-in person: `boot`, progress, readers, defaults, tools, notices |
+| `me` | The signed-in person: `boot`, progress, readers, linked children, defaults, tools, notices |
 | `classrooms` | A teacher's classes and students: grading sessions, notes, settings, progress |
 | `homework` | Making homework; and, under a homework's token, recording, sending and review |
 | `admin` | The admin's screens ([admin.md](./admin.md)) |
@@ -99,12 +99,17 @@ The API in `src/app/api/v1`, by its first folder:
 
 ## 4. People and access
 
-Roles are `admin`, `teacher` and `student`; what each may do is in `role_permissions`. API routes check a permission with
+Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `role_permissions`. API routes check a permission with
 `guard("…")` in `src/lib/api.ts`.
 
 - **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). A new account is a teacher's, unless it was
-  made through the student's door (`as=student`, read only when the account is made): then its role is `student`. A parent's is a
-  teacher's account for now; a role of its own comes with the parent's screens.
+  made through the student's or the parent's door (`as`, read only when the account is made): then its role is that one.
+- **Parent:** the same ways to sign in. A parent marks the reading as a teacher does (`reports.view`), and has no classes and
+  makes no homework. Their children are the readers kept in the account (`kept_by_profile_id`), so the screens in
+  `src/components/parent` read them from the device, and the picked child is the reader of the whole site. A child in a teacher's
+  class is linked with what is on their sign-in card (`guardians`, `/api/v1/me/children`), under the same lock after wrong
+  PINs: a class code alone opens nothing. The parent then sees the class, homework and the teacher's notes, and what they read
+  together goes to the child's own record; the name stays the class's. Unlinking removes the link alone.
 - **Admin:** a confirmed email listed in `ADMIN_EMAILS`, when its account is first made. An account that already exists keeps
   its role until an admin changes it.
 - **Class student:** a class code, username and PIN, held in a signed cookie (`AUTH_SECRET`). Only while classes are on.

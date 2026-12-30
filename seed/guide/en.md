@@ -6,7 +6,7 @@ A guide for the teacher, and for any parent who sits with the child as a teacher
 
 ## 1. Start in five minutes
 
-1. **Sign in:** with Google, with your email and a password, or with a sign-in link sent to your email. Press **"Sign in"** on the front page and choose **"Teacher"**, and your new account is a teacher's. An account made through the **"Student"** door is a student's.
+1. **Sign in:** with Google, with your email and a password, or with a sign-in link sent to your email. Press **"Sign in"** on the front page and choose **"Teacher"**, and your new account is a teacher's. An account made through the **"Student"** door is a student's, and through the **"Parent"** door a parent's.
 2. **Add your student:** type their name in the **"Pick a student"** box at the top of the page, then choose **"Add … as a new student"**. Or, on your **Teacher dashboard**, press **"+ Add student"** and type just their name.
 3. **Pick the student** in the same box before you read, so everything they read is saved to their record.
 4. **Open their page** from **"Cards"**, and start **"Card by card"**.
@@ -295,7 +295,20 @@ To change something for one student, open their page from "My students", then **
 
 ---
 
-## 16. Common questions
+## 16. For parents
+
+A parent's account has a page called **"My readers"**: a card for each child with their reading days, pages and what waits to be practised.
+
+- **Add a child:** press **"Add a child"**, type their name, and choose where they start: from the letters, from the vowel signs, or with the placement test.
+- **Teach at home:** pick the child, then **"Start at page…"**. They read aloud and you mark "Correct" or "Try again", as a teacher does.
+- **Follow progress:** **"All the details"** shows where they are in the book, their practice box and their reading minutes.
+- **A child in a teacher's class:** press **"Link a child in a class"** and type what is on their sign-in card: the class code, the username and the PIN. You then see their class, homework and the teacher's notes, and what they read with you is saved to their record. You can unlink them from the child's page; nothing in their record is removed.
+
+Without an account you can still read with your children on your own device; "My readers" is for accounts.
+
+---
+
+## 17. Common questions
 
 ### My student does not know where to start?
 Start the **placement test** from the student menu; it suggests the right page in minutes.

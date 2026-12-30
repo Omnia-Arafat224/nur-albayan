@@ -24,5 +24,15 @@
     "teacher-m1",
     "teacher-m2",
     "teacher-m3"
-  ]
+  ],
+  "childPictures": {
+    "kid-1": "yusuf",
+    "kid-2": "omar",
+    "kid-3": "layla",
+    "kid-4": "sara",
+    "kid-5": "ziad",
+    "kid-6": "salma",
+    "kid-7": "hamza",
+    "kid-8": "farida"
+  }
 }

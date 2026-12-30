@@ -30,7 +30,7 @@ export function PersonAvatars({
           aria-label={t("avatar.personN", { n: t.num(i + 1) })}
           onClick={() => onPick(k)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small local picture */}
           <img src={avatarImage(k)} alt="" width={72} height={72} />
         </button>
       ))}

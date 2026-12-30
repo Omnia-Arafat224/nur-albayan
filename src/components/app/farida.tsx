@@ -36,7 +36,7 @@ export function Companion({ size = 88, label, className }: { size?: number; labe
   const c = useCompanion();
   const t = useT();
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a small local SVG; no resizing needed
+    // eslint-disable-next-line @next/next/no-img-element -- a small local picture; no resizing needed
     <img
       src={characterImage(c.key)}
       alt={label ? t(`companion.name.${c.key}`) : ""}

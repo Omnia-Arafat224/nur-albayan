@@ -3854,7 +3854,9 @@ body:has(.nb-live-cert) *{visibility:hidden}
 }
 img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 @keyframes nb-clay-hop{0%{translate:0 0;scale:1;rotate:0deg}20%{scale:1.08 .9}45%{translate:0 -9px;scale:.97 1.06;rotate:-5deg}70%{translate:0 0;rotate:4deg}100%{translate:0 0;scale:1;rotate:0deg}}
-@media (prefers-reduced-motion:reduce){img[data-happy]{animation:none}:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}}
-:root[data-motion="less"] img[data-happy]{animation:none}
+/* The people's pictures hop too, each only under its own pointer. */
+@media (hover:hover){:is(.nb-friend:hover img,.nb-face:hover img,.nb-farida:hover .nb-farida-face,.nb-companion:hover){animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}}
+@media (prefers-reduced-motion:reduce){:is(.nb-friend,.nb-face,.nb-farida) img,.nb-companion:hover{animation:none}img[data-happy]{animation:none}:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}}
+:root[data-motion="less"] :is(img[data-happy],.nb-friend img,.nb-face img,.nb-farida img,.nb-companion){animation:none}
 :root[data-motion="less"] :is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}
 @media (max-width:370px){.nb-hd-pill .nb-hd-tab{padding-inline:2px;font-size:12px}}

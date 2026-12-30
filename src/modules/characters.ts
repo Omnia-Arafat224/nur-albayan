@@ -12,4 +12,4 @@ export const COMPANION_SETTING = "companion";
 export const characterOf = (key: unknown): Character =>
   CHARACTERS.find((c) => c.key === key) ?? CHARACTERS.find((c) => c.key === DEFAULT_CHARACTER) ?? CHARACTERS[0];
 
-export const characterImage = (key: string) => `/characters/${key}.svg`;
+export const characterImage = (key: string) => `/characters/${key}.webp`;

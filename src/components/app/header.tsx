@@ -18,6 +18,9 @@ import { useApp, useT } from "./app-data";
 import { useStickyHeader } from "./sticky-header";
 import { ReportDialog } from "@/components/app/report-issue";
 import { Dropdown } from "@/components/book/controls";
+import { homeworkLeft, useMyClass } from "@/components/app/my-class";
+import { startTour } from "@/components/app/tour";
+import type { TourId } from "@/modules/onboarding/tours";
 import { useSkillLevel } from "@/components/app/skill-level";
 import { AlertsBell } from "@/components/staff/alerts";
 import { ReaderChip } from "@/components/staff/reader-chip";
@@ -81,6 +84,9 @@ export function Header({
       : account === null
         ? lastStaff()
         : null;
+  // A class student's book tab is their class, and "My homework" joins their menu with what is left to do.
+  const inClass = !staff && account?.className ? (account.student?.id ?? null) : null;
+  const left = homeworkLeft(useMyClass(inClass));
   const staffName = staff?.name ?? null;
   const staffRole = staff?.roleKey ?? null;
   const staffAvatar = staff?.avatar ?? null;
@@ -132,7 +138,7 @@ export function Header({
                 colours={current === CARDS ? ON_ACTION : undefined}
               />
             )}
-            <span>{t(CARDS.key)}</span>
+            <span>{t(inClass ? "nav.myClass" : CARDS.key)}</span>
           </Link>
           {staff &&
             STUDENT.map((x) => (
@@ -170,11 +176,31 @@ export function Header({
                       </span>
                     </span>
                   )}
+                  {left > 0 && (
+                    <span className="nb-hd-count">
+                      <b aria-hidden="true">
+                        <Num n={left} />
+                      </b>
+                      <span className="nb-sr-only">{t("home.homeworkNew", { n: t.num(left) })}</span>
+                    </span>
+                  )}
                 </>
               }
               groups={[
                 {
-                  items: STUDENT.map((x) => ({
+                  items: [
+                    ...(inClass
+                      ? [
+                          {
+                            key: "homework",
+                            label: t("home.homework"),
+                            icon: <Icon name="pencil" size={22} />,
+                            hint: left > 0 ? t("home.homeworkNew", { n: t.num(left) }) : undefined,
+                            onSelect: () => router.push(t.href("/cards#homework")),
+                          },
+                        ]
+                      : []),
+                    ...STUDENT.map((x) => ({
                     key: x.key,
                     label: t(x.key),
                     icon: <Icon name={x.icon} size={22} />,
@@ -184,7 +210,8 @@ export function Header({
                         : undefined,
                     current: x === current,
                     onSelect: () => router.push(t.href(x.path)),
-                  })),
+                    })),
+                  ],
                 },
               ]}
             />
@@ -194,7 +221,7 @@ export function Header({
       <div className="nb-hd-end">
         {menu}
         {board && rest.startsWith("/teacher") && <AlertsBell />}
-        <HelpMenu />
+        <HelpMenu tour={inClass && current === CARDS && rest === CARDS.path ? "class" : undefined} />
         {/* A reader's settings are in "My profile"; a teacher's are in their dashboard's menu. */}
         {!staff && (
           <Link
@@ -351,8 +378,8 @@ export function Brand({
   );
 }
 
-/** The "Help" menu: the guide, the team and review board (credits), reporting a problem and the other languages (the learner's and the staff's header). */
-export function HelpMenu() {
+/** The "Help" menu: the open screen's tour, if it has one to play again (`tour`), the guide, the team and review board (credits), reporting a problem and the other languages (the learner's and the staff's header). */
+export function HelpMenu({ tour }: { tour?: TourId } = {}) {
   const { locale, locales, catalog } = useApp();
   const t = useT();
   const router = useRouter();
@@ -378,6 +405,16 @@ export function HelpMenu() {
         groups={[
           {
             items: [
+              ...(tour
+                ? [
+                    {
+                      key: "tour",
+                      label: t("tour.again"),
+                      icon: <Icon name="flag" size={22} />,
+                      onSelect: () => startTour(tour),
+                    },
+                  ]
+                : []),
               {
                 key: "guide",
                 label: t("guide.open"),

@@ -10,6 +10,7 @@ import { useSkillLevel } from "@/components/app/skill-level";
 import { useHideScores } from "@/components/app/sound";
 import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Kpis, Meter, Tag } from "@/components/book/parts";
+import { HomeworkArrived } from "@/components/screens/homework-frame";
 import { Pill, pillVars } from "@/components/book/word";
 import { SessionRecap, useSessionCheer } from "@/components/app/records";
 import { cheerKey, sessionCompare } from "@/modules/progress/records";
@@ -310,7 +311,7 @@ export function Result({
       )}
 
       {homework && (
-        <p className="nb-homework-done nb-m0">{t("homework.doneNote")}</p>
+        <HomeworkArrived title={t("homework.arrived")} text={t("homework.doneNote")} />
       )}
       <div className="nb-row nb-row-btns nb-center">
         {missed.length > 0 && !homework && (

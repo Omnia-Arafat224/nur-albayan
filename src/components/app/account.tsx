@@ -64,6 +64,8 @@ export type Methods = { email: boolean; local: boolean; social: string[]; studen
 type Me = {
   viewer: { name: string; avatar?: string | null; roleKey: string; staff: boolean; ownGroup?: string | null } | null;
   student: { id: string; claimedAt: string | null } | null;
+  /** The learner's class, if any. */
+  className?: string | null;
   methods: Methods;
 };
 

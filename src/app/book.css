@@ -1681,7 +1681,12 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-recbar-dock{position:sticky;bottom:0;z-index:5;padding-block:8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--nb-color-page,var(--nb-color-paper)) 30%)}
 .nb-rec-btn{font-weight:900}
 .nb-rec-clock{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-variant-numeric:tabular-nums}
-.nb-rec-dot{width:12px;height:12px;border-radius:50%;background:var(--nb-color-danger);animation:nb-timer-pulse 1s infinite}
+.nb-recbar[data-big]{align-items:center;text-align:center;border-style:dashed}
+.nb-recbar[data-big] .nb-recbar-row{flex-direction:column;gap:12px}
+.nb-rec-big{display:grid;place-items:center;width:80px;height:80px;border:0;border-radius:28px;cursor:pointer;background:var(--nb-color-red);box-shadow:0 6px 0 color-mix(in srgb,var(--nb-color-red) 72%,var(--nb-color-ink-on-light,var(--nb-color-purple-night)))}
+.nb-rec-big:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:4px}
+.nb-rec-big:disabled{opacity:.6;cursor:progress}
+.nb-recbar[data-recording] .nb-rec-big{animation:nb-timer-pulse 1.2s ease-in-out infinite}
 .nb-rec-trouble{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .nb-player{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
 .nb-player-time{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em}
@@ -1699,7 +1704,7 @@ ol.nb-ladder{list-style:none;margin-block:0}
 .nb-hw-row[data-redo]{border-color:var(--nb-color-pill-salmon-line);background:var(--nb-color-pill-salmon-fill)}
 .nb-hw-word{font-family:var(--nb-font-naskh);font-weight:700;font-size:26px;line-height:1.6;min-width:4em}
 .nb-hw-review textarea{resize:vertical}
-@media (prefers-reduced-motion: reduce){.nb-rec-dot{animation:none}}
+@media (prefers-reduced-motion: reduce){.nb-recbar[data-recording] .nb-rec-big{animation:none}}
 .nb-table tbody th{text-align:start;font-weight:900}
 .nb-teach-canvas[data-tool="select"]{cursor:move}
 /* The page runs under the notch on a turned iPhone (viewport-fit=cover): keep the sides clear. */
@@ -3152,3 +3157,37 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-credit-more summary{display:inline-flex;align-items:center;min-height:32px;color:var(--nb-color-purple-deep);font-weight:800;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;list-style:none}
 @container nb (max-width:480px){.nb-guide .nb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nb-guide .nb-tabs button{padding-inline:6px}.nb-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nb-jumps .nb-btn.nb-btn{width:100%;padding-inline:4px;font-size:14px}}
 @container nb (max-width:340px){.nb-hd-menu:not(.nb-hd-menu-help) .nb-dropdown-face>.nb-icon{display:none}}
+
+/* A class student's home and a homework opened from its link (MainClass and HwLink boards). */
+.nb-my-hw{display:flex;flex-direction:column;gap:12px;border-color:var(--nb-color-purple-deep);scroll-margin-block-start:96px}
+.nb-hw-pic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--nb-color-pill-yellow-fill)}
+.nb-hw-item[data-late]{border-color:var(--nb-color-pill-salmon-line)}
+.nb-hw-item>.nb-btn{flex:0 1 auto;min-height:48px;padding-inline:16px;font-size:16px}
+.nb-hd-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding-inline:6px;border-radius:999px;box-sizing:border-box;background:var(--nb-color-danger,var(--nb-color-red));color:var(--nb-color-action-ink);font-size:13px;line-height:1}
+.nb-hw-from{color:var(--nb-color-ink-muted);overflow-wrap:anywhere}
+.nb-hw-hero{margin-block-end:14px}
+.nb-hw-hero .nb-hero-who{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.nb-hw-hero-title{margin:0;font-size:28px;font-weight:800;line-height:1.5}
+.nb-hw-arrived{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 20px;border-radius:24px;background:var(--nb-color-pill-lime-fill);text-align:start}
+.nb-hw-arrived>span{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.nb-hw-arrived b{font-size:22px}
+.nb-hw-arrived .nb-btn{width:auto}
+@container nb (max-width:640px){
+.nb-hw-hero>img{width:52px;height:52px}
+.nb-hw-hero-title{font-size:21px}
+.nb-hw-hero>.nb-btn,.nb-hw-arrived>.nb-btn{width:100%}
+.nb-hw-item>.nb-btn{flex:1 0 100%}
+}
+.nb-my-hw:empty{min-height:180px;border-color:var(--nb-color-border-soft)}
+/* Nothing beside the page to read (a learner with an account, who has started): it takes the whole row. */
+.nb-home-top:has(>.nb-home-side:empty){grid-template-columns:minmax(0,1fr)}
+@container nb (max-width:640px){
+.nb-hd-menu:has(.nb-hd-count){position:relative}
+.nb-hd-menu .nb-hd-count{position:absolute;inset-block-start:-6px;inset-inline-start:-2px}
+}
+.nb-hd-count b{color:inherit}
+.nb-home-side>.nb-side-card:only-child{flex:1}
+.nb-my-hw .nb-hw-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.nb-my-hw .nb-hw-what{flex-basis:120px}
+@container nb (max-width:350px){.nb-hero-go-title{font-size:27px}}
+@container nb (max-width:640px){.nb-recbar:not([data-big]) .nb-recbar-row>.nb-btn{flex:1 1 auto;width:auto}}

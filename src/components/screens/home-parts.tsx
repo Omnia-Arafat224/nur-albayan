@@ -63,7 +63,8 @@ export function useHome() {
     staff,
     /** The account is known (or a teacher was seen on this visit): which home to draw is settled. */
     settled: ready || staff,
-    classStudent: Boolean(viewer?.student),
+    /** The signed-in student of a class; a learner with an account and no class is not one. */
+    studentId: viewer?.className ? (viewer.student?.id ?? null) : null,
     signedIn: Boolean(viewer?.viewer || viewer?.student),
   };
 }

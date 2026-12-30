@@ -242,7 +242,11 @@ colour has a `.fill` and a `.line`.
   class pictures in `modules/classroom/pictures.ts`. Login cards print as one A4 sheet, white with dark ink in both looks.
 - The book's front page (`cards-home.tsx`) is one per way of reading: a teacher gets `teacher-home.tsx` (who they read
   with, then the units of page tiles), a learner `learner-home.tsx` (the page to go on from, the placement and account
-  cards, the journey of unit stops), a class student the units for now. Their shared parts are in `home-parts.tsx`.
+  cards, the journey of unit stops), a class student `class-home.tsx` (the class's page, the
+  class, "My homework", the class's pages, then the journey). Their shared parts are in `home-parts.tsx`, `home-top.tsx`
+  (`HomeHero`, `GoBar`) and `journey-path.tsx` (`Journey`, `PageTiles`).
+- A page opened without the book's bar (the front page, a homework's link) has `VisitHead`. A homework's top is
+  `HomeworkHero` and its end `HomeworkArrived` (`homework-frame.tsx`).
 - New colours are new token keys: the seed never overwrites a token the database already has, so changing a value in
   `seed/theme.*.json` reaches only a new database.
 

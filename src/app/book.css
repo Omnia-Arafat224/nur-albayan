@@ -3622,9 +3622,9 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-podium{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .nb-live-steps-podium{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;gap:12px}
 .nb-live-steps-podium li{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(84px,14vw,120px)}
-.nb-live-steps-podium li>span{display:grid;place-items:center;width:100%;border-radius:14px 14px 0 0;font-size:30px;font-weight:800;color:var(--nb-color-surface);background:var(--nb-color-locked);height:110px}
-.nb-live-steps-podium li[data-place="1"]>span{height:150px;background:var(--nb-color-gold);color:var(--nb-color-ink)}
-.nb-live-steps-podium li[data-place="3"]>span{height:84px;background:var(--nb-color-red-warm)}
+.nb-live-steps-podium li>.nb-live-step{display:grid;place-items:center;width:100%;border-radius:14px 14px 0 0;font-size:30px;font-weight:800;color:var(--nb-color-surface);background:var(--nb-color-locked);height:110px}
+.nb-live-steps-podium li[data-place="1"]>.nb-live-step{height:150px;background:var(--nb-color-gold);color:var(--nb-color-ink)}
+.nb-live-steps-podium li[data-place="3"]>.nb-live-step{height:84px;background:var(--nb-color-red-warm)}
 .nb-live-steps-podium .nb-avatar{width:48px;height:48px}
 .nb-live-join{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 18px;border:2px solid var(--nb-color-pill-pink-line);background:var(--nb-color-pill-pink-fill)}
 .nb-live-join h2{flex:1}
@@ -3681,4 +3681,15 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 @media (max-width:640px){
 .nb-live-words .nb-pill{font-size:clamp(20px,6vw,40px)!important}
 .nb-live-words{gap:6px}
+}
+/* The winning team's certificate over the podium: the site's certificate sheet; only it prints. */
+.nb-live-cert{position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;background:var(--nb-color-paper)}
+.nb-live-cert .nb-cert-bar{max-width:1040px;margin:0 auto}
+.nb-live-cert-members{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(6*var(--u)) calc(18*var(--u));max-inline-size:calc(720*var(--u));font-weight:800;font-size:calc(22*var(--u));color:var(--nb-color-ink)}
+.nb-live-cert-members li{padding-inline:calc(12*var(--u));border-bottom:max(1px,calc(1.5*var(--u))) dashed var(--nb-color-highlight-shadow)}
+@media print{
+body:has(.nb-live-cert) *{visibility:hidden}
+.nb-live-cert,.nb-live-cert *{visibility:visible}
+.nb-live-cert{position:absolute;inset:0;padding:0;overflow:visible;background:none}
+.nb-live-cert .nb-cert,.nb-live-cert .nb-cert *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

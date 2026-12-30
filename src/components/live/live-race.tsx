@@ -20,6 +20,7 @@ import {
 } from "@/modules/live/moves";
 import { elapsed, isTheirTurn, RACE, type LivePerson, type Race } from "@/modules/live/shared";
 
+import { TeamCertificate } from "./live-cert";
 import { Choices, Face, FullButton, SoundButton, type StageCtx, useClock, Word } from "./live-room";
 
 const TEAM_PICTURE = ["/clay/dates.svg", "/clay/dove.svg"];
@@ -443,6 +444,11 @@ function Podium({ ctx, r }: { ctx: StageCtx; r: Race }) {
   const steps = [top[1], top[0], top[2]].map((x, i) => x && { ...x, place: [2, 1, 3][i] });
   const one = r.who?.length === 1 ? r.who[0] : null;
   const best = one ? s.best[one] : undefined;
+  const [cert, setCert] = useState(false);
+  const winners =
+    r.mode === "team" && lead !== null
+      ? Object.entries(r.teams).flatMap(([id, k]) => (k === lead && name(id) ? [name(id)!.name] : []))
+      : [];
   return (
     <div className="nb-live-podium">
       <Celebrate burst={r.done.length} />
@@ -461,7 +467,7 @@ function Podium({ ctx, r }: { ctx: StageCtx; r: Race }) {
               <li key={x.id} data-place={x.place} aria-label={t("live.race.place", { n: t.num(x.place) })}>
                 <Face p={name(x.id)!} />
                 <b>{name(x.id)!.name}</b>
-                <span>{t.num(x.place)}</span>
+                <span className="nb-live-step">{t.num(x.place)}</span>
               </li>
             ),
         )}
@@ -476,7 +482,21 @@ function Podium({ ctx, r }: { ctx: StageCtx; r: Race }) {
           <button type="button" className="nb-btn nb-btn-soft" onClick={() => write(setActivity(keepBest(s, b), "card", ctx.ids))}>
             {t("live.race.back")}
           </button>
+          {winners.length > 0 && (
+            <button type="button" className="nb-btn nb-btn-soft" onClick={() => setCert(true)}>
+              <Icon name="certificate" size={22} tone="yellow" /> {t("live.race.print")}
+            </button>
+          )}
         </div>
+      )}
+      {cert && lead !== null && (
+        <TeamCertificate
+          team={t(`live.race.team${lead}`)}
+          members={winners}
+          page={s.page}
+          teacher={view.teacher}
+          onClose={() => setCert(false)}
+        />
       )}
     </div>
   );

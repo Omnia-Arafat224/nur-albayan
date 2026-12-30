@@ -323,4 +323,4 @@ No. It is saved after every card, and back on the page "Go on with the challenge
 From **Settings → "Replay the tours"**.
 
 ### I found a mistake on the site?
-In the **"Help"** menu choose **"Report a problem"**, pick its kind, and attach a screenshot if you like.
+In the **"Help"** menu choose **"Report a problem"**, pick its kind, and attach a screenshot if you like. If you sent it from your account, the admin's answer can reach you as a message on your dashboard.

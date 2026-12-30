@@ -4,11 +4,17 @@ import { PageHead } from "@/components/book/parts";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useT } from "@/components/app/app-data";
+import { useApp, useT } from "@/components/app/app-data";
 import { Stepper, Switch } from "@/components/book/controls";
+import { Button, Note, Panel } from "@/components/book/ui";
 import { Icon } from "@/components/book/icon";
 import { paletteOf } from "@/components/screens/word-game";
 import type { BadgeAdmin } from "@/modules/admin/service";
+
+import { ContentTabs } from "./admin-content";
+
+/** Level 0, then one for each unit of the book. */
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 type LocaleView = { code: string; name: string; dir: "ltr" | "rtl"; isDefault: boolean };
 
@@ -43,19 +49,39 @@ export function AdminRewards({ data, locales }: { data: { badges: BadgeAdmin[] }
   const t = useT();
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("rewards.title")} intro={t("rewards.intro")} />
-      <section className="nb-card nb-anim-rise">
-        <h2 className="nb-h2">{t("rewards.levels")}</h2>
-        <p className="nb-muted nb-m0">{t("rewards.levelsIntro")}</p>
-      </section>
-      <section className="nb-card nb-anim-rise">
-        <h2 className="nb-h2">{t("rewards.badges")}</h2>
+      <PageHead bare title={t("admin.content")} intro={t("rewards.intro")} />
+      <ContentTabs />
+      <Panel title={t("rewards.levels")} intro={t("rewards.levelsIntro")} icon="ladder" headId="nb-levels">
+        <ol className="nb-plain nb-levels">
+          {LEVELS.map((n) => (
+            <li key={n}>
+              <b>{t.num(n)}</b> {t(`level.skill.${n}`)}
+            </li>
+          ))}
+        </ol>
+        <Button icon="text" href={t.href("/admin/texts")} className="nb-self-start">
+          {t("rewards.editNames")}
+        </Button>
+      </Panel>
+      <section className="nb-stack" aria-labelledby="nb-badges">
+        <div className="nb-row nb-center-y">
+          <h2 className="nb-h2 nb-m0" id="nb-badges">
+            {t("rewards.badges")}
+          </h2>
+          <span className="nb-muted">
+            {t("rewards.count", {
+              n: t.num(data.badges.length),
+              on: t.num(data.badges.filter((b) => b.enabled).length),
+            })}
+          </span>
+        </div>
         <ul className="nb-plain nb-rewards nb-grid nb-grid-320">
           {data.badges.map((b) => (
             <BadgeRow key={b.key} badge={b} locales={locales} />
           ))}
         </ul>
       </section>
+      <Note>{t("rewards.note")}</Note>
     </div>
   );
 }
@@ -108,6 +134,7 @@ function Names({
 
 function BadgeRow({ badge, locales }: { badge: BadgeAdmin; locales: LocaleView[] }) {
   const t = useT();
+  const { locale } = useApp();
   const { send, shown } = useSave();
   const start = Object.fromEntries(
     locales.map((l) => [
@@ -147,7 +174,9 @@ function BadgeRow({ badge, locales }: { badge: BadgeAdmin; locales: LocaleView[]
       <div className="nb-spread">
         <span className="nb-row nb-center-y">
           <Icon name={badge.iconKey} size={34} tone={pal} />
-          <b>{badge.i18n[locales.find((l) => l.isDefault)?.code ?? ""]?.name ?? badge.key}</b>
+          <b>
+            {(badge.i18n[locale.code] ?? badge.i18n[locales.find((l) => l.isDefault)?.code ?? ""])?.name ?? badge.key}
+          </b>
         </span>
         <Switch
           label={t("rewards.enabled")}

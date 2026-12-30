@@ -12,6 +12,8 @@ import { Pill } from "@/components/book/word";
 import { cssVar } from "@/modules/theme/css";
 import type { ThemeColours } from "@/modules/admin/service";
 
+import { ContentTabs } from "./admin-content";
+
 type Run = { text: string; role: string };
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
@@ -48,88 +50,92 @@ export function AdminDesign({ themes, sample }: { themes: ThemeColours[]; sample
   };
 
   return (
-    <div className="nb-cols nb-staff-cols nb-design-cols">
-      <div className="nb-col-main nb-stack-lg">
-        <PageHead title={t("design.title")} intro={t("design.intro")}>
-          <Seg
-            label={t("design.theme")}
-            wide
-            value={theme.slug}
-            onChange={setSlug}
-            options={themes.map((x) => ({
-              value: x.slug,
-              label: t(x.mode === "dark" ? "design.night" : "design.day"),
-            }))}
-          />
-        </PageHead>
-        <section className="nb-card nb-anim-rise">
-          <h2 className="nb-h2">{t("design.base")}</h2>
-          <ul className="nb-plain nb-colours">
-            {base.map((x) => (
-              <ColourRow
-                key={`${theme.slug}:${x.key}`}
-                theme={theme.slug}
-                tokenKey={x.key}
-                label={nameOf(x.key, x.description)}
-                saved={x.value}
-                value={valueOf(x.key)}
-                swatches={swatches}
-                onDraft={(v) => setDraft({ ...draft, [`${theme.slug}:${x.key}`]: v })}
-              />
-            ))}
-          </ul>
-        </section>
-        <section className="nb-card nb-anim-rise">
-          <h2 className="nb-h2">{t("design.pills")}</h2>
-          <ul className="nb-plain nb-colours">
-            {pills.flatMap((p) =>
-              ["fill", "line"].map((part) => {
-                const key = `color.pill.${p}.${part}`;
-                const tok = theme.tokens.find((x) => x.key === key);
-                if (!tok) return null;
-                return (
-                  <ColourRow
-                    key={`${theme.slug}:${key}`}
-                    theme={theme.slug}
-                    tokenKey={key}
-                    label={nameOf(key, tok.description)}
-                    saved={tok.value}
-                    value={valueOf(key)}
-                    swatches={swatches}
-                    onDraft={(v) => setDraft({ ...draft, [`${theme.slug}:${key}`]: v })}
-                  />
-                );
-              }),
-            )}
-          </ul>
-        </section>
-        <div className="nb-design-parts" style={vars}>
-          <PartsPreview />
-        </div>
-      </div>
-      <aside className="nb-col-side">
-        <section className="nb-card nb-design-preview" style={vars} aria-label={t("design.preview")}>
-          <h2 className="nb-h2">{t("design.preview")}</h2>
-          <div className="nb-design-sample">
-            <Ribbon colour="color.teal.deep">{t("design.sampleTag")}</Ribbon>
-            <p className="nb-m0 nb-muted nb-design-text">{t("design.sampleText")}</p>
-            <div className="nb-row nb-design-pills">
-              {sample.map((segments, i) => (
-                <Pill key={i} segments={segments} palette={pills[i % pills.length] ?? "yellow"} size={28} />
+    <div className="nb-stack-lg">
+      <PageHead bare title={t("admin.content")} intro={t("design.intro")} />
+      <ContentTabs />
+      <div className="nb-cols nb-staff-cols nb-design-cols">
+        <div className="nb-col-main nb-stack-lg">
+          <section className="nb-card" aria-label={t("design.title")}>
+            <Seg
+              label={t("design.theme")}
+              wide
+              value={theme.slug}
+              onChange={setSlug}
+              options={themes.map((x) => ({
+                value: x.slug,
+                label: t(x.mode === "dark" ? "design.night" : "design.day"),
+              }))}
+            />
+          </section>
+          <section className="nb-card nb-anim-rise">
+            <h2 className="nb-h2">{t("design.base")}</h2>
+            <ul className="nb-plain nb-colours">
+              {base.map((x) => (
+                <ColourRow
+                  key={`${theme.slug}:${x.key}`}
+                  theme={theme.slug}
+                  tokenKey={x.key}
+                  label={nameOf(x.key, x.description)}
+                  saved={x.value}
+                  value={valueOf(x.key)}
+                  swatches={swatches}
+                  onDraft={(v) => setDraft({ ...draft, [`${theme.slug}:${x.key}`]: v })}
+                />
               ))}
-            </div>
-            <div className="nb-row nb-design-tags">
-              <Tag palette="lime">
-                <Icon name="star" size={18} tone="yellow" /> {t.num(3)}
-              </Tag>
-              <Tag palette="salmon">{t("design.sampleMiss")}</Tag>
-            </div>
-            <button type="button" className="nb-btn nb-btn-ok" tabIndex={-1}>
-              {t("design.sampleButton")}
-            </button>
+            </ul>
+          </section>
+          <section className="nb-card nb-anim-rise">
+            <h2 className="nb-h2">{t("design.pills")}</h2>
+            <ul className="nb-plain nb-colours">
+              {pills.flatMap((p) =>
+                ["fill", "line"].map((part) => {
+                  const key = `color.pill.${p}.${part}`;
+                  const tok = theme.tokens.find((x) => x.key === key);
+                  if (!tok) return null;
+                  return (
+                    <ColourRow
+                      key={`${theme.slug}:${key}`}
+                      theme={theme.slug}
+                      tokenKey={key}
+                      label={nameOf(key, tok.description)}
+                      saved={tok.value}
+                      value={valueOf(key)}
+                      swatches={swatches}
+                      onDraft={(v) => setDraft({ ...draft, [`${theme.slug}:${key}`]: v })}
+                    />
+                  );
+                }),
+              )}
+            </ul>
+          </section>
+          <div className="nb-design-parts" style={vars}>
+            <PartsPreview />
           </div>
-        </section>
-      </aside>
+        </div>
+        <aside className="nb-col-side">
+          <section className="nb-card nb-design-preview" style={vars} aria-label={t("design.preview")}>
+            <h2 className="nb-h2">{t("design.preview")}</h2>
+            <div className="nb-design-sample">
+              <Ribbon colour="color.teal.deep">{t("design.sampleTag")}</Ribbon>
+              <p className="nb-m0 nb-muted nb-design-text">{t("design.sampleText")}</p>
+              <div className="nb-row nb-design-pills">
+                {sample.map((segments, i) => (
+                  <Pill key={i} segments={segments} palette={pills[i % pills.length] ?? "yellow"} size={28} />
+                ))}
+              </div>
+              <div className="nb-row nb-design-tags">
+                <Tag palette="lime">
+                  <Icon name="star" size={18} tone="yellow" /> {t.num(3)}
+                </Tag>
+                <Tag palette="salmon">{t("design.sampleMiss")}</Tag>
+              </div>
+              <button type="button" className="nb-btn nb-btn-ok" tabIndex={-1}>
+                {t("design.sampleButton")}
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -274,7 +280,12 @@ function PartsPreview() {
         </Chip>
       </div>
       <Note>{t("design.sampleNote")}</Note>
-      <LinkCard href={t.href("/admin/rewards")} icon="trophy" title={t("design.sampleLink")} hint={t("design.sampleLinkHint")} />
+      <LinkCard
+        href={t.href("/admin/rewards")}
+        icon="trophy"
+        title={t("design.sampleLink")}
+        hint={t("design.sampleLinkHint")}
+      />
     </Panel>
   );
 }

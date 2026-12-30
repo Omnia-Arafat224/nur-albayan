@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import { Seg } from "@/components/book/controls";
-import { Tag, PageHead } from "@/components/book/parts";
+import { PageHead, Tag } from "@/components/book/parts";
 import type { MessageRow } from "@/modules/admin/service";
 import { placeholders } from "@/modules/i18n/placeholders";
 import { matchesSearch } from "@/modules/i18n/search";
+
+import { ContentTabs } from "./admin-content";
 
 type LocaleView = { code: string; name: string; dir: "ltr" | "rtl"; isDefault: boolean };
 type Show = "all" | "missing" | "check";
@@ -46,7 +48,9 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
 
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("texts.title")} intro={t("texts.intro")}>
+      <PageHead bare title={t("admin.content")} intro={t("texts.intro")} />
+      <ContentTabs />
+      <section className="nb-card" aria-label={t("texts.title")}>
         <div className="nb-texts-tools">
           <label className="nb-field">
             <span className="nb-label">{t("texts.search")}</span>
@@ -74,7 +78,7 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
             ]}
           />
         </div>
-      </PageHead>
+      </section>
       {shown.length ? (
         <ul className="nb-plain nb-texts">
           {shown.slice(0, limit).map((r) => (

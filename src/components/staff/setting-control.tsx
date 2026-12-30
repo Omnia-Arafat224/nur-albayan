@@ -71,9 +71,12 @@ export function SettingControl({
   lockedTools = [],
   nested,
   onSaved,
+  onTyped,
 }: {
   setting: SettingView;
   endpoint: string;
+  /** Told a text setting's words as they are typed, for a preview. */
+  onTyped?: (text: string) => void;
   /** Told the value once the server took it (switches, steppers and dropdowns). */
   onSaved?: (value: unknown) => void;
   /** Inside a group that has its own heading (h3), so a list's heading is an h4. */
@@ -85,12 +88,20 @@ export function SettingControl({
   if (setting.key === TIMER_PRESETS) return <TimerPresets setting={setting} endpoint={endpoint} />;
   if (setting.key === TEACH_HIDDEN) return <HiddenTools setting={setting} endpoint={endpoint} locked={lockedTools} />;
   if (setting.key === LOCKED_KEY) return <LockedSettings setting={setting} endpoint={endpoint} />;
-  if (setting.type === "string") return <TextSetting setting={setting} endpoint={endpoint} />;
+  if (setting.type === "string") return <TextSetting setting={setting} endpoint={endpoint} onTyped={onTyped} />;
   return <ValueControl setting={setting} endpoint={endpoint} onSaved={onSaved} />;
 }
 
 /** A short text (the site's announcement): typed, then saved with its own button so nothing goes out half written. */
-function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: string }) {
+function TextSetting({
+  setting,
+  endpoint,
+  onTyped,
+}: {
+  setting: SettingView;
+  endpoint: string;
+  onTyped?: (text: string) => void;
+}) {
   const t = useT();
   const id = useId();
   const [text, setText] = useState(typeof setting.value === "string" ? setting.value : "");
@@ -106,6 +117,7 @@ function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: st
     if (r?.ok) {
       setSaved(value);
       setText(value);
+      onTyped?.(value);
       setStatus({ ok: true, msg: t(value ? "setting.textSaved" : "setting.textCleared") });
     } else
       setStatus({
@@ -125,7 +137,10 @@ function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: st
         rows={3}
         maxLength={TEXT_MAX}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          onTyped?.(e.target.value);
+        }}
       />
       <div className="nb-row nb-row-btns">
         <button

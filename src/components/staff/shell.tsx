@@ -5,11 +5,22 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
-import { Icon, ON_ACTION } from "@/components/book/icon";
+import { Icon, ON_ACTION_LINE } from "@/components/book/icon";
 import { Header } from "@/components/app/header";
 
 /** Menu entries name message keys, so the server can pass them without translating. */
-export type NavEntry = { group: string } | { line: true } | { path: string; label: string; icon: string };
+export type NavEntry =
+  | { group: string }
+  | { line: true }
+  | {
+      path: string;
+      label: string;
+      icon: string;
+      /** Other pages reached from this one, under the same entry. */
+      also?: string[];
+      /** How many things wait there. */
+      count?: number;
+    };
 
 /**
  * The teacher's and admin's areas: the site's one header (the dashboard is a tab of it, beside the book), then the
@@ -30,8 +41,9 @@ export function StaffShell({
   const path = usePathname();
   const rest = path.replace(new RegExp(`^/${locale.code}`), "");
   const links = nav.filter((n): n is Extract<NavEntry, { path: string }> => "path" in n);
+  const under = (p: string) => rest === p || rest.startsWith(`${p}/`);
   const current = links
-    .filter((n) => rest === n.path || rest.startsWith(`${n.path}/`))
+    .filter((n) => under(n.path) || n.also?.some(under))
     .sort((a, b) => b.path.length - a.path.length)[0];
   const menu = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
@@ -110,9 +122,15 @@ export function StaffShell({
                     name={n.icon}
                     size={24}
                     tone={n === current ? undefined : "gray"}
-                    colours={n === current ? ON_ACTION : undefined}
+                    colours={n === current ? ON_ACTION_LINE : undefined}
                   />
                   {t(n.label)}
+                  {n.count ? (
+                    <span className="nb-nav-count">
+                      <span className="nb-sr-only">{t("a11y.sep")}</span>
+                      {t.num(n.count)}
+                    </span>
+                  ) : null}
                 </Link>
               ),
             )}

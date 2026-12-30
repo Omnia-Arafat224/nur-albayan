@@ -157,6 +157,9 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
   review board), the two calls, and the stack of cards with an animal picked for the visit. **The way in** (components/app/entry)
   is a chain of `Dialog`s over it: who are you, how do you read, class code then PIN keys, name and avatar, where to save, sign in.
   `Dialog` takes `art`, `back` and `wide` for them.
+- **Guide** (Guide board): `Tabs` for the teacher, student and parent, `SearchField` over everyone's questions
+  (seed/guide/questions.json, both languages in one entry), and the whole teacher guide under the teacher's tab. **Team page**
+  (Credits board): jump links, a letter tile and "read more" for each person.
 - **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning.
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 

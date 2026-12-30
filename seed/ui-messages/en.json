@@ -2160,6 +2160,21 @@
     "landing.right": "Correct",
     "landing.again": "Try again",
     "landing.hello": "Welcome!",
-    "landing.verse": "A verse"
+    "landing.verse": "A verse",
+    "guide.name": "Guide",
+    "guide.intro": "Short answers to common questions, with the whole teacher guide below.",
+    "guide.for": "Guide for",
+    "guide.for.teacher": "Teacher",
+    "guide.for.student": "Student",
+    "guide.for.parent": "Parent",
+    "guide.search": "Search the questions",
+    "guide.clear": "Clear the search",
+    "guide.found": "Results: {n}",
+    "guide.none": "No question matches. Try another word.",
+    "credits.jumps": "On this page",
+    "credits.jump.team": "Development",
+    "credits.jump.review": "Review board",
+    "credits.jump.method": "Method",
+    "credits.more": "Read more"
   }
 }

@@ -1,0 +1,167 @@
+[
+  {
+    "for": "teacher",
+    "items": [
+      {
+        "q": {
+          "ar": "كيف أضيف طلابي؟",
+          "en": "How do I add my students?"
+        },
+        "a": {
+          "ar": "من لوحة المعلم اضغط «+ إضافة طالب» واكتب اسمه فقط، أو اكتبه في خانة «اختر طالبًا» أعلى صفحة البطاقات. اختره من الخانة نفسها قبل القراءة، فيُحفظ ما يقرؤه في سجله.",
+          "en": "On your Teacher dashboard press “+ Add student” and type just their name, or type it in the “Pick a student” box above the cards. Pick them in that box before you read, so what they read is saved to their record."
+        }
+      },
+      {
+        "q": {
+          "ar": "كيف أرسل واجبًا؟",
+          "en": "How do I send homework?"
+        },
+        "a": {
+          "ar": "افتح الصفحة واضغط «كلّف كواجب»، ثم اختر الطالب ونوع الواجب وآخر يوم. انسخ الرابط وأرسله إلى ولي الأمر، فيفتحه دون حساب.",
+          "en": "Open the page and press “Assign as homework”, then choose the student, the kind of homework and the last day. Copy the link and send it to the parent, who opens it without an account."
+        }
+      },
+      {
+        "q": {
+          "ar": "كيف أقيّم تسجيلًا؟",
+          "en": "How do I grade a recording?"
+        },
+        "a": {
+          "ar": "من لوحة المعلم افتح «الواجبات»، واضغط «استمع وقيّم» أمام الواجب، ثم قيّمه أو اطلب إعادته.",
+          "en": "On your dashboard open “Homework” and press “Listen and review” beside it, then grade it or ask for it again."
+        }
+      },
+      {
+        "q": {
+          "ar": "ما أدوات الشرح؟",
+          "en": "What are the teaching tools?"
+        },
+        "a": {
+          "ar": "قلم وتظليل ونص وممحاة وستارة وسبورة ومؤقّت للحصة، على جانب الشاشة، وفي أسفلها على الهاتف. والسهم في آخر الشريط يخفيه.",
+          "en": "A pen, highlighter, text, eraser, curtain, blank board and lesson timer, at the side of the screen, or at the bottom on a phone. The arrow at the end of the bar hides it."
+        }
+      },
+      {
+        "q": {
+          "ar": "هل يعمل الموقع دون إنترنت؟",
+          "en": "Does the site work offline?"
+        },
+        "a": {
+          "ar": "نعم، في الصفحات التي فُتحت من قبل. ولتنزيل الكتاب كله اضغط «احفظ الكتاب على هذا الجهاز» في ملف الطالب.",
+          "en": "Yes, for pages opened before. To download the whole book, press “Save the book on this device” in the student’s profile."
+        }
+      }
+    ]
+  },
+  {
+    "for": "student",
+    "items": [
+      {
+        "q": {
+          "ar": "كيف أدخل فصلي؟",
+          "en": "How do I join my class?"
+        },
+        "a": {
+          "ar": "اضغط «الدخول»، ثم «طالب»، ثم «في فصل مع معلم». اكتب رمز الفصل واسم المستخدم ورقمك السري من البطاقة التي أعطاك إياها معلمك.",
+          "en": "Press “Sign in”, then “Student”, then “In a class with a teacher”. Type the class code, your username and your PIN from the card your teacher gave you."
+        }
+      },
+      {
+        "q": {
+          "ar": "نسيت رقمي السري، ماذا أفعل؟",
+          "en": "I forgot my PIN. What do I do?"
+        },
+        "a": {
+          "ar": "اسأل معلمك، فهو يكتب لك رقمًا جديدًا.",
+          "en": "Ask your teacher, who can give you a new one."
+        }
+      },
+      {
+        "q": {
+          "ar": "من أين أبدأ؟",
+          "en": "Where do I start?"
+        },
+        "a": {
+          "ar": "جرّب «اختبار تحديد المستوى» مع من يجلس معك، فيقترح لك الصفحة المناسبة. أو ابدأ من أول الكتاب.",
+          "en": "Try the “Placement test” with someone beside you, and it suggests the right page. Or start from the beginning of the book."
+        }
+      },
+      {
+        "q": {
+          "ar": "كيف أجمع النجوم؟",
+          "en": "How do I collect stars?"
+        },
+        "a": {
+          "ar": "اقرأ بطاقات الصفحة حتى آخرها. كلما زادت قراءتك الصحيحة زادت نجومك، حتى ثلاث نجوم للصفحة.",
+          "en": "Read a page’s cards to the end. The more you read correctly, the more stars you get, up to three for a page."
+        }
+      },
+      {
+        "q": {
+          "ar": "أين الكلمات التي صعبت عليّ؟",
+          "en": "Where are the words I found hard?"
+        },
+        "a": {
+          "ar": "في «الكلمات». تقرؤها صحيحة عدة مرات متتالية، فتخرج من صندوق التدريب.",
+          "en": "In “Words”. Read each one correctly several times in a row and it leaves the practice box."
+        }
+      }
+    ]
+  },
+  {
+    "for": "parent",
+    "items": [
+      {
+        "q": {
+          "ar": "هل أحتاج حسابًا؟",
+          "en": "Do I need an account?"
+        },
+        "a": {
+          "ar": "لا. اضغط «الدخول»، ثم «ولي أمر»، ثم «جرّب بلا حساب»، ويُحفظ القارئ على هذا الجهاز. والحساب يحفظ قرّاءك على كل أجهزتك.",
+          "en": "No. Press “Sign in”, then “Parent”, then “Try without an account”, and the reader is kept on this device. An account keeps your readers on all your devices."
+        }
+      },
+      {
+        "q": {
+          "ar": "كيف أقرأ مع ابني؟",
+          "en": "How do I read with my child?"
+        },
+        "a": {
+          "ar": "افتح الصفحة واختر «بطاقة بطاقة». يقرأ ابنك بصوته، وتضغط أنت «صحيح» أو «حاول مرة أخرى»، فالموقع لا يسمع القراءة ولا يحكم عليها.",
+          "en": "Open the page and choose “Card by card”. Your child reads aloud and you press “Correct” or “Try again”: the site does not listen to or judge the reading."
+        }
+      },
+      {
+        "q": {
+          "ar": "كيف أساعده في البيت؟",
+          "en": "How do I help at home?"
+        },
+        "a": {
+          "ar": "في صفحات الكتاب «توجيهات للمعلم والآباء» كما كتبها مؤلف الكتاب، تشرح ما يُراعى في الصفحة.",
+          "en": "The book’s pages have “Guidance for teachers and parents”, as the book’s author wrote them, on what to mind in each page."
+        }
+      },
+      {
+        "q": {
+          "ar": "وصلني رابط واجب، ماذا أفعل؟",
+          "en": "I was sent a homework link. What do I do?"
+        },
+        "a": {
+          "ar": "افتحه مع ابنك، ولا يحتاج حسابًا. اتبع الخطوات في الصفحة، ويصل ما أنجزه إلى المعلم.",
+          "en": "Open it with your child; no account is needed. Follow the steps on the page, and what they do reaches the teacher."
+        }
+      },
+      {
+        "q": {
+          "ar": "من يسمع تسجيل ابني؟",
+          "en": "Who can hear my child’s recording?"
+        },
+        "a": {
+          "ar": "كل من معه رابط الواجب، فلا تنشره في مجموعة. ولا يمكن سماع التسجيل بعد ١٥ يومًا من إنشاء الواجب.",
+          "en": "Anyone who has the homework link, so do not post it in a group. The recording cannot be heard once 15 days have passed since the homework was made."
+        }
+      }
+    ]
+  }
+]

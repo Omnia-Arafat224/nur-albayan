@@ -38,7 +38,7 @@ The platform does not listen to the child. The child reads aloud and you decide:
 - **Teacher dashboard:** a button at the end of the bar, with your students, homework and settings.
 - **The student menu:** press the student's name once you have picked one, for **the student's profile** (name, character or letter, and colour), the **placement test**, and changing the student.
 - **Your character:** from your name at the top of the dashboard pick **«My character»**, and it shows beside your name instead of your first letter. A student picks from the children's characters in their profile. The site keeps no photos.
-- **Help:** this guide, the team and review board, reporting a problem, and switching language.
+- **Help:** this guide (with short questions for the teacher, the student and the parent at its top, and a search), the team and review board, reporting a problem, and switching language.
 - **The "Pick a student" box:** type in it to find a student, or to add a new one by name. **"End the reading"** stops saving for any student.
 - **Your name:** where you sign out.
 

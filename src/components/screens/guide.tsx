@@ -2,25 +2,101 @@
 
 import { PageHead } from "@/components/book/parts";
 import { useToolUse } from "@/components/app/usage";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
+import { SearchField, Tabs } from "@/components/book/controls";
 import type { Block, Heading, Inline, List } from "@/modules/guide/markdown";
+import { matchesSearch } from "@/modules/i18n/search";
 
-/** The user guide (seed/guide/<locale>.md), read on the server and shown here with a contents list. */
-export function Guide({ blocks, lang, dir }: { blocks: Block[]; lang: string; dir: "rtl" | "ltr" }) {
+/** Common questions of a teacher, a student or a parent, in the page's language (seed/guide/questions.json). */
+export type Questions = { for: "teacher" | "student" | "parent"; items: { q: string; a: string }[] };
+
+const PANEL = "nb-guide-panel";
+
+/**
+ * The guide (the Guide board): short answers for a teacher, a student and a parent, found by tab or by search, and
+ * under the teacher's the whole written guide (seed/guide/<locale>.md) with its contents list.
+ */
+export function Guide({
+  blocks,
+  questions,
+  lang,
+  dir,
+}: {
+  blocks: Block[];
+  questions: Questions[];
+  lang: string;
+  dir: "rtl" | "ltr";
+}) {
   useToolUse("guide");
   const t = useT();
+  const [who, setWho] = useState<Questions["for"]>("teacher");
+  const [find, setFind] = useState("");
+  const looking = find.trim() !== "";
+  // A search looks through everyone's questions; without one, the tab's own are shown.
+  const shown = questions
+    .filter((g) => looking || g.for === who)
+    .flatMap((g) => g.items.filter((x) => !looking || matchesSearch(`${x.q} ${x.a}`, find)).map((x) => ({ ...x, of: g.for })));
   const sections = blocks.filter((b): b is Heading => b.kind === "heading" && b.level === 2);
   const [title, ...rest] = blocks[0]?.kind === "heading" && blocks[0].level === 1 ? blocks : [null, ...blocks];
   return (
     <main className="nb-page nb-guide" lang={lang} dir={dir}>
-      <PageHead title={title && title.kind === "heading" ? <Runs content={title.content} /> : t("guide.title")}>
+      <PageHead title={t("guide.name")} intro={t("guide.intro")}>
+        <Tabs
+          label={t("guide.for")}
+          tabs={questions.map((g) => g.for)}
+          value={who}
+          onChange={(v) => {
+            setWho(v);
+            setFind("");
+          }}
+          name={(v) => t(`guide.for.${v}`)}
+          panel={PANEL}
+        />
+        <SearchField label={t("guide.search")} clearLabel={t("guide.clear")} value={find} onChange={setFind} />
+      </PageHead>
+      <section id={PANEL} role="tabpanel" aria-labelledby={`nb-tab-${who}`} className="nb-guide-qs">
+        {shown.map((x, i) => (
+          <details key={`${x.of}-${x.q}`} className="nb-card nb-guide-q" open={i === 0 && !looking}>
+            <summary>
+              <span>{x.q}</span>
+              {looking && <span className="nb-guide-of">{t(`guide.for.${x.of}`)}</span>}
+            </summary>
+            <p className="nb-m0">{x.a}</p>
+          </details>
+        ))}
+        <p className={shown.length ? "nb-sr-only" : "nb-card nb-muted nb-center nb-m0"} role="status">
+          {looking ? (shown.length ? t("guide.found", { n: t.num(shown.length) }) : t("guide.none")) : ""}
+        </p>
+      </section>
+      {who === "teacher" && !looking && <FullGuide title={title} rest={rest} sections={sections} />}
+    </main>
+  );
+}
+
+/** The whole written guide, with its contents list. */
+function FullGuide({
+  title,
+  rest,
+  sections,
+}: {
+  title: Block | null;
+  rest: (Block | null)[];
+  sections: Heading[];
+}) {
+  const t = useT();
+  return (
+    <>
+      <PageHead
+        level={2}
+        title={title && title.kind === "heading" ? <Runs content={title.content} /> : t("guide.title")}
+      >
         {sections.length > 0 && (
           <nav aria-label={t("guide.contents")} className="nb-guide-toc">
-            <h2 className="nb-h2" id="nb-guide-contents" tabIndex={-1}>
+            <h3 className="nb-h3 nb-m0" id="nb-guide-contents" tabIndex={-1}>
               {t("guide.contents")}
-            </h2>
+            </h3>
             <ol className="nb-guide-toc-list">
               {sections.map((s) => (
                 <li key={s.id}>
@@ -48,7 +124,7 @@ export function Guide({ blocks, lang, dir }: { blocks: Block[]; lang: string; di
           ) : null,
         )}
       </article>
-    </main>
+    </>
   );
 }
 

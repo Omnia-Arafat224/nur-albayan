@@ -12,7 +12,8 @@ file's git history.
 | Teacher first | The interface is made for a teacher reading with a student. A new account is a teacher's, unless it is made through the student's door |
 | An account is optional in the code | Lessons, games and the rest open to visitors by default. The admin can close each to guests (`guests.*` settings); a visitor is then sent to sign in and back |
 | The book's rules stand | Its order, full tashkeel, Uthmani script and teaching colours (see [design-system.md](./design-system.md)) |
-| Two languages | Arabic (RTL) and English (LTR), under `/ar` and `/en` |
+| Two languages | Arabic (RTL) and English (LTR), under `/ar` and `/en`. The language button (`LangSwitch`) is in every header; what it picks is kept in the `nb-lang` cookie, and `proxy.ts` opens every address in it |
+| Search engines | Out of search by default (the root layout). A page anyone may find asks in with `openMeta` (`src/modules/site/seo.ts`), which writes its description, canonical address, language twins and share picture; `/sitemap.xml` lists those pages, without the sections closed to visitors |
 | Nothing hardcoded | Colours, texts, points, games and settings are data. `pnpm check:hardcoded` guards colours and Arabic text |
 | Everyone can use it | Every screen works with the keyboard and a screen reader |
 

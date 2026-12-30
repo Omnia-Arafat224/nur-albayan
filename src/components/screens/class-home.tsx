@@ -7,7 +7,7 @@ import { ClassTour } from "@/components/app/tours";
 import { Clay, type ClayName } from "@/components/book/clay";
 import { SiteFooter } from "@/components/app/site-footer";
 import { Icon } from "@/components/book/icon";
-import { Tag } from "@/components/book/parts";
+import { Coming, Tag } from "@/components/book/parts";
 import type { MyClass, MyHomework } from "@/modules/classroom/mine";
 import { homeworkPath, localDay, statusOf, type HomeworkStatus } from "@/modules/homework/shared";
 
@@ -50,7 +50,11 @@ export function ClassHome({ home }: { home: Home }) {
             </section>
           )}
           {/* Its place while the class is asked, so nothing jumps when it comes. */}
-          {room === undefined && <div className="nb-card nb-side-card" aria-hidden="true" />}
+          {room === undefined && (
+            <div className="nb-card nb-side-card">
+              <Coming lines={3} />
+            </div>
+          )}
         </div>
       </div>
       {/* While the teacher has the class's live lesson open, the way in comes first. */}
@@ -68,7 +72,15 @@ export function ClassHome({ home }: { home: Home }) {
         </section>
       )}
       {room && <MyHomeworkCard room={room} />}
-      {room === undefined && <div className="nb-card nb-my-hw" aria-hidden="true" />}
+      {room === undefined && (
+        <section id="homework" className="nb-card nb-my-hw" aria-labelledby="nb-my-hw-title">
+          <h2 id="nb-my-hw-title" className="nb-h2 nb-m0">
+            {t("home.homework")}
+          </h2>
+          <Coming />
+          <Coming />
+        </section>
+      )}
       {near.length > 0 && (
         <section className="nb-card nb-station-pages" aria-labelledby="nb-class-pages">
           <div className="nb-home-head">

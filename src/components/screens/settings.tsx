@@ -1,5 +1,6 @@
 "use client";
 
+import { keepLanguage } from "@/components/app/lang-switch";
 import { PageHead } from "@/components/book/parts";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -303,7 +304,10 @@ export function LearnerSettings({ back }: { back: { href: string; label: string 
             label={t("settings.language")}
             value={locale.code}
             options={locales.map((l) => ({ value: l.code, label: l.name }))}
-            onChange={(code) => router.push(`/${code}/profile?part=settings`)}
+            onChange={(code) => {
+              keepLanguage(code);
+              router.push(`/${code}/profile?part=settings`);
+            }}
           />
           <SaveBook inside />
         </section>

@@ -3,11 +3,11 @@ import path from "node:path";
 
 import { Guide, type Questions } from "@/components/screens/guide";
 import { parse } from "@/modules/guide/markdown";
-import { titled } from "@/modules/i18n/title";
+import { opened } from "@/modules/site/seo";
 
 import questions from "../../../../../seed/guide/questions.json";
 
-export const generateMetadata = titled("guide.title");
+export const generateMetadata = opened("/guide", "seo.guide.title", "seo.guide.text");
 
 /** The guide is written in Arabic and English; any other language shows the Arabic one. */
 const WRITTEN = ["ar", "en"];

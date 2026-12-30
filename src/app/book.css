@@ -415,7 +415,8 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 }
 /* ---------- floating menus, fixed header and side column (2026-10-13 review) ---------- */
 /* The select's list sits on the page's top layer, positioned from its button by Select. */
-.nb-menu-float{position:fixed;z-index:60;box-sizing:border-box;font-family:var(--nb-font-ui);color:var(--nb-color-ink)}
+/* An open list stands over everything that floats on the page, the tools bar and the timer (80 to 85) included. */
+.nb-menu-float{position:fixed;z-index:88;box-sizing:border-box;font-family:var(--nb-font-ui);color:var(--nb-color-ink)}
 /* The header stays on screen while the page scrolls; it tightens once the page has moved. */
 .nb-header{position:sticky;top:0;z-index:30}
 @container nb (min-width: 641px){
@@ -966,6 +967,21 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-hd-tab[aria-current="page"]{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep);color:var(--nb-color-action-ink);font-weight:900}
 .nb-hd-end{flex:none;display:flex;align-items:center;gap:8px}
 .nb-hd-lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;box-sizing:border-box;padding-inline:10px;border-radius:999px;border:2px solid var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-weight:900;font-size:14px;text-decoration:none}
+/* The language button: the other language's name, its two letters where the header is tight. */
+.nb-lang{color:var(--nb-color-purple-deep);font-weight:800;text-decoration:none;white-space:nowrap}
+.nb-lang>b{display:none}
+/* In the teacher's lesson bar on a small screen it shares the page number's place; while cards are read there is no
+   room beside the page and card menus, and the page's own menu has it. */
+@container nb (max-width:640px){.nb-cards-nav .nb-lang{grid-area:page;justify-self:end}.nb-cards-nav:has(.nb-cards-card-menu,.nb-cards-timer) .nb-lang{display:none}}
+.nb-lm-bar .nb-lang{margin-inline-end:auto}
+.nb-live-none>.nb-lang{position:absolute;inset-block-start:16px;inset-inline-end:16px}
+@container nb (max-width:480px){.nb-lm-bar .nb-lang>span{display:none}.nb-lm-bar .nb-lang>b{display:inline}}
+.nb-hd-end .nb-lang,.nb-cards-tools .nb-lang{font-size:14px}
+@container nb (max-width:900px){.nb-hd-end .nb-lang>span,.nb-cards-tools .nb-lang>span{display:none}.nb-hd-end .nb-lang>b,.nb-cards-tools .nb-lang>b{display:inline}}
+/* The settings are also on "My achievements": on a small phone the header keeps the language instead. */
+@container nb (max-width:420px){.nb-hd .nb-hd-gear{display:none}}
+/* Nobody signed in: the usual person in a circle. */
+.nb-avatar.nb-avatar-none{border-radius:50%;background:var(--nb-color-pill-lavender-fill);border-color:var(--nb-color-pill-lavender-line)}
 .nb-hd-me{display:flex;text-decoration:none;border-radius:12px}
 /* The tabs leave the brand's row only when one row cannot hold them (the widest header, a teacher's with the student picker, needs about 990px). */
 @container nb (max-width: 1000px){
@@ -2192,6 +2208,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
 .nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}
 }
+/* The same two rows a little wider, where the language button leaves the page number too little room. */
+@container nb (min-width:420px) and (max-width:520px){
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)){grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"home score praise report me" "page page page page page"}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-numnav{justify-self:center}
+.nb-cards-nav:not(:has(.nb-cards-card-menu,.nb-cards-timer)) .nb-cards-score{justify-self:start}
+}
 /* The loading skeleton in 3D (owner, 2026-12-29): while a card's word is being drawn, a small card tilted in depth
    floats gently with the book's four colours along its top and a light sweeping across it. The page skeleton gets the
    same card, flatter; words inside a page keep a quiet band in the lavender tone. Reduced motion keeps it still. */
@@ -3114,7 +3136,7 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 
 /* ---- The front page and the windows of the way in (the Landing board) ---- */
 .nb-visit{min-height:100dvh;display:flex;flex-direction:column}
-.nb-visit-head{background:var(--nb-color-surface);border-block-end:1px solid var(--nb-color-divider)}
+.nb-visit-head{background:var(--nb-color-surface);border-block-end:1px solid var(--nb-color-border-soft)}
 .nb-visit-strip{display:flex;height:8px}
 .nb-visit-strip i{flex:1}
 .nb-visit-bar{max-width:1180px;margin-inline:auto;box-sizing:border-box;padding:10px 20px;display:flex;align-items:center;gap:8px;min-height:64px}
@@ -3268,7 +3290,17 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-hw-hero>.nb-btn,.nb-hw-arrived>.nb-btn{width:100%}
 .nb-hw-item>.nb-btn{flex:1 0 100%}
 }
-.nb-my-hw:empty{min-height:180px;border-color:var(--nb-color-border-soft)}
+/* The big card's place on the home while it is not known whose home to draw. */
+.nb-hero-coming{display:flex;align-items:center;box-sizing:border-box;padding:28px;min-height:340px;border-radius:32px;background:var(--nb-color-pill-lavender-fill)}
+/* A row still being asked for (Coming): a picture's square and lines, a light sweeping over them. */
+.nb-coming{display:flex;align-items:center;gap:14px;width:100%;min-height:64px}
+.nb-coming>span{flex:1;display:flex;flex-direction:column;gap:10px}
+.nb-coming i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--nb-color-ink) 7%,transparent) 30%,color-mix(in srgb,var(--nb-color-ink) 15%,transparent) 50%,color-mix(in srgb,var(--nb-color-ink) 7%,transparent) 70%);background-size:200% 100%;animation:nb-anim-shimmer 1.6s linear infinite}
+.nb-coming>i{flex:none;width:64px;height:64px;border-radius:18px}
+.nb-coming>span>i:first-child{width:60%}
+.nb-coming>span>i:last-child:not(:first-child){width:40%}
+@media (prefers-reduced-motion:reduce){.nb-coming i{animation:none}}
+[data-motion="less"] .nb-coming i{animation:none}
 /* Nothing beside the page to read (a learner with an account, who has started): it takes the whole row. */
 .nb-home-top:has(>.nb-home-side:empty){grid-template-columns:minmax(0,1fr)}
 @container nb (max-width:640px){

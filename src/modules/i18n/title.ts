@@ -14,12 +14,17 @@ type Vars = Record<string, string | number>;
  * Numbers are written in the locale's digits, as the page itself shows them.
  */
 export async function pageTitle(locale: string, key: string, vars: Vars = {}, more?: string): Promise<Metadata> {
+  const text = await pageText(locale, key, vars);
+  return { title: more ? `${text} · ${more}` : text };
+}
+
+/** One text of the interface, for what is written outside a page's body (its title, its description). */
+export async function pageText(locale: string, key: string, vars: Vars = {}) {
   const [messages, locales] = await Promise.all([cachedMessages(locale), cachedLocales()]);
   const system = locales.find((l) => l.code === locale)?.numberingSystem ?? "latn";
   const nf = new Intl.NumberFormat(`${locale}-u-nu-${system}`, { useGrouping: false });
   const v = Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, typeof x === "number" ? nf.format(x) : x]));
-  const text = fill(messages.app?.[key] ?? key, v);
-  return { title: more ? `${text} · ${more}` : text };
+  return fill(messages.app?.[key] ?? key, v);
 }
 
 /** generateMetadata for a page whose title is one text. */

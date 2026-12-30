@@ -1,5 +1,6 @@
 "use client";
 
+import { LangSwitch } from "@/components/app/lang-switch";
 import { ReaderChip, useStaffViewer } from "@/components/staff/reader-chip";
 import Link from "@/components/app/link";
 import { useRouter } from "next/navigation";
@@ -270,6 +271,7 @@ export function StageBar({
         )}
         {menu}
         <div className="nb-cards-tools">
+          <LangSwitch />
           {score !== undefined && (
             // Not a live region: the score would be read after every word. It is said once, at the end.
             <span className="nb-cards-score">

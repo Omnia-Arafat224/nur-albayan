@@ -1,5 +1,6 @@
 "use client";
 
+import { LangSwitch } from "@/components/app/lang-switch";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -214,6 +215,7 @@ function LiveHead({ view, link, scope, onScope }: { view: LiveView; link: LiveLi
         </span>
         <h1 className="nb-live-where">{t("live.where", { room: view.room, page: t.num(s.page) })}</h1>
         <span className="nb-live-head-end">
+          <LangSwitch />
           {view.role === "teacher" ? (
             <>
               <Seg
@@ -792,6 +794,7 @@ function LiveOver({ role, link, startPage }: { role: "teacher" | "student"; link
   const [busy, setBusy] = useState(false);
   return (
     <main className="nb-live nb-live-none">
+      <LangSwitch />
       <section className="nb-card nb-live-over">
         <Icon name="flag" size={40} tone="lavender" />
         <h1 className="nb-live-title">{t("live.over")}</h1>

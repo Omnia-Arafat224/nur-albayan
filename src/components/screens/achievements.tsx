@@ -73,6 +73,25 @@ export function LevelPanel({ me }: { me: LocalProfile | null }) {
   );
 }
 
+/** One badge drawn as a medal on its ribbon, in the badge's colour once it is earned. */
+export function MedalPic({ badge, on }: { badge: { iconKey: string; fillTokenKey: string }; on: boolean }) {
+  return (
+    <span
+      className="nb-medal-pic"
+      data-on={on || undefined}
+      style={pillVars(badge.fillTokenKey.split(".")[2])}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 86 96">
+        <path className="ribbon" d="M26 4 L38 40 L28 44 L16 8Z M60 4 L48 40 L58 44 L70 8Z" />
+        <circle className="disc" cx="43" cy="58" r="30" />
+        <circle className="rim" cx="43" cy="58" r="22" />
+      </svg>
+      <Icon name={on ? badge.iconKey : "lock"} size={26} colours={{ fill: "color.surface", line: "color.surface" }} />
+    </span>
+  );
+}
+
 /** The badges as medals: coloured once earned, grey with a lock until then; the state is written too. */
 export function Medals({ me, title, side }: { me: LocalProfile | null; title: ReactNode; side?: ReactNode }) {
   const t = useT();
@@ -91,18 +110,7 @@ export function Medals({ me, title, side }: { me: LocalProfile | null; title: Re
           const on = earned.has(b.key);
           return (
             <li key={b.key} className="nb-medal" data-on={on || undefined} style={pillVars(b.fillTokenKey.split(".")[2])}>
-              <span className="nb-medal-pic" aria-hidden="true">
-                <svg viewBox="0 0 86 96">
-                  <path className="ribbon" d="M26 4 L38 40 L28 44 L16 8Z M60 4 L48 40 L58 44 L70 8Z" />
-                  <circle className="disc" cx="43" cy="58" r="30" />
-                  <circle className="rim" cx="43" cy="58" r="22" />
-                </svg>
-                <Icon
-                  name={on ? b.iconKey : "lock"}
-                  size={26}
-                  colours={{ fill: "color.surface", line: "color.surface" }}
-                />
-              </span>
+              <MedalPic badge={b} on={on} />
               <b>{b.name}</b>
               <span className="nb-medal-what">{b.description}</span>
               <span className="nb-medal-state">{t(on ? "badges.earned" : "badges.locked")}</span>

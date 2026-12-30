@@ -458,6 +458,24 @@
     },
     {
       "group": "motion",
+      "key": "motion.shower",
+      "value": "3200ms",
+      "description": "The ribbons falling at a big moment"
+    },
+    {
+      "group": "motion",
+      "key": "motion.loop.slow",
+      "value": "24000ms",
+      "description": "Rays turning behind a medal"
+    },
+    {
+      "group": "motion",
+      "key": "easing.linear",
+      "value": "linear",
+      "description": "Turning at one speed"
+    },
+    {
+      "group": "motion",
       "key": "easing.standard",
       "value": "cubic-bezier(0.2, 0, 0, 1)",
       "description": "Things moving into place"

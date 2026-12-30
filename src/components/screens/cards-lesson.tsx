@@ -17,7 +17,10 @@ import { Companion } from "@/components/app/farida";
 import { useShortcuts, ReadGrade, SoloGrade } from "@/components/app/keys";
 import { useTeachView } from "@/components/app/teach-view";
 import { TeachingNote } from "@/components/staff/teaching-note";
+import { CardFace } from "@/components/book/card-face";
+import { WordPicture } from "@/components/book/clay";
 import { Celebrate } from "@/components/book/celebrate";
+import { Effect, Shower } from "@/components/book/effect";
 import { Dropdown, Seg } from "@/components/book/controls";
 import { Icon, ON_YELLOW } from "@/components/book/icon";
 import { Meter, Tag } from "@/components/book/parts";
@@ -32,7 +35,6 @@ import { active } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
 import { useTurnBack } from "@/components/book/turn";
 import {
-  BigWord,
   pillVars,
   spoken,
   Word,
@@ -40,6 +42,7 @@ import {
 } from "@/components/book/word";
 import type { RuleSlide } from "@/modules/content/rules";
 import type { Lesson } from "@/modules/content/service";
+import { effectOf, isStreak } from "@/modules/effects";
 import { hasShapes } from "@/modules/shapes/shapes";
 
 import { useCardSession, useLessonSetting } from "./card-session";
@@ -134,7 +137,7 @@ export function CardsLesson({
     timed,
     left,
     cheer,
-    burst,
+    answer,
     celebrate,
   } = session;
   // A break first shows how the reading went so far and offers the game; it is played only on "play".
@@ -178,6 +181,14 @@ export function CardsLesson({
         : { ...drill, queue: [...rest, head] },
     );
   };
+  // The phrase over the card after each answer: praise, three in a row said as such, or a kind word after a miss.
+  const phrase =
+    answer &&
+    (answer.result === "wrong"
+      ? t(`cards.${solo ? "kept" : "miss"}.${(answer.n % 3) + 1}`)
+      : isStreak(answer.run)
+        ? t("cards.inARow", { n: answer.run })
+        : cheer);
   const rightSoFar = reads.filter((r) => r.result === "correct").length;
   const share = reads.length ? rightSoFar / reads.length : 0;
   const breakStars = Math.max(1, Math.round(share * 5));
@@ -512,7 +523,7 @@ export function CardsLesson({
   if (result)
     return (
       <>
-        {celebrate && <Celebrate burst={-1} big />}
+        <Shower />
         <Result
           lesson={lesson}
           data={result}
@@ -520,6 +531,7 @@ export function CardsLesson({
           onAgain={start}
           base="/cards"
           homework={Boolean(homework)}
+          student={withStudent?.name}
           extra={
             withStudent && (
               <ClassSessionEnd
@@ -864,6 +876,9 @@ export function CardsLesson({
                       </span>
                     </span>
                     <span className="nb-lm-fan-disc">
+                      {focus.it.picture && (
+                        <WordPicture name={focus.it.picture} width={62} />
+                      )}
                       <Word
                         segments={focus.it.segments}
                         card={focus.it.card}
@@ -1311,11 +1326,7 @@ export function CardsLesson({
                     {t("cards.drill.left", { n: t.num(drill.queue.length) })}
                   </Tag>
                 </span>
-                <BigWord
-                  segments={drillCard.it.segments}
-                  card={drillCard.it.card}
-                  kind={drillCard.kind}
-                />
+                <CardFace item={drillCard.it} kind={drillCard.kind} />
                 {soundOf(drillCard.it.id) && (
                   <CardListen url={soundOf(drillCard.it.id)!} solid={solo} />
                 )}
@@ -1411,10 +1422,10 @@ export function CardsLesson({
                   </span>
                 )}
               </span>
-              <BigWord
-                segments={card.it.segments}
-                card={card.it.card}
+              <CardFace
+                item={card.it}
                 kind={card.kind}
+                mood={!answer?.here ? "wait" : answer.result === "correct" ? "ok" : "bad"}
               />
               {soundOf(card.it.id) && (
                 <CardListen url={soundOf(card.it.id)!} solid={solo} />
@@ -1442,14 +1453,29 @@ export function CardsLesson({
             </button>
             {/* The last praise: a pill over the card's top edge that stays until the next answer. */}
             <span className="nb-bigcard-praise" role="status">
-              {cheer && (
-                <span key={reads.length} className="nb-praise-pill nb-anim-pop">
-                  <Icon name="star" size={24} /> {cheer}
+              {phrase && answer && (
+                <span
+                  key={answer.n}
+                  className="nb-praise-pill nb-anim-pop"
+                  data-miss={answer.result === "wrong" ? "" : undefined}
+                >
+                  {answer.result === "correct" && <Icon name="star" size={24} />} {phrase}
                 </span>
               )}
             </span>
+            {/* A learner alone is never told "wrong": the word is kept for later, so there is no cloud. */}
+            {celebrate && answer && (answer.result === "correct" || !solo) && (
+              <Effect
+                at={answer.n}
+                tint={lesson.stageTagToken}
+                kind={
+                  answer.result === "correct"
+                    ? effectOf({ unit: lesson.stagePosition, picture: answer.picture, run: answer.run })
+                    : "rain"
+                }
+              />
+            )}
           </div>
-          {celebrate && burst > 0 && <Celebrate burst={burst} />}
           <Grade onGrade={grade} />
         </section>
       )}

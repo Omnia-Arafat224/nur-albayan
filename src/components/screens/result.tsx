@@ -14,6 +14,7 @@ import { HomeworkArrived } from "@/components/screens/homework-frame";
 import { Pill, pillVars } from "@/components/book/word";
 import { SessionRecap, useSessionCheer } from "@/components/app/records";
 import { cheerKey, sessionCompare } from "@/modules/progress/records";
+import { BadgeNotice, Moments } from "@/components/screens/moments";
 import type { Lesson } from "@/modules/content/service";
 import {
   type CardRead,
@@ -39,6 +40,7 @@ export function Result({
   onAgain,
   base = "/cards",
   homework = false,
+  student,
   extra,
 }: {
   lesson: Lesson;
@@ -49,6 +51,8 @@ export function Result({
   base?: string;
   /** Ended from a homework link: it was recorded as done, and nothing links away from the page. */
   homework?: boolean;
+  /** The class student who read with the teacher: a new badge is then a small notice, not a window over the page. */
+  student?: string;
   /** Shown under the result (a class student's session: its saving and the teacher's note). */
   extra?: React.ReactNode;
 }) {
@@ -333,6 +337,12 @@ export function Result({
           )}
       </div>
       {extra}
+      {!homework &&
+        (student ? (
+          badge && <BadgeNotice badge={badge.key} name={student} />
+        ) : (
+          <Moments me={profile} unit={reached ? current.unit : null} badge={badge?.key ?? null} />
+        ))}
     </main>
   );
 }

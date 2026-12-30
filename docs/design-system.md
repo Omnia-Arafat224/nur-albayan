@@ -143,6 +143,9 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 ## 8. Imagery and iconography
 
 - **Picture-word photos** (pp. 3 to 5): realistic cut-out photos on white (dates, house, camel, sheep, Al-Aqsa mosque, fridge). Each one illustrates a word that starts with the target letter.
+- **Clay picture words**: on the cards, those 28 words show a clay drawing instead of the photo (public/clay/words, drawn by scripts/clay-words.mjs, listed in src/modules/content/word-pictures.ts). One file holds three faces: it waits and blinks, smiles after a right answer (`#ok`) and worries after a miss (`#bad`). `CardFace` puts it over the word; the Kaaba and Al-Aqsa have no face and do not jump.
+- **Effects** (EffectsMap board): a right answer always means a rising chime and a phrase; what flies over the card changes with the unit or the picture (`src/modules/effects.ts`, drawn by `Effect`): stars, balloons (madd), a calm shine (sukun), double rings (tanween), rays (shaddah), a soft halo and a golden shine on the pages of Quran words. Three right in a row get the ring of stars. A miss judged by a teacher has one cloud with two drops, in the unit's colour; a learner alone only reads a kind phrase. None of them stops the next card, apart from the one second in which a picture reacts.
+- **Big moments** (Moments board): ribbons fall once over the screen (`Shower`) only for a page finished, a certificate, homework handed in, a class made or joined, the placement result, a unit finished and a new badge. The last two open a window that stays until the reader chooses (`Moments`); on the teacher's screen a badge is a small notice (`BadgeNotice`).
 - **People**: cartoon clip-art of children and families in modest Islamic dress, praying, reading, visiting the sick, giving. These carry the values in the stories (prayer, zakat, fasting, hajj, kindness to parents).
 - **Cover**: open mushaf showing «اقرأ باسم ربك» and «ورتل القرآن ترتيلا», a globe on green grass with flowers, a sky gradient, and red calligraphic «نور البيان» with a purple subtitle «لتعليم القراءة وترتيل القرآن». The audience appears on the cover: kindergartens, weak readers at school, Quran memorization centers, literacy classes, Arabs and non-Arabs.
 - **Avatars**: slim, realistic busts in the clay 3D look (public/avatars, drawn by scripts/clay-avatars.mjs; the keys and groups in seed/people-avatars.json): eight children for learners (an `asset` row in `avatars`), six parents and six teachers for the grown-ups' accounts (`profiles.avatar`). Picked instead of a photo, which the site never stores; until one is picked, the initial on its colour shows.
@@ -261,5 +264,6 @@ colour has a `.fill` and a `.line`.
 - Lay out by the width of the page's container (`@container nb`), and check a phone, a desktop, Arabic and English.
 - Never let colour be the only sign of right, wrong or chosen; say it in words too.
 - Everything works with the keyboard, has a spoken name, and never loses the focus.
-- Respect less motion: use the named motions, not new ones.
+- Respect less motion: use the named motions, not new ones. Effects and ribbons are hidden with it; a picture still
+  changes its face, and the phrase is still written.
 - Leave room for tall Arabic marks above and below a line.

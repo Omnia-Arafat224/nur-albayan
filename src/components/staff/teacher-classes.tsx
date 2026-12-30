@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import Link from "@/components/app/link";
-import { Celebrate } from "@/components/book/celebrate";
+import { Shower } from "@/components/book/effect";
 import { Clay } from "@/components/book/clay";
 import { SearchField } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
@@ -174,7 +174,7 @@ function NewClass({ onClose }: { onClose: () => void }) {
   if (made)
     return (
       <Dialog title={t("classes.ready")} onClose={onClose}>
-        <Celebrate burst={1} big />
+        <Shower />
         <Clay name={picture} width={110} className="nb-self-center" />
         <p className="nb-m0">{t("classes.readyCode")}</p>
         <ClassCode code={made.joinCode} boxes />

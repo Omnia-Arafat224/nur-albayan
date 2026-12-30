@@ -96,6 +96,7 @@ The page shows with its grids, tables, Quranic sentences and colours. **"Write o
 ### Card by card: the challenge and marking
 The page's words come one card at a time, and the child reads each:
 - **"Correct"** or **"Try again"** after each reading, or with keyboard shortcuts.
+- **What shows after each answer:** "Correct" always has the same chime and a word of praise, with a small effect that changes with the unit; "Try again" always has a small cloud. Three right in a row get a ring of stars. On the picture cards (pages 3 to 5) the drawing smiles or worries for a moment before the next card. To hide all this, turn on **Less motion, fewer effects** in the settings.
 - **The arrows beside the card:** the previous or next example, without a mark.
 - **Listen:** on a card that has a recording, a button plays the model reading (or press **Q**); press again to stop. Cards with no recording have no button. It plays only when pressed and changes no mark or point. You always have it; your students have it only if you turn on **"Card sound for students"** in your settings.
 - **Review the challenge's mistakes:** go over the missed words until every one is right.
@@ -195,6 +196,7 @@ The **My practice** page has three parts:
 
 - **A level is a skill, not points:** a student reaches a new level each time they complete a unit of the book (read all its pages), from "Little explorer" to "Crown of Nur Al-Bayan". If a student asks why their level did not rise with all their points, it is because their unit is not finished yet.
 - **Badges:** First step, Ten pages, Five golden pages, No hard words (twenty words mastered from the box), and Peak reached (on the Ascension Ladder).
+- **A new badge, a finished unit:** coloured ribbons fall and a window shows what the reader achieved and what comes next. When you read with a student from your account, the badge shows as a small notice that leaves by itself.
 - **Certificates:** each stage has a completion certificate with the student's name, to print and give to the family. Pick one of four designs before printing: ornate corners, laurel wreath, ribbon medal or playful.
 - **The student's page:** level, badges, album and practice in one place, under the student's name in the menu. **Name and picture** there changes their name, picture, colour and reading friend; **Levels and certificates** opens the rest.
 - Your settings can hide points from a student who finds the competition stressful.

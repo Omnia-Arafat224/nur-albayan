@@ -488,8 +488,19 @@ export type BadgeRule = { key: string; criteria: unknown };
 
 /** Badges whose criteria the profile now meets. Rules are data (badges.criteria). */
 export function earnedBadges(p: LocalProfile, badges: BadgeRule[], today = new Date()): string[] {
+  return badges
+    .filter((b) => {
+      const { have, need } = badgeProgress(p, b, today);
+      return have >= need;
+    })
+    .map((b) => b.key);
+}
+
+/** How far a profile is towards a badge: what it has of what the badge asks for. */
+export function badgeProgress(p: LocalProfile, badge: BadgeRule, today = new Date()): { have: number; need: number } {
   const recs = Object.values(p.records);
-  const value = (c: Criteria): number => {
+  const c = badge.criteria as Criteria;
+  const have = () => {
     switch (c.type) {
       case "lessons_completed":
         return recs.filter((r) => r.completedCount > 0).length;
@@ -505,7 +516,7 @@ export function earnedBadges(p: LocalProfile, badges: BadgeRule[], today = new D
         return 0;
     }
   };
-  return badges.filter((b) => value(b.criteria as Criteria) >= ((b.criteria as Criteria).count ?? 1)).map((b) => b.key);
+  return { have: have(), need: c.count ?? 1 };
 }
 
 /**

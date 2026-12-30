@@ -62,11 +62,11 @@
           ]
         },
         {
-          "role": "تطوير المنصة الجديدة وبرمجتها",
+          "role": "مهندسة برمجيات",
           "name": "أمنية عرفات",
           "about": "قامت بتحويل الموقع من نسخته القديمة إلى هذه المنصة الجديدة، وبذلت جهدًا كبيرًا في برمجتها وبناء أجزائها.",
           "en": {
-            "role": "Engineering and building the new platform",
+            "role": "Software Engineer",
             "name": "Omnia Arafat",
             "about": "Moved the site from its old version to this new platform, and put great effort into programming it and building its parts."
           },

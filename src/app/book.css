@@ -1111,7 +1111,7 @@ html[dir="rtl"] .nb-anim-turn[data-back]{--nb-turn:1}
 .nb-credits-grid[data-group="review"]{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
 [data-group="review"] .nb-credit{gap:8px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--nb-color-pill-sky-fill) 22%,var(--nb-color-surface));border-color:color-mix(in srgb,var(--nb-color-pill-sky-line) 35%,var(--nb-color-surface));box-shadow:none}
 [data-group="review"] .nb-credit-letter{width:44px;height:44px;border-radius:14px;font-size:20px;background:var(--nb-color-pill-sky-fill);color:var(--nb-color-ink);box-shadow:none}
-[data-group="review"] .nb-credit-head{align-items:flex-start}
+[data-group="review"] .nb-credit-head{align-items:flex-start;gap:10px}
 [data-group="review"] .nb-credit-name{font-size:1rem}
 [data-group="review"] .nb-credit-about{font-size:14px;line-height:1.7}
 .nb-credit-role{color:var(--nb-color-ink-muted);font-size:14px;line-height:1.5}

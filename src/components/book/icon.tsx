@@ -15,6 +15,9 @@ const WAYS: Record<string, { rtl: string; ltr: string }> = {
 /** Colours for an icon sitting on the purple of a chosen tab or menu item: pale fill, white line. */
 export const ON_ACTION: IconColours = { fill: "color.action.soft", line: "color.action.ink", accent: "color.highlight" };
 
+/** The same button behind a picked menu entry or tab: only the icon's outline, so its drawing stays readable small. */
+export const ON_ACTION_LINE: IconColours = { ...ON_ACTION, fill: "color.purple.deep" };
+
 /**
  * The colours of an icon on a yellow button: the button stays yellow in the night look too, so its icon takes the
  * button's own dark ink (`color.ink` turns light at night and would vanish).

@@ -234,12 +234,16 @@ colour has a `.fill` and a `.line`.
 - Arrows follow the reading direction: an icon named `forward` (next, start, open) goes after the text and points left in
   Arabic, right in English; `back` goes before the text and points the other way. `Button` places them so.
 - The teacher, parent and admin areas sit in one frame (`StaffShell`): a cream header box, a cream side menu and a white page
-  box. The chosen tab or menu item is filled purple with a white icon (`ON_ACTION` in `icon.tsx`). On a phone the side menu
+  box. The chosen tab or menu item is filled purple with a white outline icon (`ON_ACTION_LINE` in `icon.tsx`). A menu entry can
+  cover more pages (`also`) and carry a count of what waits there (`count`). On a phone the side menu
   folds behind one three-bar button in the header and folds again when a page is picked. The teacher's header also has
   the notifications bell (`staff/alerts.tsx`) and "Open the cards".
 - The parent's area (`components/parent`): "My readers" (`.nb-kids`, the picked child has a purple border and a tick, then "Teach now" and "Follow
   their progress") and the child's page (`.nb-squares`: one square a page, with a key in words). Games, words, badges and settings are the
   teacher's screens with the child's name.
+- The admin's area: four menu entries, and the other pages open from them with a square back button (`PageHead back`) or beside
+  one another in `ContentTabs` (links that look like `Tabs`). Main and side column are `.nb-admin-two`, a list beside the picked
+  item is `.nb-issues`, and a page of figures keeps its period in the link through `DaysPicker`.
 - The dashboard's shared parts: `.nb-my-head` (title, then controls that wrap whole), `.nb-my-cols` (main and side column,
   one column on narrow pages), `.nb-unfold` (a card that folds), `ClassCode`, `ClassPicker`, `Kpis look="plain"`, and the
   class pictures in `modules/classroom/pictures.ts`. Login cards print as one A4 sheet, white with dark ink in both looks.

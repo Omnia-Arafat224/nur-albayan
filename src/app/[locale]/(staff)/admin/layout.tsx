@@ -1,34 +1,37 @@
 import { requireStaff } from "@/components/staff/access";
 import { type NavEntry, StaffShell } from "@/components/staff/shell";
+import { newIssueCount } from "@/modules/issues/service";
 
+/** The Admin board's four areas; the pages inside each are reached from it (tabs, cards, shortcuts). */
 const NAV: NavEntry[] = [
-  { group: "staff.groupPlatform" },
-  { path: "/admin/overview", label: "staff.overview", icon: "journey" },
-  { path: "/admin/issues", label: "staff.issues", icon: "flag" },
-  { group: "staff.groupTeachers" },
-  { path: "/admin/teachers", label: "staff.teachers", icon: "crown" },
-  { path: "/admin/usage", label: "staff.usage", icon: "tools" },
-  { path: "/admin/notices", label: "staff.notices", icon: "bulb" },
-  { group: "staff.groupContent" },
-  { path: "/admin/texts", label: "staff.texts", icon: "cards" },
-  { path: "/admin/rewards", label: "staff.rewards", icon: "trophy" },
-  { path: "/admin/design", label: "staff.design", icon: "star" },
-  { group: "staff.groupPeople" },
-  { path: "/admin/people", label: "staff.people", icon: "profile" },
   {
-    path: "/admin/settings",
-    label: "staff.platformSettings",
-    icon: "settings",
+    path: "/admin/overview",
+    label: "staff.overview",
+    icon: "journey",
+    also: ["/admin/usage"],
   },
-  { group: "staff.groupClass" },
-  { path: "/teacher", label: "staff.teacher", icon: "journey" },
+  {
+    path: "/admin/people",
+    label: "admin.people",
+    icon: "profile",
+    also: ["/admin/teachers", "/admin/notices"],
+  },
+  { path: "/admin/issues", label: "staff.issues", icon: "flag" },
+  {
+    path: "/admin/announcement",
+    label: "admin.contentNav",
+    icon: "text",
+    also: ["/admin/texts", "/admin/design", "/admin/rewards"],
+  },
+  { line: true },
+  { path: "/admin/settings", label: "staff.platformSettings", icon: "settings" },
+  { path: "/teacher", label: "staff.teacher", icon: "crown" },
 ];
 
-export default async function AdminLayout({
-  children,
-  params,
-}: LayoutProps<"/[locale]/admin">) {
-  const { viewer } = await requireStaff((await params).locale, "content.edit");
+export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
+  const { db, viewer } = await requireStaff((await params).locale, "content.edit");
+  const waiting = await newIssueCount(db);
+  const nav = NAV.map((n) => ("path" in n && n.path === "/admin/issues" ? { ...n, count: waiting } : n));
   return (
     <StaffShell
       viewer={{
@@ -36,7 +39,7 @@ export default async function AdminLayout({
         roleKey: viewer.roleKey,
         avatar: viewer.avatar ?? null,
       }}
-      nav={NAV}
+      nav={nav}
     >
       {children}
     </StaffShell>

@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useT } from "@/components/app/app-data";
 import { ReplayToursButton, SettingsTour } from "@/components/app/tours";
 import { Switch, Tabs } from "@/components/book/controls";
-import { Icon, ON_ACTION } from "@/components/book/icon";
+import { Icon, ON_ACTION_LINE } from "@/components/book/icon";
 import type { TimerView } from "@/modules/teach/timer";
 import type { TeachToolsView } from "@/modules/teach/tools";
 
@@ -97,7 +97,7 @@ export function TeacherSettings({
               name={TAB_ICON[v]}
               size={22}
               tone={v === tab ? undefined : "gray"}
-              colours={v === tab ? ON_ACTION : undefined}
+              colours={v === tab ? ON_ACTION_LINE : undefined}
             />
             {t(`teacher.tab.${v}`)}
           </>

@@ -6,6 +6,9 @@ export type IssueKind = (typeof ISSUE_KINDS)[number];
 export const ISSUE_STATUSES = ["new", "working", "done"] as const;
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 
+/** The longest answer an admin sends to whoever reported a problem. */
+export const REPLY_MAX = 1000;
+
 /** Largest screenshot accepted (the page shrinks it to a JPEG well under this first). */
 export const MAX_IMAGE_BYTES = 600 * 1024;
 /** Reports one sender may make in an hour. */

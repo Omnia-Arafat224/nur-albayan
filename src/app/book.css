@@ -2746,7 +2746,7 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 :root[data-board] .nb-teach-note{display:none}
 
 /* The teaching bar: one floating white pill at the side of the screen (along its foot on a phone). */
-.nb-teach{inset-inline-end:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));inset-block:calc(var(--nb-header-h,0px) + 12px) 12px;height:fit-content;margin-block:auto;max-height:calc(100svh - var(--nb-header-h,0px) - 24px);flex-direction:row;align-items:stretch;gap:10px;pointer-events:none}
+.nb-teach{inset-inline-end:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));inset-block:calc(var(--nb-header-h,0px) + var(--season-h,0px) + 12px) 12px;height:fit-content;margin-block:auto;max-height:calc(100svh - var(--nb-header-h,0px) - var(--season-h,0px) - 24px);flex-direction:row;align-items:stretch;gap:10px;pointer-events:none}
 .nb-teach>*{pointer-events:auto}
 .nb-teach-bar{order:2;gap:4px;padding:8px 6px;border:1px solid var(--nb-color-border);border-radius:26px;background:var(--nb-color-surface);box-shadow:0 5px 0 var(--nb-color-border),var(--nb-shadow-lift)}
 .nb-teach-bar::before{content:"";flex:none;width:22px;height:4px;border-radius:4px;background:var(--nb-color-pill-lavender-line)}
@@ -3438,18 +3438,18 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 :root[data-season="ramadan"]{--season:var(--nb-color-purple-night);--season-sky:var(--nb-color-purple-night);--season-chip:var(--nb-color-highlight);--season-chip-ink:var(--nb-color-highlight-ink)}
 :root[data-season="fitr"]{--season:var(--nb-color-purple);--season-sky:var(--nb-color-surface);--season-chip:var(--nb-color-purple);--season-chip-ink:var(--nb-color-action-ink)}
 :root[data-season="adha"]{--season:var(--nb-color-green-shadow);--season-sky:var(--nb-color-pill-mint-fill);--season-chip:var(--nb-color-green-shadow);--season-chip-ink:var(--nb-color-action-ink)}
-:root[data-season][data-theme="dark"]{--season-chip:var(--nb-color-highlight);--season-chip-ink:var(--nb-color-highlight-ink)}
+/* The panels and buttons keep the site's own purple, day and night; the bunting and the greeting carry the feast. */
+:root[data-season][data-theme="dark"]{--season-sky:var(--nb-color-page,var(--nb-color-paper));--season-chip:var(--nb-color-highlight);--season-chip-ink:var(--nb-color-highlight-ink)}
 .nb-season{display:none}
+:root[data-season]:not(:has(.nb-cards-play,.nb-game-stage,.nb-board)){--season-h:72px}
 :root[data-season] .nb-season{position:relative;display:block;height:72px;overflow:hidden;background:var(--season-sky)}
-:root:is([data-season]):has(.nb-cards-play,.nb-game-stage,.nb-board) .nb-season{display:none}
+:root[data-season]:has(.nb-cards-play,.nb-game-stage,.nb-board) .nb-season{display:none}
 .nb-season-art{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
 .nb-season-greeting{position:absolute;inset-block-end:5px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:6px;padding:2px 16px;border-radius:999px;background:var(--season-chip);color:var(--season-chip-ink);font-weight:800;font-size:16px;line-height:1.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .nb-season-greeting img{flex:none;width:30px;height:30px;margin-block:-2px;margin-inline-start:-8px}
 .nb-season-lantern{transform-box:fill-box;transform-origin:50% 0}
 .nb-season-flag,.nb-season-star{transform-box:fill-box;transform-origin:50% 0}
 .nb-season-star{transform-origin:center}
-:root[data-season] :is(.nb-hero-go,.nb-lm-hero,.nb-level-panel){--panel:var(--season)}
-:root[data-season][data-theme="dark"] :is(.nb-hero-go,.nb-lm-hero,.nb-level-panel){--panel:color-mix(in srgb,var(--season) 40%,var(--nb-color-page,var(--nb-color-paper)))}
 :root[data-season="ramadan"] .nb-land-sun{background:var(--season)}
 :root[data-season="adha"] .nb-land-sun{background:var(--nb-color-pill-mint-fill)}
 :root[data-season="fitr"] .nb-land-sun{background:var(--nb-color-pill-rose-fill)}

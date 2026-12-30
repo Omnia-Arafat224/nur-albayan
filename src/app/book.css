@@ -2228,6 +2228,17 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @keyframes nb-sk-sweep{from{background-position:150% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion: reduce){.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after{animation:none}}
 [data-motion="less"] :is(.nur-bayan[data-nur="wait"],.nb-nur-wait[data-nur="wait"],.nur-bayan[data-nur="wait"]::after,.nb-nur-wait[data-nur="wait"]::after){animation:none}
+/* A slow connection: after 4s the site's own word shows (nb-nur-wait above), so its loading card leaves with it; or
+   the word would show cut and faded under the card's cover. */
+:root[data-book-font="ready"] :is(.nur-bayan,.nb-nur-wait)[data-nur="wait"]{animation:nb-sk-bare 0s linear 4s forwards}
+:root[data-book-font="ready"] :is(.nur-bayan,.nb-nur-wait)[data-nur="wait"]::before,:root[data-book-font="ready"] :is(.nur-bayan,.nb-nur-wait)[data-nur="wait"]::after{animation:nb-sk-gone 0s linear 4s forwards}
+@media (prefers-reduced-motion:no-preference){
+:root[data-book-font="ready"]:not([data-motion="less"]) .nb-bigcard .nur-bayan[data-nur="wait"]{animation:nb-sk-float 2.6s ease-in-out infinite alternate,nb-sk-bare 0s linear 4s forwards}
+:root[data-book-font="ready"]:not([data-motion="less"]) .nb-nur-wait[data-nur="wait"]{animation:nb-sk-float-soft 2.6s ease-in-out infinite alternate,nb-sk-bare 0s linear 4s forwards}
+:root[data-book-font="ready"]:not([data-motion="less"]) .nur-bayan[data-nur="wait"]::after,:root[data-book-font="ready"]:not([data-motion="less"]) .nb-nur-wait[data-nur="wait"]::after{animation:nb-sk-sweep 1.5s linear infinite,nb-sk-gone 0s linear 4s forwards}
+}
+@keyframes nb-sk-bare{to{background:none;border-color:transparent;box-shadow:none;transform:none;overflow:visible}}
+@keyframes nb-sk-gone{to{opacity:0}}
 /* The free-practice bar (Card board): close at the start, the lesson with its page and «تدريب حر» over a row of dots (read green, here yellow, still to read empty), the count and the score at the end. */
 .nb-solo-bar{display:flex;align-items:center;gap:14px;width:min(100%,1100px);margin-inline:auto;padding:10px 4px 14px;box-sizing:border-box}
 .nb-solo-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:14px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);cursor:pointer}

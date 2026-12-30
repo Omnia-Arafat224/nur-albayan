@@ -2545,19 +2545,24 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-practice-tab-text b{font-size:17px;font-weight:900}
 .nb-practice-tab-text span{font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
 .nb-practice-tab-n{flex:none;display:grid;place-items:center;min-width:34px;height:34px;padding-inline:8px;border-radius:12px;background:color-mix(in srgb,var(--line) 48%,var(--nb-color-ink));color:var(--nb-color-surface);font-weight:900}
-.nb-due-band{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:30px 30px 24px;border-radius:28px;background:color-mix(in srgb,var(--nb-color-highlight-shadow) 60%,var(--nb-color-ink));color:var(--nb-color-surface)}
+.nb-practice-tab-n[data-part="due"]{background:var(--nb-color-highlight-shadow);color:var(--nb-color-highlight-ink)}
+.nb-practice-tab-n[data-part="practice"]{background:var(--nb-color-danger);color:var(--nb-color-action-ink)}
+.nb-practice-tab-n[data-part="learned"]{background:var(--nb-color-teal-deep);color:var(--nb-color-action-ink)}
+.nb-due-band{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:30px 30px 24px;border-radius:28px;background:var(--nb-color-highlight-shadow);color:var(--nb-color-highlight-ink)}
 /* Each part its own colour, deep enough for the words on it (4.5:1 and more, light and night). */
+.nb-due-band:is([data-tone="red"],[data-tone="green"]){color:var(--nb-color-surface)}
 .nb-due-band[data-tone="red"]{background:color-mix(in srgb,var(--nb-color-red) 85%,var(--nb-color-ink))}
 .nb-due-band[data-tone="green"]{background:color-mix(in srgb,var(--nb-color-green) 72%,var(--nb-color-ink))}
 .nb-due-band::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
 /* At night the band is a deep shade of its colour with light words, so the giraffe and the yellow button stand out. */
+:root[data-theme="dark"] .nb-due-band[data-tone]{color:var(--nb-color-ink)}
 :root[data-theme="dark"] .nb-due-band{background:color-mix(in srgb,var(--nb-color-highlight-shadow) 38%,var(--nb-color-paper));color:var(--nb-color-ink)}
 :root[data-theme="dark"] .nb-due-band[data-tone="red"]{background:color-mix(in srgb,var(--nb-color-red) 38%,var(--nb-color-paper))}
 :root[data-theme="dark"] .nb-due-band[data-tone="green"]{background:color-mix(in srgb,var(--nb-color-green) 38%,var(--nb-color-paper))}
 :root[data-theme="dark"] .nb-due-title{color:var(--nb-color-ink)}
 .nb-due-giraffe{flex:none;width:96px;height:auto;animation:nb-lm-bob 3s ease-in-out infinite}
 .nb-due-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
-.nb-due-title{font-size:27px;font-weight:900;color:var(--nb-color-surface)}
+.nb-due-title{font-size:27px;font-weight:900;color:inherit}
 .nb-due-go{flex:none}
 .nb-due-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .nb-due-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px 16px;border-radius:22px;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);overflow:hidden}
@@ -3814,3 +3819,14 @@ body:has(.nb-live-cert) *{visibility:hidden}
 .nb-live-cert{position:absolute;inset:0;padding:0;overflow:visible;background:none}
 .nb-live-cert .nb-cert,.nb-live-cert .nb-cert *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Cards answer the pointer: they rise a little, and their clay picture hops once (components/book/clay). The separate
+   translate, rotate and scale leave the transforms a card or a picture already has alone. */
+@media (hover:hover){
+:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal){transition:transform var(--nb-motion-fast),translate var(--nb-motion-fast),box-shadow var(--nb-motion-fast),border-color var(--nb-motion-fast)}
+:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:0 -4px;box-shadow:var(--nb-shadow-soft)}
+}
+img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes nb-clay-hop{0%{translate:0 0;scale:1;rotate:0deg}20%{scale:1.08 .9}45%{translate:0 -9px;scale:.97 1.06;rotate:-5deg}70%{translate:0 0;rotate:4deg}100%{translate:0 0;scale:1;rotate:0deg}}
+@media (prefers-reduced-motion:reduce){img[data-happy]{animation:none}:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:none}}
+:root[data-motion="less"] img[data-happy]{animation:none}
+:root[data-motion="less"] :is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:none}

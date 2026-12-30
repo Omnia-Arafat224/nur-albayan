@@ -719,7 +719,13 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-report-bank .nb-pill{max-width:100%;white-space:normal;min-height:0;padding:8px 12px 2px;line-height:1.9}
 .nb-report-bank .nb-runs,.nb-hard .nb-runs{white-space:normal}
 /* A whole sentence to practise takes two lines on a phone in place of stretching its box past the screen. */
-.nb-parent-words>li{max-width:100%}.nb-parent-words .nb-pill{max-width:100%}.nb-parent-words .nb-pill,.nb-parent-words .nb-runs{white-space:normal}
+:is(.nb-parent-words,.nb-learn-words)>li{max-width:100%}:is(.nb-parent-words,.nb-learn-words) .nb-pill{max-width:100%}:is(.nb-parent-words,.nb-learn-words) :is(.nb-pill,.nb-runs){white-space:normal}
+/* The open pages about the lessons (/learn): a unit's parts, its words and the links to its pages. */
+.nb-learn-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.nb-learn-part{display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.9}
+.nb-learn-part>p{max-width:70ch}
+.nb-learn-words,.nb-learn-pages{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nb-learn-pages .nb-btn{display:flex;gap:8px}
 /* ---------- admin: interface text, badges and levels ---------- */
 .nb-texts-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
 .nb-texts{display:flex;flex-direction:column;gap:12px}

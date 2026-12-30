@@ -1,0 +1,225 @@
+{
+  "note": "The open pages about the lessons (/learn), written for parents and teachers who come from a search. \"stage\" is the position of the stage in the book; its rules and words come from the book itself.",
+  "index": {
+    "ar": {
+      "title": "ما هو نور البيان؟ دروس الكتاب بالترتيب",
+      "text": "دروس كتاب نور البيان بالترتيب من الحروف إلى التجويد، مع إجابات لأسئلة الأهالي: من أي سن يبدأ الطفل، والفرق بين نور البيان والقاعدة النورانية، وكيف تعلّم طفلك في البيت.",
+      "intro": "ثماني خطوات من الحرف إلى التلاوة. اختر الدرس لتقرأ قاعدته وكلماته، ثم افتح صفحاته من الكتاب."
+    },
+    "en": {
+      "title": "What is Nour Al-Bayan? The lessons in order",
+      "text": "The lessons of the Nour Al-Bayan book in order, from the letters to tajweed, with answers for parents: when to start, how it differs from Noorani Qaida, and how to teach your child at home.",
+      "intro": "Eight steps from the letter to recitation. Pick a lesson for its rule and words, then open its pages in the book."
+    }
+  },
+  "questions": [
+    {
+      "q": {
+        "ar": "ما هو نور البيان؟",
+        "en": "What is Nour Al-Bayan?"
+      },
+      "a": {
+        "ar": "كتاب لتعليم القراءة العربية وترتيل القرآن. يبدأ بالحروف، ثم الحركات والمدود والسكون والتنوين والشدة، وينتهي بأحكام الترتيل والرسم القرآني. في هذا الموقع كل صفحاته، تُقرأ بطاقةً بطاقة وتُلعب كلماتها.",
+        "en": "A book that teaches Arabic reading and Quran recitation. It starts with the letters, goes on to the vowels, madd, sukun, tanween and shaddah, and ends with the rules of recitation and Quran spelling. All its pages are here, read card by card, with games on their words. The name is also written Noor Al Bayan and Nur Al-Bayan."
+      }
+    },
+    {
+      "q": {
+        "ar": "من أي سن يبدأ الطفل؟",
+        "en": "At what age can a child start?"
+      },
+      "a": {
+        "ar": "يبدأ كثير من الأطفال بين الرابعة والسادسة. الاستعداد أهم من السن: أن يجلس دقائق منتبهًا، وأن يقلّد صوت الحرف حين يسمعه.",
+        "en": "Many children start between four and six. Being ready matters more than age: sitting with attention for a few minutes and copying the sound of a letter."
+      }
+    },
+    {
+      "q": {
+        "ar": "ما الفرق بين نور البيان والقاعدة النورانية؟",
+        "en": "What is the difference between Nour Al-Bayan and Noorani Qaida?"
+      },
+      "a": {
+        "ar": "كلاهما يؤسّس الطفل للقراءة، من الحرف إلى الكلمة القرآنية. تُوصف القاعدة النورانية عادةً بأنها أقصر وأقرب إلى نطق القرآن من أولها، ونور البيان بأنه أكثر تدرّجًا ويجمع بين الرسم القرآني والإملائي. وما يتعلّمه الطفل في أحدهما ينفعه في الآخر.",
+        "en": "Both take a child from the letter to the words of the Quran. Noorani Qaida is usually described as shorter and centred on Quran pronunciation from the start, and Nour Al-Bayan as more gradual, with both Quran and everyday spelling. What a child learns from one helps with the other."
+      }
+    },
+    {
+      "q": {
+        "ar": "طفلي يحفظ الحروف ولا يقرأ الكلمات، ماذا أفعل؟",
+        "en": "My child knows the letters but cannot read words. What can I do?"
+      },
+      "a": {
+        "ar": "ارجع إلى الحركات: يقرأ الحرف بصوته لا باسمه، ثم يجمع حرفين، ثم ثلاثة. عشر دقائق كل يوم أنفع من ساعة في آخر الأسبوع، وما يتعثّر فيه يُعاد في اليوم التالي.",
+        "en": "Go back to the vowels: the child says the sound of the letter, not its name, then joins two, then three. Ten minutes every day do more than an hour at the weekend, and what was hard comes back the next day."
+      }
+    },
+    {
+      "q": {
+        "ar": "هل أستطيع تحميل كتاب نور البيان PDF؟",
+        "en": "Can I download the book as a PDF?"
+      },
+      "a": {
+        "ar": "لا نقدّم ملف PDF للكتاب. تُقرأ الصفحات هنا مباشرة على الهاتف أو الحاسوب، ولكل صفحة ورقة عمل تُطبع.",
+        "en": "We do not offer a PDF of the book. The pages are read here, on a phone or a computer, and each page has a worksheet to print."
+      }
+    },
+    {
+      "q": {
+        "ar": "هل الموقع مجاني؟",
+        "en": "Is it free?"
+      },
+      "a": {
+        "ar": "نعم. البطاقات والألعاب مفتوحة دون حساب، والحساب لمن يريد أن يحفظ التقدّم أو يتابع أطفاله وطلابه.",
+        "en": "Yes. The cards and games are open without an account. An account is for keeping progress and following your children or students."
+      }
+    },
+    {
+      "q": {
+        "ar": "هل يغني الموقع عن المعلم؟",
+        "en": "Does it replace a teacher?"
+      },
+      "a": {
+        "ar": "لا. الموقع للتدريب والمراجعة، أما مخارج الحروف وأحكام التجويد فتُؤخذ بالسماع من معلم يصحّح للطفل.",
+        "en": "No. The site is for practice and revision. The sounds of the letters and the rules of tajweed are learned by listening to a teacher who corrects the child."
+      }
+    }
+  ],
+  "units": [
+    {
+      "slug": "letters",
+      "stage": 1,
+      "pic": "house",
+      "ar": {
+        "name": "حروف الهجاء",
+        "title": "تعليم حروف الهجاء العربية للأطفال: أسماؤها وأصواتها",
+        "text": "حروف الهجاء العربية للأطفال كما في كتاب نور البيان: اسم كل حرف وصوته وشكله، وبطاقات يتدرّب عليها الطفل قبل الحركات.",
+        "intro": "أول خطوة في القراءة أن يعرف الطفل الحرف حين يراه وينطقه من مخرجه. ابدأ بحروف قليلة في اليوم، ولا تنتقل إلى الحركات قبل أن يميّز الحروف المتشابهة مثل الباء والتاء والثاء."
+      },
+      "en": {
+        "name": "The letters",
+        "title": "The Arabic letters for children: names, sounds and shapes",
+        "text": "The Arabic alphabet for children as in the Nour Al-Bayan book: the name, sound and shape of each letter, with cards to practise before the vowels.",
+        "intro": "Reading starts when a child knows a letter by sight and says it from its right place in the mouth. Take a few letters a day, and wait with the vowels until letters that look alike, such as ba, ta and tha, are told apart."
+      }
+    },
+    {
+      "slug": "harakat",
+      "stage": 2,
+      "pic": "giraffe",
+      "ar": {
+        "name": "الحركات",
+        "title": "كلمات بالفتحة والكسرة والضمة للأطفال: قراءة وتدريبات",
+        "text": "كلمات بالفتحة والكسرة والضمة من كتاب نور البيان، من الحرف إلى الكلمة الثلاثية ثم الجملة القصيرة، مع بطاقات ملوّنة وألعاب لتأسيس الأطفال في القراءة.",
+        "intro": "الحركة هي ما يحوّل الحرف إلى صوت يُقرأ: الفتحة ثم الكسرة ثم الضمة. يقرأ الطفل الحرف بحركته، ثم يجمع حرفين، ثم كلمة من ثلاثة حروف مثل «رَكَعَ»، دون مدّ ولا إطالة."
+      },
+      "en": {
+        "name": "The short vowels",
+        "title": "Fatha, kasra and damma words for children: reading practice",
+        "text": "Arabic words with fatha, kasra and damma from the Nour Al-Bayan book, from one letter to three-letter words and short sentences, with colour cards and games.",
+        "intro": "A vowel mark turns a letter into a sound that can be read: fatha, then kasra, then damma. The child reads one letter with its mark, joins two, then reads a three-letter word, without stretching any sound."
+      }
+    },
+    {
+      "slug": "madd",
+      "stage": 3,
+      "pic": "camel",
+      "ar": {
+        "name": "المدود",
+        "title": "تدريبات على المدود الثلاثة للأطفال: الألف والياء والواو",
+        "text": "تدريبات على المدود للأطفال من كتاب نور البيان: المد بالألف والياء والواو، والألف الصغيرة في المصحف، مع القاعدة وكلمات ملوّنة وألعاب.",
+        "intro": "حروف المد ثلاثة: الألف والياء والواو. الفرق الذي يحتاج الطفل أن يسمعه هو طول الصوت: الحركة القصيرة حركة واحدة، والمد حركتان. اقرأ له «بَ» ثم «بَا» ودعه يقلّد الفرق."
+      },
+      "en": {
+        "name": "The long vowels (madd)",
+        "title": "Arabic long vowels for children: madd with alif, ya and waw",
+        "text": "Practice on the Arabic long vowels from the Nour Al-Bayan book: madd with alif, ya and waw, and the small alif of the Quran, with the rule, coloured words and games.",
+        "intro": "Three letters stretch a sound: alif, ya and waw. What the child needs to hear is the length: a short vowel is one count and a madd is two. Read ba, then baa, and let them copy the difference."
+      }
+    },
+    {
+      "slug": "sukun",
+      "stage": 4,
+      "pic": "fish",
+      "ar": {
+        "name": "السكون",
+        "title": "تدريبات على السكون للأطفال: كلمات وأمثلة قرآنية",
+        "text": "تدريبات على السكون للأطفال من كتاب نور البيان: كيف يُقرأ الحرف الساكن مع ما قبله، واللام القمرية، وكلمات بالرسم القرآني والإملائي.",
+        "intro": "الحرف الساكن لا يُقرأ وحده، بل يُلصق بالحرف المتحرك الذي قبله. لذلك يصعب السكون على كثير من الأطفال في البداية. اجعل الطفل يقرأ الحرفين معًا في نَفَس واحد، ثم يكمل الكلمة."
+      },
+      "en": {
+        "name": "Sukun",
+        "title": "Sukun practice for children: words and Quran examples",
+        "text": "Sukun practice for children from the Nour Al-Bayan book: how a silent-vowel letter is read with the one before it, the moon lam, and words in Quran and everyday spelling.",
+        "intro": "A letter with sukun is never read alone; it is joined to the voweled letter before it. That is why many children find it hard at first. Have them read the two letters in one breath, then finish the word."
+      }
+    },
+    {
+      "slug": "tanween",
+      "stage": 5,
+      "pic": "butterfly",
+      "ar": {
+        "name": "التنوين",
+        "title": "كلمات بها تنوين بالفتح والكسر والضم للأطفال",
+        "text": "كلمات بها تنوين بالفتح والكسر والضم من كتاب نور البيان، مع قاعدة كل نوع ومتى تُزاد الألف، وبطاقات ملوّنة وألعاب للتدريب.",
+        "intro": "التنوين صوت نون ساكنة يُسمع في آخر الكلمة ولا يُكتب نونًا، بل فتحتين أو كسرتين أو ضمتين. قارن للطفل بين آخر الكلمة بحركة واحدة وآخرها بالتنوين حتى يسمع النون."
+      },
+      "en": {
+        "name": "Tanween",
+        "title": "Tanween words for children: fathatayn, kasratayn, dammatayn",
+        "text": "Arabic words with tanween from the Nour Al-Bayan book, with the rule of each kind and when an alif is added, in colour cards and games.",
+        "intro": "Tanween is the sound of an n at the end of a word that is not written as a letter but as a doubled vowel mark. Read the word with one mark, then with tanween, until the child hears the n."
+      }
+    },
+    {
+      "slug": "shaddah",
+      "stage": 6,
+      "pic": "rocket",
+      "ar": {
+        "name": "الشدة",
+        "title": "كلمات بها شدة للأطفال: بالفتح والكسر والضم",
+        "text": "كلمات بها شدة بالفتح والكسر والضم من كتاب نور البيان، والشدة مع المد والتنوين، واللام الشمسية، مع القاعدة وبطاقات ملوّنة وألعاب.",
+        "intro": "الحرف المشدد حرفان: الأول ساكن والثاني متحرك. علّم الطفل أن يقف لحظة على الحرف ثم ينطلق بحركته، ولا يمرّ عليه كأنه حرف واحد."
+      },
+      "en": {
+        "name": "Shaddah",
+        "title": "Shaddah words for children: with fatha, kasra and damma",
+        "text": "Arabic words with shaddah from the Nour Al-Bayan book: with each vowel, with madd and tanween, and the sun lam, with the rule, colour cards and games.",
+        "intro": "A letter with shaddah is two letters: the first has sukun and the second has a vowel. Teach the child to rest on the letter for a moment and then let it go with its vowel, not to pass over it as one."
+      }
+    },
+    {
+      "slug": "tajweed",
+      "stage": 7,
+      "pic": "candle",
+      "ar": {
+        "name": "أحكام التجويد",
+        "title": "تعليم التجويد للأطفال المبتدئين: الأحكام بالأمثلة",
+        "text": "تعليم التجويد للأطفال المبتدئين من كتاب نور البيان: أنواع المدود، وأحكام النون الساكنة والتنوين، والميم الساكنة، والإدغام، والقلقلة، والراء، بأمثلة من القرآن.",
+        "intro": "هذه أحكام ترتيل القرآن كما رتّبها الكتاب، يصل إليها الطفل بعد أن يقرأ الكلمة المشددة بسهولة. القاعدة هنا للفهم والمراجعة، أما إتقان النطق فيؤخذ بالسماع من معلم متقن."
+      },
+      "en": {
+        "name": "Tajweed rules",
+        "title": "Tajweed for children and beginners: the rules with examples",
+        "text": "Tajweed for beginners from the Nour Al-Bayan book: the kinds of madd, noon sakinah and tanween, meem sakinah, idgham, qalqalah and ra, with examples from the Quran.",
+        "intro": "These are the rules of recitation in the order of the book. A child reaches them once words with shaddah come easily. The rule here helps to understand and revise; the sound itself is learned by listening to a skilled teacher."
+      }
+    },
+    {
+      "slug": "quran-spelling",
+      "stage": 8,
+      "pic": "pencil",
+      "ar": {
+        "name": "الرسم القرآني والإملائي",
+        "title": "الفرق بين الرسم القرآني والرسم الإملائي للأطفال",
+        "text": "الفرق بين الرسم القرآني والرسم الإملائي بأمثلة من كتاب نور البيان: الألف الصغيرة، والسكون، والتنوين، ومواضع كتابة الهمزة.",
+        "intro": "يقرأ الطفل في المصحف كلمات تُكتب بشكل يختلف عمّا يراه في كتاب المدرسة. تقارن هذه الوحدة بين الرسمين، فيقرأ من المصحف دون حيرة ويكتب في المدرسة كتابة صحيحة."
+      },
+      "en": {
+        "name": "Quran and everyday spelling",
+        "title": "Quran spelling and everyday Arabic spelling: the difference",
+        "text": "How Quran spelling differs from everyday Arabic spelling, with examples from the Nour Al-Bayan book: the small alif, sukun, tanween and where the hamza is written.",
+        "intro": "In the Quran a child meets words written differently from a school book. This unit sets the two side by side, so they read from the mushaf without confusion and spell correctly at school."
+      }
+    }
+  ]
+}

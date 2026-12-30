@@ -13,8 +13,10 @@ import { initialOf } from "@/lib/initial";
 import { avatarImage } from "@/modules/avatars";
 import { AdultAvatarDialog } from "./avatar-picker";
 
-import { lastStaff, rememberStaff, signOut, useMe } from "./account";
+import { ABOUT, lastStaff, rememberStaff, signOut, useMe, useNewcomer } from "./account";
 import { useApp, useT } from "./app-data";
+import { LangSwitch } from "./lang-switch";
+import { VisitHead } from "./visit-head";
 import { staffArea } from "./staff-area";
 import { useStickyHeader } from "./sticky-header";
 import { ReportDialog } from "@/components/app/report-issue";
@@ -46,14 +48,39 @@ const LEARNER = [
 /**
  * The site header, the same on every screen for everyone, the teacher's dashboard included: the book's name; one pill
  * of tabs (a learner's: the book, the games, "My achievements", and in a class "My homework" with what is left; a
- * teacher's: the book, games, words, badges); a learner's stars; then a "Help" menu (the guide, reporting a problem,
- * the language) and, for a reader, the settings and their avatar (with their level) that opens the profile; for a
+ * teacher's: the book, games, words, badges); a learner's stars; then the language button, a "Help" menu (the guide, reporting a
+ * problem) and, for a reader, the settings and their avatar (with their level) that opens the profile, or signing in with no account; for a
  * teacher, the chip that picks the student they read with, their dashboard and their account (signing out). On narrow
  * screens the tabs drop to a second row. Inside a dashboard the tabs and the chip give way to its name, the
  * notifications and a button that opens the cards. In the dashboard the server says who is signed in (`viewer`), so
  * the header is right at once.
  */
-export function Header({
+export function Header(props: NonNullable<Parameters<typeof BookHeader>[0]>) {
+  const about = ABOUT.test(usePathname());
+  const newcomer = useNewcomer();
+  return about && newcomer && !props.viewer ? <AboutHead /> : <BookHeader {...props} />;
+}
+
+/** For a newcomer on a page about the site: the front page's own header, with no tabs of a reader they do not have. */
+function AboutHead() {
+  const t = useT();
+  return (
+    <VisitHead
+      home="/"
+      start={
+        <Link href={t.href("/guide")} className="nb-visit-link">
+          {t("entry.guide")}
+        </Link>
+      }
+    >
+      <Link href={t.href("/sign-in")} className="nb-btn nb-btn-primary nb-visit-in">
+        {t("signIn.title")}
+      </Link>
+    </VisitHead>
+  );
+}
+
+function BookHeader({
   viewer,
   menu,
 }: {
@@ -73,7 +100,7 @@ export function Header({
   const level = useSkillLevel(me).current;
   const stars = me ? totalStars(me) : 0;
   const hideScores = useHideScores();
-  const { me: account } = useMe();
+  const { me: account, ready } = useMe();
   const asked = account?.viewer;
   // While the account is being asked (on every screen change), the teacher last seen is still the one signed in.
   const staff = viewer
@@ -94,6 +121,8 @@ export function Header({
   // A class student's book tab is their class, and "My homework" joins their menu with what is left to do.
   const inClass = !staff && account?.className ? (account.student?.id ?? null) : null;
   const left = homeworkLeft(useMyClass(inClass));
+  // With no account, the picture is the way to sign in: to keep the reader on this device, or as someone new.
+  const out = ready && !staff && !asked && !account?.student;
   const staffName = staff?.name ?? null;
   const staffRole = staff?.roleKey ?? null;
   const staffAvatar = staff?.avatar ?? null;
@@ -183,12 +212,13 @@ export function Header({
             </b>
           </Link>
         )}
+        <LangSwitch />
         <HelpMenu tour={inClass && current === CARDS && rest === CARDS.path ? "class" : undefined} />
         {/* A reader's settings are in "My profile"; a teacher's are in their dashboard's menu. */}
         {!staff && (
           <Link
             href={t.href("/profile?part=settings")}
-            className="nb-hd-lang nb-hd-help nb-tr-press"
+            className="nb-hd-lang nb-hd-help nb-hd-gear nb-tr-press"
             aria-label={t("nav.settings")}
             title={t("nav.settings")}
           >
@@ -220,13 +250,12 @@ export function Header({
           </>
         ) : (
           <Link
-            href={t.href("/profile")}
+            href={t.href(!out ? "/profile" : me ? "/sign-in?as=save" : "/sign-in")}
             className="nb-hd-me nb-tr-press"
-            aria-label={t("profile.ariaLevel", {
-              name: me?.name ?? t("profile.chip"),
-              level: t(level.key),
-            })}
-            title={`${me?.name ?? t("profile.chip")} · ${t(level.key)}`}
+            aria-label={
+              out ? t("signIn.title") : t("profile.ariaLevel", { name: me?.name ?? t("profile.chip"), level: t(level.key) })
+            }
+            title={out ? t("signIn.title") : `${me?.name ?? t("profile.chip")} · ${t(level.key)}`}
           >
             <Avatar profile={me} level={level.position} />
           </Link>
@@ -340,14 +369,13 @@ export function Brand({
   );
 }
 
-/** The "Help" menu: the open screen's tour, if it has one to play again (`tour`), the guide, the team and review board (credits), reporting a problem and the other languages (the learner's and the staff's header). */
+/** The "Help" menu: the open screen's tour, if it has one to play again (`tour`), the guide, the team and review board (credits) and reporting a problem (the learner's and the staff's header). */
 export function HelpMenu({ tour }: { tour?: TourId } = {}) {
-  const { locale, locales, catalog } = useApp();
+  const { locale, catalog } = useApp();
   const t = useT();
   const router = useRouter();
   const path = usePathname();
   const rest = path.replace(new RegExp(`^/${locale.code}`), "");
-  const others = locales.filter((l) => l.code !== locale.code);
   const [reporting, setReporting] = useState(false);
   // The projector board fills the screen and has no bar; the administrator may switch reports off.
   const canReport =
@@ -401,16 +429,6 @@ export function HelpMenu({ tour }: { tour?: TourId } = {}) {
                     },
                   ]
                 : []),
-              ...others.map((l) => ({
-                key: `lang-${l.code}`,
-                label: t("lang.switchTo", { name: l.name }),
-                icon: (
-                  <b lang={l.code} aria-hidden="true">
-                    {l.code.toUpperCase()}
-                  </b>
-                ),
-                onSelect: () => router.push(`/${l.code}${rest}`),
-              })),
             ],
           },
         ]}
@@ -437,12 +455,17 @@ export function Avatar({
   const colour = profile ? tokenVar(profile.colorTokenKey) : undefined;
   return (
     <span
-      className={big ? "nb-big-avatar" : "nb-avatar"}
+      className={big ? "nb-big-avatar" : profile ? "nb-avatar" : "nb-avatar nb-avatar-none"}
       style={colour ? ({ "--c": colour } as React.CSSProperties) : undefined}
       data-filled={profile ? "" : undefined}
     >
       {!profile ? (
-        <Icon name="profile" size={big ? 40 : 26} tone="sky" />
+        <Icon
+          name="profile"
+          size={big ? 40 : 24}
+          tone={big ? "sky" : undefined}
+          colours={big ? undefined : { fill: "color.purple.deep", line: "color.purple.deep" }}
+        />
       ) : profile.avatar.kind === "asset" ? (
         // eslint-disable-next-line @next/next/no-img-element -- a small local SVG
         <img
@@ -455,7 +478,7 @@ export function Avatar({
       ) : (
         <span className="nb-avatar-letter">{profile.avatar.value}</span>
       )}
-      {level !== undefined && (
+      {level !== undefined && profile && (
         <span className="nb-avatar-level" aria-hidden="true">
           {t.num(level)}
         </span>

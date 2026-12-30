@@ -6,6 +6,23 @@ import { useT } from "@/components/app/app-data";
 import { Icon } from "./icon";
 import { pillVars, tokenVar } from "./word";
 
+/**
+ * The place of a row that is still being asked for: a picture's square and lines of text in soft grey with a light
+ * sweeping over them, so a slow connection shows "coming", never an empty card.
+ */
+export function Coming({ lines = 2 }: { lines?: number }) {
+  return (
+    <span className="nb-coming" aria-hidden="true">
+      <i />
+      <span>
+        {Array.from({ length: lines }, (_, k) => (
+          <i key={k} />
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** The book's ribbon tag (unit, lesson, "read and observe"); colour is a token key. */
 export function Ribbon({
   colour,

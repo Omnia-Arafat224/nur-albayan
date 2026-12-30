@@ -2592,6 +2592,15 @@
     "live.race.mineTeam": "Well done! +{n} for {team}",
     "live.race.mineMiss": "Good try: the next one is yours!",
     "live.race.waitSetup": "Your teacher is setting up the race…",
-    "live.race.place": "Place {n}"
+    "live.race.place": "Place {n}",
+    "seo.home.title": "Nur Al-Bayan: learn to read Arabic with cards and games",
+    "seo.home.text": "Children learn to read Arabic step by step with the Nur Al-Bayan book: letters, vowels, sukun and shadda, in colour cards and word games, with follow-up for teachers and parents.",
+    "seo.cards.title": "The pages of the Nur Al-Bayan book",
+    "seo.cards.text": "All the pages of the Nur Al-Bayan book by unit, from letters and vowels to reading words and verses. Pick a page and read its words card by card.",
+    "seo.games.title": "Games for learning to read Arabic",
+    "seo.games.text": "Arabic word games for children from the Nur Al-Bayan book: the wheel, boxes, the ladder, word search and more, for the classroom or at home.",
+    "seo.page.text": "Read page {page} of the Nur Al-Bayan book: {title}. Its words are coloured by syllable and read card by card.",
+    "seo.guide.title": "Teacher guide and common questions",
+    "seo.guide.text": "How to use Nur Al-Bayan in class and at home: classes, homework, following students and games, with answers for teachers and parents."
   }
 }

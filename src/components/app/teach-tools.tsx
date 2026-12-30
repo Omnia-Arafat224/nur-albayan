@@ -18,7 +18,7 @@ import { isVowelled, joinsNext, syllables } from "@/modules/teach/syllables";
 import { TEACH_TOOLS, type TeachTool, type TeachToolsView } from "@/modules/teach/tools";
 import { cssVar } from "@/modules/theme/css";
 import { opening } from "@/components/app/opening";
-import { useMe } from "@/components/app/account";
+import { ABOUT, useMe, useNewcomer } from "@/components/app/account";
 
 /** Ink colours, as theme tokens. */
 const INKS = ["color.red", "color.blue", "color.green.deep", "color.purple.deep", "color.yellow", "color.ink"] as const;
@@ -675,6 +675,13 @@ function TeachBtn({
  * the whole site, and each teacher can do the same for themself (teacher home, "Teaching tools").
  */
 export function TeachTools() {
+  const about = ABOUT.test(usePathname());
+  const newcomer = useNewcomer();
+  // A newcomer reading about the site (the team, the guide) has no lesson to teach.
+  return about && newcomer ? null : <Tools />;
+}
+
+function Tools() {
   const t = useT();
   const pathname = usePathname();
   const router = useRouter();

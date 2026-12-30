@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { createLimiter, kindOf } from "@/lib/rate-limit";
+import { CHOSEN_COOKIE, inChosen } from "@/modules/i18n/chosen";
 import { PATH_HEADER } from "@/modules/auth/guest-gate-path";
 
 import arSeed from "../seed/ui-messages/ar.json";
@@ -10,6 +11,9 @@ import enSeed from "../seed/ui-messages/en.json";
 const limiter = createLimiter();
 const KEY = "error.rateLimited";
 const tooMany = `${(arSeed.app as Record<string, string>)[KEY]}\n${(enSeed.app as Record<string, string>)[KEY]}\n`;
+
+/** The languages the site ships in: a picked one is followed only if it is one of them. */
+const LANGUAGES = ["ar", "en"];
 
 /** Where a signed-in person can be, so the Supabase session is kept fresh there (staff areas, profile, sign-in, API). */
 const SESSION = /^\/(?:[^/]+\/(?:teacher|admin|parent)(?:\/|$)|[^/]+\/(?:profile|sign-in)$|[^/]+$|api\/v1\/)/;
@@ -20,10 +24,11 @@ const SESSION = /^\/(?:[^/]+\/(?:teacher|admin|parent)(?:\/|$)|[^/]+\/(?:profile
 const ADMIN = /^\/(?:[^/]+\/admin(?:\/|$)|api\/v1\/admin(?:\/|$))/;
 
 /**
- * Two jobs before a page or an API call runs:
+ * Three jobs before a page or an API call runs:
  * - Slows scrapers down: a request with no User-Agent at all is refused, and each client IP gets a generous number
  *   of requests a minute (see `LIMITS`), after which it is told to wait (429 with Retry-After). Search engines and
  *   every other browser are treated alike; nothing is blocked by its User-Agent's name.
+ * - Opens a page in the language the visitor picked, whatever language its address names (an old bookmark, a link).
  * - Keeps a Supabase session fresh: when the access token has expired, the refreshed cookies are written here,
  *   because pages (Server Components) can read cookies but not set them. Does nothing until Supabase is configured.
  */
@@ -61,6 +66,16 @@ export async function proxy(request: NextRequest) {
         "cache-control": "no-store",
       },
     });
+
+  // Only a page being opened: moves inside the site already carry the language, and the button changes it.
+  if (request.headers.get("sec-fetch-mode") === "navigate") {
+    const there = inChosen(path, request.cookies.get(CHOSEN_COOKIE)?.value, LANGUAGES);
+    if (there) {
+      const to = request.nextUrl.clone();
+      to.pathname = there;
+      return NextResponse.redirect(to, { status: 307, headers: { "cache-control": "no-store" } });
+    }
+  }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

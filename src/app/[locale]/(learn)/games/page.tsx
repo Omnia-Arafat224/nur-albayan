@@ -1,7 +1,7 @@
 import { Games } from "@/components/screens/games";
-import { titled } from "@/modules/i18n/title";
+import { opened } from "@/modules/site/seo";
 
-export const generateMetadata = titled("nav.games");
+export const generateMetadata = opened("/games", "seo.games.title", "seo.games.text");
 
 export default async function Page(props: PageProps<"/[locale]/games">) {
   const { page } = await props.searchParams;

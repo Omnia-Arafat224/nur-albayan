@@ -3,7 +3,7 @@
 import { markStart } from "@/components/app/tour";
 import { ToolsTour } from "@/components/app/tours";
 import { track } from "@/components/app/usage";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
@@ -18,6 +18,7 @@ import { isVowelled, joinsNext, syllables } from "@/modules/teach/syllables";
 import { TEACH_TOOLS, type TeachTool, type TeachToolsView } from "@/modules/teach/tools";
 import { cssVar } from "@/modules/theme/css";
 import { opening } from "@/components/app/opening";
+import { useMe } from "@/components/app/account";
 
 /** Ink colours, as theme tokens. */
 const INKS = ["color.red", "color.blue", "color.green.deep", "color.purple.deep", "color.yellow", "color.ink"] as const;
@@ -676,6 +677,10 @@ function TeachBtn({
 export function TeachTools() {
   const t = useT();
   const pathname = usePathname();
+  const router = useRouter();
+  // A teacher on a book page can open a live lesson of it for a class.
+  const { me } = useMe();
+  const livePage = me?.viewer?.roleKey === "teacher" ? pathname.match(/\/cards\/(\d+)(\/|$)/)?.[1] : undefined;
   // Each screen keeps its own drawings, and within a lesson each stage and card its own.
   const scope = useTeachScope();
   // The blank board has its own drawings too, one board for each screen; another screen puts it away.
@@ -1528,6 +1533,10 @@ export function TeachTools() {
                 <i />
                 <i />
               </button>
+              {livePage &&
+                btn("spotlight", t("live.badge"), () => router.push(t.href(`/live?page=${livePage}`)), {
+                  tip: t("live.goHint"),
+                })}
             </div>
             <button
               type="button"

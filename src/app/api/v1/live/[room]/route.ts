@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { body, privateJson, problem } from "@/lib/api";
 import { liveRole } from "@/modules/live/access";
-import { answerLive, cheerLive, endLive, liveView, openLive, writeLive } from "@/modules/live/service";
+import { answerLive, cheerLive, endLive, liveView, openCellLive, openLive, writeLive } from "@/modules/live/service";
 import { liveState } from "@/modules/live/shared";
 
 type Ctx = RouteContext<"/api/v1/live/[room]">;
@@ -23,6 +23,8 @@ export async function GET(req: Request, ctx: Ctx) {
 const open = z.object({ open: z.object({ page: z.number().int().min(1).max(200) }) });
 const answer = z.object({ answer: z.object({ round: z.number().int(), item: z.string().max(64) }) });
 const cheer = z.object({ cheer: z.enum(["stars", "claps"]) });
+/** A student whose turn it is opens a cell of the game. */
+const cell = z.object({ cell: z.object({ item: z.string().min(1).max(64) }) });
 
 export async function POST(req: Request, ctx: Ctx) {
   const { room } = await ctx.params;
@@ -34,10 +36,13 @@ export async function POST(req: Request, ctx: Ctx) {
     await openLive(who.db, room, b.data.open.page);
     return privateJson({ ok: true });
   }
-  const b = await body(req, z.union([answer, cheer]));
+  const b = await body(req, z.union([answer, cheer, cell]));
   if (b.error) return b.error;
   if ("cheer" in b.data) await cheerLive(who.db, room, who.studentId, b.data.cheer);
-  else {
+  else if ("cell" in b.data) {
+    const no = await openCellLive(who.db, room, who.studentId, b.data.cell.item);
+    if (no) return problem(no === "over" ? 404 : 409, "Not opened", no);
+  } else {
     const no = await answerLive(who.db, room, who.studentId, b.data.answer.round, b.data.answer.item);
     if (no) return problem(no === "over" ? 404 : 409, "Answer not taken", no);
   }

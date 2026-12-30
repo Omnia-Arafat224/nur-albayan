@@ -1,0 +1,20 @@
+import { redirect } from "next/navigation";
+
+import { LivePick } from "@/components/live/live-pick";
+import { requireStaff } from "@/components/staff/access";
+import { classesAllowed, listClassrooms } from "@/modules/classroom/service";
+import { titled } from "@/modules/i18n/title";
+
+export const generateMetadata = titled("live.title");
+export const dynamic = "force-dynamic";
+
+/** The teacher picks the class whose live lesson starts at `?page=` (the tools bar's button leads here). */
+export default async function Page({ params, searchParams }: PageProps<"/[locale]/live">) {
+  const { locale } = await params;
+  const asked = Number((await searchParams).page);
+  const page = Number.isInteger(asked) && asked >= 1 && asked <= 200 ? asked : 1;
+  const { db, viewer } = await requireStaff(locale, "classrooms.manage");
+  if (!(await classesAllowed(db))) redirect(`/${locale}/cards/${page}`);
+  const classes = await listClassrooms(db, viewer);
+  return <LivePick page={page} classes={classes.map((c) => ({ id: c.id, name: c.name, students: Number(c.students) }))} />;
+}

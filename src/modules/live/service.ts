@@ -12,6 +12,7 @@ import {
   AWAY_MS,
   elapsed,
   forStudent,
+  isTheirTurn,
   freshState,
   type LivePerson,
   type LiveState,
@@ -277,4 +278,26 @@ export async function cheerLive(db: Db, classroomId: string, studentId: string, 
     .set({ [cheer]: sql`${s.livePeople[cheer]} + 1` })
     .where(and(eq(s.livePeople.studentId, studentId), inArray(s.livePeople.lessonId, lesson)));
   forget(classroomId);
+}
+
+/**
+ * A student whose turn it is opens a cell of the game (a box, a curtain, a card off the pile): its word shows on
+ * every screen, and the teacher hears it read and marks it. Nothing opens while another word is showing.
+ */
+export async function openCellLive(db: Db, classroomId: string, studentId: string, item: string) {
+  const [row] = await db
+    .select({ id: s.liveLessons.id, state: s.liveLessons.state })
+    .from(s.liveLessons)
+    .where(openOf(classroomId));
+  if (!row) return "over" as const;
+  const { state } = row;
+  const game = state.activity === "game" ? state.game : null;
+  if (state.paused || !game || game.now || !game.items.includes(item) || game.open.includes(item)) return "closed";
+  if (!isTheirTurn(state, studentId)) return "turn";
+  await db
+    .update(s.liveLessons)
+    .set({ state: { ...state, game: { ...game, now: item } }, version: sql`${s.liveLessons.version} + 1` })
+    .where(eq(s.liveLessons.id, row.id));
+  forget(classroomId);
+  return null;
 }

@@ -20,7 +20,7 @@ import {
 vi.mock("server-only", () => ({}));
 vi.mock("@/modules/site/cached", () => ({ cachedLesson: async () => null }));
 
-const { answerLive, cheerLive, endLive, liveNow, liveView, openLive, writeLive } =
+const { answerLive, cheerLive, endLive, liveNow, liveView, openCellLive, openLive, writeLive } =
   await import("@/modules/live/service");
 
 const question = (more: Partial<Question> = {}): Question => ({
@@ -176,6 +176,17 @@ describe("a class's live lesson", () => {
       race: race({ phase: "board", q: question({ round: 2, shown: true }), done: [{ round: 2, right: "a" }] }),
     });
     expect((await liveView(db, room, omar))!.board!.last).toMatchObject({ right: 2, answered: 2 });
+  });
+
+  it("lets only the student whose turn it is open a game's cell, one at a time", async () => {
+    const seen = (await liveView(db, room, null))!.state;
+    const game = { key: "boxes" as const, items: ["a", "b"], open: [], now: null };
+    await writeLive(db, room, { ...seen, activity: "game", game, turn: [lina], paused: false });
+    expect(await openCellLive(db, room, omar, "a")).toBe("turn");
+    expect(await openCellLive(db, room, lina, "z")).toBe("closed");
+    expect(await openCellLive(db, room, lina, "a")).toBeNull();
+    expect((await liveView(db, room, lina))!.state.game!.now).toBe("a");
+    expect(await openCellLive(db, room, lina, "b")).toBe("closed");
   });
 
   it("counts cheers, and closes for everyone when the teacher ends it", async () => {

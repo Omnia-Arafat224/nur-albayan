@@ -19,7 +19,7 @@ On your first visit a short **welcome tour** shows the way, then each main scree
 ## 2. Before you start
 
 ### The platform and the book
-The platform shows the ninety-five pages of the book "Nur Al-Bayan for learning to read and recite the Quran" as they are in print: in the order of its stages, with its Uthmani script, its vowel marks, and the colours that mark each lesson's focus.
+The platform shows the ninety-five pages of the book "Nur Al-Bayan for learning to read and recite the Quran" as they are in print: in the order of its stages, with its Uthmani script, its vowel marks, and the colours that mark each lesson's focus. For anyone who wants to know the book first, "The lessons" at the foot of the front page tells what Nour Al-Bayan is, and gives each unit's rule, some of its words, links to its pages, and answers for parents.
 
 ### You are the judge
 The platform does not listen to the child. The child reads aloud and you decide: **"Correct"** when the reading is sound, **"Try again"** when they slip or hesitate. Stars, points and the words to review are all built on your marks.

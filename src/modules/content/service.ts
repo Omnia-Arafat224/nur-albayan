@@ -274,6 +274,26 @@ export type Word = {
   segments: { text: string; role: string; cellBreakAfter?: boolean }[];
 };
 
+/** The first `each` words or sentences to read on each of these pages, in the book's order. */
+export async function firstWords(db: Db, pages: number[], each: number): Promise<Word[]> {
+  if (!pages.length) return [];
+  const rows = await db
+    .select({ id: s.items.id, bookPage: s.lessons.bookPage })
+    .from(s.items)
+    .innerJoin(s.lessonSections, eq(s.lessonSections.id, s.items.sectionId))
+    .innerJoin(s.lessons, eq(s.lessons.id, s.lessonSections.lessonId))
+    .where(and(inArray(s.lessons.bookPage, pages), eq(s.items.isDrillable, true)))
+    .orderBy(asc(s.lessons.bookPage), asc(s.lessonSections.position), asc(s.items.position));
+  const taken = new Map<number, number>();
+  const ids = rows.flatMap((r) => {
+    const n = taken.get(r.bookPage) ?? 0;
+    taken.set(r.bookPage, n + 1);
+    return n < each ? [r.id] : [];
+  });
+  const words = new Map((await wordsByIds(db, ids)).map((w) => [w.id, w]));
+  return ids.flatMap((id) => words.get(id) ?? []);
+}
+
 /** Words by item id, as cards and the album draw them. Unknown ids are left out. */
 export async function wordsByIds(db: Db, ids: string[]): Promise<Word[]> {
   if (!ids.length) return [];

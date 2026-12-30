@@ -13,13 +13,18 @@ import { ChaseGame } from "@/components/screens/chase-game";
 import { WordWall } from "@/components/screens/word-wall";
 import { REWARD_GAMES } from "@/modules/games/rewards";
 import { PLAYABLE, WALL_GAMES } from "@/modules/games/screens";
-import { pageTitle } from "@/modules/i18n/title";
+import { pageText, pageTitle } from "@/modules/i18n/title";
 import { cachedCatalog } from "@/modules/site/cached";
+import { openMeta } from "@/modules/site/seo";
 
 export async function generateMetadata(props: PageProps<"/[locale]/games/[game]">) {
   const { locale, game } = await props.params;
   const name = (await cachedCatalog(locale)).games.find((g) => g.key === game)?.name;
-  return name ? { title: name } : pageTitle(locale, "nav.games");
+  if (!name || !PLAYABLE.has(game)) return pageTitle(locale, "nav.games");
+  const [title, description] = await Promise.all(
+    ["seo.game.title", "seo.game.text"].map((k) => pageText(locale, k, { name })),
+  );
+  return openMeta({ locale, path: `/games/${game}`, title, description });
 }
 
 /** The screen for each playable game, by its key in seed/games.json (see modules/games/screens). */

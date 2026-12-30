@@ -4,7 +4,10 @@ import type { Metadata } from "next";
 
 import { pageText } from "@/modules/i18n/title";
 
-import { cachedLessons, cachedLocales, cachedMessages, cachedPlatformSettings } from "./cached";
+import { PLAYABLE } from "@/modules/games/screens";
+
+import { cachedCatalog, cachedLessons, cachedLocales, cachedMessages, cachedPlatformSettings } from "./cached";
+import { learnPaths } from "./learn";
 
 /**
  * What search engines and shared links are told. The whole site is kept out of search (the root layout says so) except
@@ -74,8 +77,11 @@ export async function openPages(base: string) {
   const [locales, settings] = await Promise.all([cachedLocales(), cachedPlatformSettings()]);
   const closed = (part: string) => settings.find((r) => r.key === `guests.${part}`)?.value === false;
   const main = locales.find((l) => l.isDefault) ?? locales[0];
-  const paths = ["", "/cards", "/guide", "/credits"];
-  if (!closed("games")) paths.push("/games");
+  const paths = ["", ...learnPaths(), "/cards", "/guide", "/credits"];
+  if (!closed("games")) {
+    const { games } = await cachedCatalog(main.code);
+    paths.push("/games", ...games.filter((g) => PLAYABLE.has(g.key)).map((g) => `/games/${g.key}`));
+  }
   if (!closed("lessons")) paths.push(...(await cachedLessons(main.code)).map((l) => `/cards/${l.bookPage}`));
   return paths.flatMap((path) =>
     locales.map((l) => ({ url: `${base}/${l.code}${path}`, alternates: { languages: twins(locales, path, base) } })),
@@ -84,15 +90,16 @@ export async function openPages(base: string) {
 
 /** What the site is, in schema.org's words, for the front page. */
 export async function siteFacts(locale: string) {
-  const [base, name, text] = [
-    siteUrl() ?? "",
-    await pageText(locale, "brand.name"),
-    await pageText(locale, "seo.home.text"),
-  ];
+  const base = siteUrl() ?? "";
+  const [name, text, names] = await Promise.all(
+    ["brand.name", "seo.home.text", "seo.names"].map((k) => pageText(locale, k)),
+  );
+  // How else people write the name, in either alphabet.
+  const alternateName = names.split("|");
   const facts = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": `${base}/#site`, url: `${base}/${locale}`, name, description: text, inLanguage: locale },
+      { "@type": "WebSite", "@id": `${base}/#site`, url: `${base}/${locale}`, name, alternateName, description: text, inLanguage: locale },
       {
         "@type": "WebApplication",
         "@id": `${base}/#app`,
@@ -103,10 +110,26 @@ export async function siteFacts(locale: string) {
         operatingSystem: "Web",
         inLanguage: locale,
         image: `${base}${shareImage(locale)}`,
+        isAccessibleForFree: true,
         audience: { "@type": "EducationalAudience", educationalRole: ["student", "teacher", "parent"] },
       },
     ],
   };
-  // "<" is escaped, so no text can close the script it stands in.
-  return JSON.stringify(facts).replace(/</g, "\\u003c");
+  return safe(facts);
 }
+
+/** "<" is escaped, so no text can close the script it stands in. */
+const safe = (facts: object) => JSON.stringify(facts).replace(/</g, "\\u003c");
+
+/** Where a page stands in the site, for the path a search shows above its title: names with their addresses. */
+export const trail = (locale: string, steps: { name: string; path: string }[]) =>
+  safe({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((x, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: x.name,
+      item: `${siteUrl() ?? ""}/${locale}${x.path}`,
+    })),
+  });

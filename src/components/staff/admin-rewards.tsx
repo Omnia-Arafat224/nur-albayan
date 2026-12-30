@@ -52,7 +52,7 @@ export function AdminRewards({ data, locales }: { data: { badges: BadgeAdmin[] }
       <PageHead bare title={t("admin.content")} intro={t("rewards.intro")} />
       <ContentTabs />
       <Panel title={t("rewards.levels")} intro={t("rewards.levelsIntro")} icon="ladder" headId="nb-levels">
-        <ol className="nb-plain nb-levels">
+        <ol className="nb-plain nb-level-steps">
           {LEVELS.map((n) => (
             <li key={n}>
               <b>{t.num(n)}</b> {t(`level.skill.${n}`)}

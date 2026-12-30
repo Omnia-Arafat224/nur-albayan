@@ -1,5 +1,5 @@
 {
-  "note": "The team and review board page (/credits), taken from the original site's credits.html. Names and descriptions are in Arabic in every language; headings come from ui-messages (credits.*).",
+  "note": "The team and review board page (/credits), first taken from the original site's credits.html. Each text has its English beside it under \"en\"; headings come from ui-messages (credits.*). A number opens WhatsApp (kind whatsapp, wa.me with the country code), an address opens a new mail.",
   "duaBy": "الشيخ جهاد الصياد",
   "groups": [
     {
@@ -12,10 +12,29 @@
           "letter": "ج",
           "about": "صاحب فكرة رقمنة صفحات نور البيان والمطور للنسخة الأولى، وواضع الشكل الحالي للصفحات بهذا المظهر وهذا التقسيم، وحامل لواء نشر التعليم التفاعلي لحروف القرآن.",
           "dua": "«نسألكم الدعاء لوالدي ولأخي محمد رحمهما الله»",
+          "en": {
+            "role": "Originator of the idea and original developer",
+            "name": "Sheikh Gehad Al-Sayyad",
+            "letter": "G",
+            "about": "Originated the idea of bringing the Nur Al-Bayan pages online and developed the first version; designed the current look and layout of the pages, and carries the banner of spreading interactive teaching of the letters of the Quran.",
+            "dua": "“Please pray for my father and my brother Muhammad, may Allah have mercy on them”"
+          },
           "contacts": [
-            { "kind": "phone", "label": "01147992249", "href": "tel:01147992249" },
-            { "kind": "email", "label": "gehadnagah789@gmail.com", "href": "mailto:gehadnagah789@gmail.com" },
-            { "kind": "telegram", "label": "@ShaikhGehad", "href": "https://t.me/ShaikhGehad" }
+            {
+              "kind": "whatsapp",
+              "label": "01147992249",
+              "href": "https://wa.me/201147992249"
+            },
+            {
+              "kind": "email",
+              "label": "gehadnagah789@gmail.com",
+              "href": "mailto:gehadnagah789@gmail.com"
+            },
+            {
+              "kind": "telegram",
+              "label": "@ShaikhGehad",
+              "href": "https://t.me/ShaikhGehad"
+            }
           ]
         },
         {
@@ -23,44 +42,153 @@
           "name": "الشيخ كمال ياسر",
           "letter": "ك",
           "about": "مهندس المنظومة، القائم على إعادة الهيكلة المعمارية، وتدقيق الرسم العثماني والمطابقة المصحفية الشاملة، وبناء محرك الألعاب وبنك الأخطاء ونظام المتابعة دون اتصال (PWA).",
+          "en": {
+            "role": "Software engineering and standards review",
+            "name": "Sheikh Kamal Yasser",
+            "letter": "K",
+            "about": "Engineer of the system: led the architectural rebuild, the review of the Uthmani script and full matching with the Mushaf, and built the games engine, the mistakes bank and offline progress (PWA)."
+          },
           "contacts": [
-            { "kind": "email", "label": "kamalyaser31@gmail.com", "href": "mailto:kamalyaser31@gmail.com" },
-            { "kind": "telegram", "label": "@kamalyaser31", "href": "https://t.me/kamalyaser31" }
+            {
+              "kind": "email",
+              "label": "kamalyaser31@gmail.com",
+              "href": "mailto:kamalyaser31@gmail.com"
+            },
+            {
+              "kind": "telegram",
+              "label": "@kamalyaser31",
+              "href": "https://t.me/kamalyaser31"
+            }
           ]
         },
         {
           "role": "تطوير المنصة الجديدة وبرمجتها",
           "name": "أمنية عرفات",
           "about": "قامت بتحويل الموقع من نسخته القديمة إلى هذه المنصة الجديدة، وبذلت جهدًا كبيرًا في برمجتها وبناء أجزائها.",
+          "en": {
+            "role": "Engineering and building the new platform",
+            "name": "Omnia Arafat",
+            "about": "Moved the site from its old version to this new platform, and put great effort into programming it and building its parts."
+          },
           "contacts": [
-            { "kind": "github", "label": "Omnia-Arafat", "href": "https://github.com/Omnia-Arafat" },
-            { "kind": "linkedin", "label": "omnia-arafat", "href": "https://www.linkedin.com/in/omnia-arafat-24029b217/" }
+            {
+              "kind": "whatsapp",
+              "label": "01144920632",
+              "href": "https://wa.me/201144920632"
+            },
+            {
+              "kind": "email",
+              "label": "omniaarafat224.a@gmail.com",
+              "href": "mailto:omniaarafat224.a@gmail.com"
+            },
+            {
+              "kind": "github",
+              "label": "Omnia-Arafat",
+              "href": "https://github.com/Omnia-Arafat"
+            },
+            {
+              "kind": "linkedin",
+              "label": "omnia-arafat",
+              "href": "https://www.linkedin.com/in/omnia-arafat-24029b217/"
+            }
           ]
         }
-      ]
+      ],
+      "en": {
+        "intro": "This blessed digital system was built on joint efforts that bring together the time-tested teaching method of Nur Al-Bayan and modern web engineering, to serve the Book of Allah and teach young learners to read correctly."
+      }
     },
     {
       "key": "review",
       "intro": "لأن العمل يمسّ كتاب الله عز وجل وأحكام تلاوته، تخضع كافة صفحات المنظومة وتدريباتها للمراجعة الدقيقة والتحقيق المستمر على أيدي نخبة من المشايخ وأهل الإتقان في علوم القرآن والقراءات والتجويد.",
       "people": [
-        { "role": "مراجعة وتدقيق", "name": "خالد الوحش", "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية." },
-        { "role": "مراجعة وتدقيق", "name": "إبراهيم سالم", "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية." },
-        { "role": "مراجعة وتدقيق", "name": "مريم هلال", "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية." },
+        {
+          "role": "مراجعة وتدقيق",
+          "name": "خالد الوحش",
+          "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Khaled Al-Wahsh",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          }
+        },
+        {
+          "role": "مراجعة وتدقيق",
+          "name": "إبراهيم سالم",
+          "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Ibrahim Salem",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          }
+        },
+        {
+          "role": "مراجعة وتدقيق",
+          "name": "مريم هلال",
+          "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Mariam Helal",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          }
+        },
         {
           "role": "مراجعة وتدقيق",
           "name": "علياء علي",
           "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
-          "contacts": [{ "kind": "whatsapp", "label": "+201558204586", "href": "https://wa.me/201558204586" }]
+          "en": {
+            "role": "Review and checking",
+            "name": "Alyaa Ali",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          },
+          "contacts": [
+            {
+              "kind": "whatsapp",
+              "label": "+201558204586",
+              "href": "https://wa.me/201558204586"
+            }
+          ]
         },
-        { "role": "مراجعة وتدقيق", "name": "منى محمد السيد", "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية." },
-        { "role": "مراجعة وتدقيق", "name": "أمل عماد الدين", "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية." },
+        {
+          "role": "مراجعة وتدقيق",
+          "name": "منى محمد السيد",
+          "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Mona Mohamed El-Sayed",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          }
+        },
+        {
+          "role": "مراجعة وتدقيق",
+          "name": "أمل عماد الدين",
+          "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Amal Emad El-Din",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          }
+        },
         {
           "role": "مراجعة وتدقيق",
           "name": "محمود فؤاد",
           "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
+          "en": {
+            "role": "Review and checking",
+            "name": "Mahmoud Fouad",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises."
+          },
           "contacts": [
-            { "kind": "phone", "label": "+201113370063", "href": "tel:+201113370063" },
-            { "kind": "email", "label": "m1fouad@gmail.com", "href": "mailto:m1fouad@gmail.com" }
+            {
+              "kind": "whatsapp",
+              "label": "+201113370063",
+              "href": "https://wa.me/201113370063"
+            },
+            {
+              "kind": "email",
+              "label": "m1fouad@gmail.com",
+              "href": "mailto:m1fouad@gmail.com"
+            }
           ]
         },
         {
@@ -68,24 +196,54 @@
           "name": "عائشة ربيع عبد المنعم",
           "affiliation": "كلية اللغات والترجمة • قسم الدراسات الإسلامية باللغة الإنجليزية • جامعة الأزهر",
           "about": "مراجعة وتدقيق صفحات المنظومة وضبط الشواهد والتدريبات التعليمية.",
-          "contacts": [{ "kind": "phone", "label": "01065671380", "href": "tel:01065671380" }]
+          "en": {
+            "role": "Review and checking",
+            "name": "Aisha Rabie Abdel Moneim",
+            "about": "Reviewing and checking the system’s pages, and verifying the examples and teaching exercises.",
+            "affiliation": "Faculty of Languages and Translation • Department of Islamic Studies in English • Al-Azhar University"
+          },
+          "contacts": [
+            {
+              "kind": "whatsapp",
+              "label": "01065671380",
+              "href": "https://wa.me/201065671380"
+            }
+          ]
         }
-      ]
+      ],
+      "en": {
+        "intro": "Because this work touches the Book of Allah and the rules of its recitation, every page and exercise of the system is carefully and continually reviewed by a select group of sheikhs and masters of the Quranic sciences, readings and tajweed."
+      }
     }
   ],
   "method": [
     {
       "lead": "مرجعية مصحف المدينة النبوية:",
-      "text": "اعتماد رواية حفص عن عاصم من طريق الشاطبية، وضبط مواضع السكون المستدير، والتنوين المتتابع، وميمات الإقلاب، وحروف المد الطبيعي والفرعي وفق قواعد الرسم العثماني المحققة."
+      "text": "اعتماد رواية حفص عن عاصم من طريق الشاطبية، وضبط مواضع السكون المستدير، والتنوين المتتابع، وميمات الإقلاب، وحروف المد الطبيعي والفرعي وفق قواعد الرسم العثماني المحققة.",
+      "en": {
+        "lead": "The Madinah Mushaf as the reference:",
+        "text": "Following the narration of Hafs from Asim by way of al-Shatibiyyah, and setting the round sukun, the stacked tanween, the iqlab meems, and the natural and secondary madd letters by the verified rules of the Uthmani script."
+      }
     },
     {
       "lead": "التدرج التربوي لمنهج نور البيان:",
-      "text": "الالتزام بالترتيب المنهجي المعتمد في كتاب نور البيان (من الحركات المفردة، مروراً بالمدود والتنوين والسكون والشدات، حتى القواعد التجويدية المتقدمة)."
+      "text": "الالتزام بالترتيب المنهجي المعتمد في كتاب نور البيان (من الحركات المفردة، مروراً بالمدود والتنوين والسكون والشدات، حتى القواعد التجويدية المتقدمة).",
+      "en": {
+        "lead": "The teaching sequence of the Nur Al-Bayan method:",
+        "text": "Keeping to the order set in the Nur Al-Bayan book (from the single short vowels, through the long vowels, tanween, sukun and shaddah, up to the advanced tajweed rules)."
+      }
     },
     {
       "lead": "التدقيق البرمجي والأتمتة المعيارية:",
-      "text": "إخضاع المنظومة لحزمة اختبارات آلية صارمة تضمن سلامة الأصول والروابط وعدم انفصال الحروف عند العرض واجتياز معايير النفاذية العالمية (WCAG 2.1 AA)."
+      "text": "إخضاع المنظومة لحزمة اختبارات آلية صارمة تضمن سلامة الأصول والروابط وعدم انفصال الحروف عند العرض واجتياز معايير النفاذية العالمية (WCAG 2.1 AA).",
+      "en": {
+        "lead": "Code review and standard automation:",
+        "text": "Putting the system through a strict set of automated tests that make sure the files and links are sound, the letters never come apart on screen, and it meets the international accessibility standard (WCAG 2.1 AA)."
+      }
     }
   ],
-  "footer": "منظومة نور البيان التفاعلية • وقف تعليمي لوجه الله تعالى"
+  "footer": "منظومة نور البيان التفاعلية • وقف تعليمي لوجه الله تعالى",
+  "en": {
+    "footer": "The Nur Al-Bayan interactive system • an educational endowment for the sake of Allah"
+  }
 }

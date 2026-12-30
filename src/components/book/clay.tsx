@@ -47,7 +47,7 @@ const SMILES = new Set<ClayName>([
 ]);
 
 /** What a picture belongs to: pointing at any of it wakes the picture. A certificate stays still. */
-const HOST = "a,button,label,li,article,.nb-card,.nb-level-panel,.nb-hero-go,.nb-due-band";
+const HOST = "a,button,label,li,article,section,.nb-card";
 
 /** A clay picture. It smiles and hops once when its card is pointed at, touched or reached with the keyboard. */
 export function Clay({

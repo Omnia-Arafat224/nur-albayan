@@ -76,6 +76,8 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 .nb-btn-yellow:hover{color:var(--nb-color-highlight-ink)}
 .nb-btn-danger{background:var(--nb-color-surface);color:var(--nb-color-danger);border-color:var(--nb-color-danger-soft)}
 .nb-btn-danger:hover{background:var(--nb-color-danger-soft)}
+/* The race's own call, filled in the red of the live lesson */
+.nb-btn-red{background:var(--nb-color-danger);color:var(--nb-color-action-ink);box-shadow:0 4px 0 color-mix(in srgb,var(--nb-color-danger) 70%,black)}
 .nb-btn-quiet{background:transparent;color:var(--nb-color-purple-deep);border-color:transparent;min-height:44px;padding-inline:8px}
 .nb-btn-quiet.nb-btn-risk{color:var(--nb-color-danger)}
 .nb-cert-locked{display:flex;flex-direction:column;align-items:center;gap:12px}.nb-cert-locked .nb-meter{width:min(100%,360px)}
@@ -2546,7 +2548,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-game-words{display:flex;flex-direction:column;gap:2px;padding-inline:6px;min-width:0}
 .nb-game-words>b{font-size:17px;font-weight:900;line-height:1.35}
 .nb-game-words>span{font-size:13px;font-weight:700;color:var(--nb-color-ink-muted)}
-.nb-games-tour{display:flex;align-items:center;gap:16px}
+.nb-card.nb-games-tour{flex-direction:row;align-items:center;gap:16px}
+.nb-race-card{display:flex;align-items:center;gap:18px;padding:18px 22px;border:1.5px solid var(--nb-color-pill-rose-line);border-radius:28px;background:linear-gradient(135deg,color-mix(in srgb,var(--nb-color-danger-soft) 55%,var(--nb-color-surface)),var(--nb-color-pill-yellow-fill));color:var(--nb-color-ink);text-decoration:none}
+.nb-race-card:hover{border-color:var(--nb-color-danger)}
+.nb-race-card-pic{flex:none;display:grid;place-items:center;width:86px;height:86px;border-radius:24px;background:var(--nb-color-surface)}
+.nb-race-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.6}
+.nb-race-card-text>b{font-size:20px;font-weight:900;color:var(--nb-color-danger)}
 .nb-game-pic svg *{transform-box:view-box}
 .nb-game-pic g[class]{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .nb-gs-fan-a{transform:rotate(-7deg)}
@@ -2591,7 +2598,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 @container nb (max-width:900px){.nb-game-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container nb (max-width:700px){
 .nb-games-source{flex:1 1 100%}
-.nb-games-tour{flex-wrap:wrap}
+.nb-card.nb-games-tour{flex-wrap:wrap}
+.nb-race-card{flex-wrap:wrap;gap:12px;padding:14px}
+.nb-race-card-pic{width:64px;height:64px;border-radius:18px}
+.nb-race-card-text{flex:1 1 180px}
+.nb-race-card>.nb-btn.nb-btn{width:100%}
 .nb-games-tour .nb-btn{width:100%}
 }
 @container nb (max-width:560px){
@@ -3503,13 +3514,13 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-cert[data-feast="ramadan"] .nb-season-art{height:calc(58*var(--u))}
 .nb-cert-feast{position:absolute;z-index:2;inset-block-end:calc(12*var(--u));inset-inline:0;margin:0 auto;width:fit-content;max-width:60%;padding:0 calc(16*var(--u));border-radius:999px;background:var(--season-chip);color:var(--season-chip-ink);font-weight:900;font-size:calc(17*var(--u));line-height:1.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* The live lesson (Live* boards): its own bar, the activity tabs, the stage and the class beside it. */
-.nb-live{min-height:100vh;background:var(--nb-color-paper);display:flex;flex-direction:column}
-.nb-live-head{position:sticky;top:0;z-index:20;background:var(--nb-color-pill-yellow-fill);border-bottom:1px solid var(--nb-color-border)}
+.nb-live{min-height:100vh;background:var(--nb-color-page,var(--nb-color-paper));display:flex;flex-direction:column}
+.nb-live-head{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--nb-color-paper) 35%,var(--nb-color-surface));border-bottom:1px solid var(--nb-color-border)}
 .nb-live-head .nb-visit-strip{display:flex;height:4px}.nb-live-head .nb-visit-strip i{flex:1}
 .nb-live-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:10px clamp(12px,3vw,28px)}
 .nb-live-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--nb-color-pill-pink-fill);color:var(--nb-color-red-text);font-weight:800;font-size:14px}
 .nb-live-badge i{width:9px;height:9px;border-radius:50%;background:var(--nb-color-red);animation:nb-timer-pulse 1.4s infinite}
-.nb-live-where{font-weight:700;color:var(--nb-color-ink)}
+.nb-live-where{margin:0;font-weight:700;color:var(--nb-color-ink)}
 .nb-live-head-end{margin-inline-start:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .nb-live-head-end .nb-btn{min-height:40px;padding-inline:14px;font-size:15px}
 .nb-live-me{display:inline-flex;align-items:center;gap:8px;font-weight:700}
@@ -3616,7 +3627,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-setup-form .nb-live-title{justify-content:flex-start;font-size:24px;color:var(--nb-color-purple-deep)}
 .nb-live-opt{display:flex;flex-direction:column;gap:4px}
 .nb-live-opt-hint{font-size:13px}
-.nb-live-steppers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nb-live-steppers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
 .nb-live-setup-sum{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px;border-radius:24px;background:var(--nb-color-action-soft);border:1px solid var(--nb-color-pill-lavender-line)}
 .nb-live-setup-sum img{width:72px;height:auto}
 .nb-live-setup-sum h3{margin:0;color:var(--nb-color-purple-deep)}
@@ -3696,8 +3707,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-head-end .nb-seg{grid-column:1/-1}
 .nb-live-head-end .nb-btn{width:auto;min-height:38px;font-size:14px}
 .nb-live[data-role="student"] .nb-live-head-end{display:flex;justify-content:space-between}
-.nb-live-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.nb-live-tabs button{flex:none;white-space:nowrap}
+.nb-live-tabs button{flex:1 1 auto;white-space:nowrap}
 .nb-live-acts{gap:8px}
 .nb-live-cardbox .nb-pill{font-size:clamp(44px,12vw,100px)!important;min-block-size:170px}
 .nb-live-cardbox{min-height:170px}

@@ -132,8 +132,8 @@ function RaceSetupView({ ctx }: { ctx: StageCtx }) {
             max={RACE.count.max}
             step={RACE.count.step}
             format={t.num}
-            lessLabel={t("live.race.count")}
-            moreLabel={t("live.race.count")}
+            lessLabel={t("stepper.less")}
+            moreLabel={t("stepper.more")}
           />
           <Stepper
             label={t("live.race.secs")}
@@ -143,8 +143,8 @@ function RaceSetupView({ ctx }: { ctx: StageCtx }) {
             max={RACE.secs.max}
             step={RACE.secs.step}
             format={t.num}
-            lessLabel={t("live.race.secs")}
-            moreLabel={t("live.race.secs")}
+            lessLabel={t("stepper.less")}
+            moreLabel={t("stepper.more")}
           />
         </div>
       </div>
@@ -154,10 +154,10 @@ function RaceSetupView({ ctx }: { ctx: StageCtx }) {
         <h3>{sum}</h3>
         <p className="nb-muted">{note}</p>
         <p className="nb-muted">{t("live.race.facts", { count: t.num(setup.count), secs: t.num(setup.secs), page: t.num(s.page) })}</p>
-        {racers.length === 0 && <p className="nb-live-hint">{t("live.race.pickGroup")}</p>}
+        {racers.length === 0 && <p className="nb-live-hint">{t(setup.who === "all" ? "live.race.noneIn" : "live.race.pickGroup")}</p>}
         <button
           type="button"
-          className="nb-btn nb-btn-danger nb-btn-big"
+          className="nb-btn nb-btn-red nb-btn-big"
           disabled={racers.length === 0}
           onClick={() => write(openLobby(s, setup, racers))}
         >

@@ -90,9 +90,9 @@ export const liveState = z.object({
 });
 export type LiveState = z.infer<typeof liveState>;
 
-export const freshState = (page: number): LiveState => ({
+export const freshState = (page: number, activity: "card" | "race" = "card"): LiveState => ({
   page,
-  activity: "card",
+  activity,
   paused: false,
   turn: null,
   card: 0,

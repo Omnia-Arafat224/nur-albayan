@@ -9,7 +9,16 @@ import { Icon } from "@/components/book/icon";
 import { Note } from "@/components/book/ui";
 
 /** The teacher's classes; pressing one opens its live lesson at the page (by POST, never on a GET) and goes in. */
-export function LivePick({ page, classes }: { page: number; classes: { id: string; name: string; students: number }[] }) {
+export function LivePick({
+  page,
+  race,
+  classes,
+}: {
+  page: number;
+  /** Opens at setting up a race instead of the cards. */
+  race: boolean;
+  classes: { id: string; name: string; students: number }[];
+}) {
   const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -18,7 +27,7 @@ export function LivePick({ page, classes }: { page: number; classes: { id: strin
     const r = await fetch(`/api/v1/live/${id}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ open: { page } }),
+      body: JSON.stringify({ open: { page, race } }),
     }).catch(() => null);
     if (r?.ok) router.push(t.href(`/live/${id}?page=${page}`));
     else setBusy(null);
@@ -27,9 +36,9 @@ export function LivePick({ page, classes }: { page: number; classes: { id: strin
     <main className="nb-page nb-live-pick">
       <PageHead
         bare
-        title={t("live.pick")}
+        title={t(race ? "games.race" : "live.pick")}
         intro={t("live.pickIntro", { page: t.num(page) })}
-        back={{ href: t.href(`/cards/${page}`), label: t("live.back") }}
+        back={{ href: t.href(race ? `/games?page=${page}` : `/cards/${page}`), label: t("live.back") }}
       />
       {classes.length === 0 ? (
         <Note>{t("live.noClass")}</Note>
@@ -41,7 +50,7 @@ export function LivePick({ page, classes }: { page: number; classes: { id: strin
                 <Icon name="spotlight" size={30} tone="pink" />
                 <b>{c.name}</b>
                 <span className="nb-muted">{t("live.picked", { n: c.students })}</span>
-                <span className="nb-btn nb-btn-primary">{t("live.start")}</span>
+                <span className="nb-btn nb-btn-primary">{t(race ? "live.race.setup" : "live.start")}</span>
               </button>
             </li>
           ))}

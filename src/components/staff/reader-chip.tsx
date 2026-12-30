@@ -30,6 +30,12 @@ export function useParentViewer(): boolean {
   return (me ? me.viewer?.roleKey : lastStaff()?.roleKey) === "parent";
 }
 
+/** True for a signed-in teacher, the one who has classes to give a live lesson or a race to. */
+export function useTeacherViewer(): boolean {
+  const { me } = useMe();
+  return (me ? me.viewer?.roleKey : lastStaff()?.roleKey) === "teacher";
+}
+
 /**
  * The picked student's name when a teacher is reading with one, else null: a student's own screens then speak of
  * that student ("Adam's words") rather than to the reader ("My words").

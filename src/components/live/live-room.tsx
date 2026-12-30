@@ -151,7 +151,7 @@ export function LiveRoom({ room, role, startPage, pages }: { room: string; role:
           onPage={(n) => write(setPage(s, n))}
         />
       )}
-      <div className="nb-live-main">
+      <main className="nb-live-main">
         <section ref={stage} className="nb-card nb-live-stage" aria-live="polite" data-full={full ? "" : undefined}>
           {failed(link) && <p className="nb-live-failed">{t("live.failed")}</p>}
           {!teacher && view.away ? (
@@ -173,7 +173,7 @@ export function LiveRoom({ room, role, startPage, pages }: { room: string; role:
           <Floats view={view} />
         </section>
         {teacher && <Roster ctx={ctx} onScope={setScope} />}
-      </div>
+      </main>
     </div>
   );
 }
@@ -212,7 +212,7 @@ function LiveHead({ view, link, scope, onScope }: { view: LiveView; link: LiveLi
         <span className="nb-live-badge">
           <i aria-hidden="true" /> {t("live.badge")}
         </span>
-        <span className="nb-live-where">{t("live.where", { room: view.room, page: t.num(s.page) })}</span>
+        <h1 className="nb-live-where">{t("live.where", { room: view.room, page: t.num(s.page) })}</h1>
         <span className="nb-live-head-end">
           {view.role === "teacher" ? (
             <>
@@ -791,7 +791,7 @@ function LiveOver({ role, link, startPage }: { role: "teacher" | "student"; link
   const t = useT();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="nb-live nb-live-none">
+    <main className="nb-live nb-live-none">
       <section className="nb-card nb-live-over">
         <Icon name="flag" size={40} tone="lavender" />
         <h1 className="nb-live-title">{t("live.over")}</h1>
@@ -816,6 +816,6 @@ function LiveOver({ role, link, startPage }: { role: "teacher" | "student"; link
           </Link>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

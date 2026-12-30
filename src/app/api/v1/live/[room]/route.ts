@@ -19,8 +19,8 @@ export async function GET(req: Request, ctx: Ctx) {
   return privateJson(view);
 }
 
-/** The teacher opens the class's lesson at a page, or goes back into it. */
-const open = z.object({ open: z.object({ page: z.number().int().min(1).max(200) }) });
+/** The teacher opens the class's lesson at a page, or goes back into it; `race`: straight at setting up a race. */
+const open = z.object({ open: z.object({ page: z.number().int().min(1).max(200), race: z.boolean().optional() }) });
 const answer = z.object({ answer: z.object({ round: z.number().int(), item: z.string().max(64) }) });
 const cheer = z.object({ cheer: z.enum(["stars", "claps"]) });
 /** A student whose turn it is opens a cell of the game. */
@@ -33,7 +33,7 @@ export async function POST(req: Request, ctx: Ctx) {
   if (who.role === "teacher") {
     const b = await body(req, open);
     if (b.error) return b.error;
-    await openLive(who.db, room, b.data.open.page);
+    await openLive(who.db, room, b.data.open.page, b.data.open.race);
     return privateJson({ ok: true });
   }
   const b = await body(req, z.union([answer, cheer, cell]));

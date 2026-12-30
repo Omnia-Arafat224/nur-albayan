@@ -8,7 +8,12 @@ import { callbackUrl, SOCIAL, socialProviders } from "@/modules/auth/redirect";
 export async function POST(req: Request) {
   const b = await body(
     req,
-    z.object({ provider: z.enum(SOCIAL), locale: z.string().max(10), next: z.string().max(200).optional() }),
+    z.object({
+      provider: z.enum(SOCIAL),
+      locale: z.string().max(10),
+      next: z.string().max(200).optional(),
+      as: z.enum(["student", "teacher", "parent"]).optional(),
+    }),
   );
   if (b.error) return b.error;
   if (!supabaseConfigured() || !socialProviders().includes(b.data.provider))
@@ -17,7 +22,7 @@ export async function POST(req: Request) {
     await supabaseServer()
   ).auth.signInWithOAuth({
     provider: b.data.provider,
-    options: { redirectTo: callbackUrl(req, b.data.locale, b.data.next), skipBrowserRedirect: true },
+    options: { redirectTo: callbackUrl(req, b.data.locale, b.data.next, b.data.as), skipBrowserRedirect: true },
   });
   return error || !data.url ? problem(400, error?.message ?? "No provider address") : privateJson({ url: data.url });
 }

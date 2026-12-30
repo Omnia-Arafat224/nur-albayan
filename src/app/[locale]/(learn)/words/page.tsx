@@ -4,10 +4,15 @@ import { titled } from "@/modules/i18n/title";
 
 export const generateMetadata = titled("words.title");
 
-export default async function Page({ searchParams }: PageProps<"/[locale]/words">) {
+const partOf = (p: unknown) =>
+  p === "learned" || p === "practice" ? p : "due";
+
+export default async function Page({
+  searchParams,
+}: PageProps<"/[locale]/words">) {
   return (
     <NeedsReader>
-      <Words part={(await searchParams).part === "learned" ? "learned" : "practice"} />
+      <Words part={partOf((await searchParams).part)} />
     </NeedsReader>
   );
 }

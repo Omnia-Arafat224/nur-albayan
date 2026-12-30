@@ -3,7 +3,7 @@ import "server-only";
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-import { and, asc, count, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -12,13 +12,15 @@ import { CLASSES_KEY, SITE_CLASSES_KEY } from "@/modules/settings/shared";
 export type StudentRow = {
   id: string;
   name: string;
-  avatar: { kind: "letter" | "icon"; value: string };
+  avatar: { kind: "letter" | "icon" | "asset"; value: string };
   colorTokenKey: string;
   username: string | null;
   reachedPage: number | null;
   accuracy: number | null;
   streak: number;
   bankCount: number;
+  /** When they last finished reading a page (ISO), or null. */
+  lastReadAt: string | null;
 };
 
 export type Overview = {
@@ -43,6 +45,7 @@ export async function listClassrooms(db: Db, viewer: { profileId: string; roleKe
       id: s.classrooms.id,
       name: s.classrooms.name,
       joinCode: s.classrooms.joinCode,
+      picture: s.classrooms.picture,
       students: count(s.classroomMembers.studentId),
     })
     .from(s.classrooms)
@@ -129,7 +132,7 @@ export async function classesOn(db: Db, viewer: { profileId: string }) {
 export async function teacherGroups(db: Db, viewer: { profileId: string; roleKey: string }) {
   if (await classesOn(db, viewer)) return (await listClassrooms(db, viewer)).map((c) => ({ ...c, own: false }));
   const [n] = await db.select({ n: count() }).from(s.students).where(eq(s.students.keptByProfileId, viewer.profileId));
-  return [{ id: viewer.profileId, name: "", joinCode: "", students: n?.n ?? 0, own: true }];
+  return [{ id: viewer.profileId, name: "", joinCode: "", picture: null, students: n?.n ?? 0, own: true }];
 }
 
 /** Whether this viewer may see and manage the classroom (or it is their own group of readers). */
@@ -176,7 +179,11 @@ export async function classroomStudents(db: Db, classroomId: string): Promise<St
       .where(and(inArray(s.lessonRecords.studentId, ids), gte(s.lessonRecords.completedCount, 1)))
       .groupBy(s.lessonRecords.studentId),
     db
-      .select({ studentId: s.lessonRecords.studentId, accuracy: sql<string>`avg(${s.lessonRecords.accuracy})` })
+      .select({
+        studentId: s.lessonRecords.studentId,
+        accuracy: sql<string>`avg(${s.lessonRecords.accuracy})`,
+        last: max(s.lessonRecords.lastStudiedAt),
+      })
       .from(s.lessonRecords)
       .where(inArray(s.lessonRecords.studentId, ids))
       .groupBy(s.lessonRecords.studentId),
@@ -192,11 +199,12 @@ export async function classroomStudents(db: Db, classroomId: string): Promise<St
   return rows.map(({ st, av, col }) => {
     const letter = st.useFirstLetter || !av ? initialOf(st.displayName) : (av.value ?? "");
     const streak = streaks.find((x) => x.studentId === st.id);
-    const a = acc.find((x) => x.studentId === st.id)?.accuracy;
+    const record = acc.find((x) => x.studentId === st.id);
+    const a = record?.accuracy;
     return {
       id: st.id,
       name: st.displayName,
-      avatar: { kind: av?.kind === "icon" && !st.useFirstLetter ? "icon" : "letter", value: letter },
+      avatar: { kind: av && av.kind !== "letter" && !st.useFirstLetter ? av.kind : "letter", value: letter },
       colorTokenKey: col?.tokenKey ?? fallbackColour?.tokenKey ?? "color.blue",
       username: st.username,
       reachedPage: reached.find((x) => x.studentId === st.id)?.page ?? null,
@@ -207,6 +215,7 @@ export async function classroomStudents(db: Db, classroomId: string): Promise<St
           ? streak.current
           : 0,
       bankCount: bank.find((x) => x.studentId === st.id)?.n ?? 0,
+      lastReadAt: record?.last?.toISOString() ?? null,
     };
   });
 }
@@ -352,7 +361,7 @@ const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = (n = 6) => Array.from(randomBytes(n), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
 
 /** A teacher opens a class; it gets a fresh join code that students type to sign in. */
-export async function createClassroom(db: Db, teacherId: string, name: string) {
+export async function createClassroom(db: Db, teacherId: string, name: string, picture?: string) {
   for (let tries = 0; tries < 5; tries++) {
     const joinCode = newCode();
     const [taken] = await db
@@ -360,16 +369,24 @@ export async function createClassroom(db: Db, teacherId: string, name: string) {
       .from(s.classrooms)
       .where(eq(s.classrooms.joinCode, joinCode));
     if (taken) continue;
-    const [room] = await db.insert(s.classrooms).values({ ownerTeacherId: teacherId, name, joinCode }).returning();
+    const [room] = await db
+      .insert(s.classrooms)
+      .values({ ownerTeacherId: teacherId, name, joinCode, picture: picture ?? null })
+      .returning();
     return room;
   }
   throw new Error("No free join code");
 }
 
-/** Renames a class or archives it. An archived class leaves the lists; its students and progress stay. */
-export async function updateClassroom(db: Db, classroomId: string, patch: { name?: string; archived?: boolean }) {
+/** Renames a class, changes its picture or archives it. An archived class leaves the lists; its students and progress stay. */
+export async function updateClassroom(
+  db: Db,
+  classroomId: string,
+  patch: { name?: string; picture?: string; archived?: boolean },
+) {
   const set: Partial<typeof s.classrooms.$inferInsert> = { updatedAt: new Date() };
   if (patch.name) set.name = patch.name;
+  if (patch.picture) set.picture = patch.picture;
   if (patch.archived !== undefined) set.archivedAt = patch.archived ? new Date() : null;
   await db.update(s.classrooms).set(set).where(eq(s.classrooms.id, classroomId));
 }

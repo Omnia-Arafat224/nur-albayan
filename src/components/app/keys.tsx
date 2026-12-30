@@ -127,6 +127,38 @@ export function ReadGrade(props: React.ComponentProps<typeof GradeButtons>) {
   );
 }
 
+/**
+ * A learner reading alone (free practice): no one judges the read, so there is no right or wrong. "I read it" counts
+ * as a read and moves on; "Hard? Bring it back later" counts as a miss, so the word goes to the practice box. The
+ * keys stay those of the grade pair.
+ */
+export function SoloGrade({ onGrade }: { onGrade: (grade: "correct" | "wrong") => void }) {
+  const t = useT();
+  const dir = useDir();
+  return (
+    <div className="nb-solo-btns">
+      <button
+        type="button"
+        className="nb-btn nb-btn-ok nb-btn-big nb-solo-read"
+        aria-keyshortcuts={ariaKeys("cards.right", dir)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => onGrade("correct")}
+      >
+        {t("cards.readIt")} <Icon name="forward" size={24} colours={{ fill: "color.surface", line: "color.surface" }} />
+      </button>
+      <button
+        type="button"
+        className="nb-solo-later"
+        aria-keyshortcuts={ariaKeys("cards.again", dir)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => onGrade("wrong")}
+      >
+        {t("cards.hardLater")}
+      </button>
+    </div>
+  );
+}
+
 /** A read already marked, said with the pair's own words: on a recorded homework's card, for the parent and teacher. */
 export function GradeTag({ mark }: { mark: "correct" | "wrong" }) {
   const t = useT();

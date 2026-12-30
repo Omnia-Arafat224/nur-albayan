@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -130,6 +130,8 @@ export type PlatformOverview = {
   teachers: number;
   classrooms: number;
   activeLearners: number;
+  /** The same count for the period just before. */
+  activeBefore: number;
   sessions: number;
   reads: number;
   accuracy: number | null;
@@ -138,27 +140,33 @@ export type PlatformOverview = {
 
 export async function platformOverview(db: Db, days = 7): Promise<PlatformOverview> {
   const since = new Date(Date.now() - days * 86_400_000);
-  const [[learners], [withAccount], [teachers], [classrooms], [active], [reads], [badges]] = await Promise.all([
-    db.select({ n: count() }).from(s.students),
-    db.select({ n: count() }).from(s.students).where(isNotNull(s.students.profileId)),
-    db
-      .select({ n: count() })
-      .from(s.profiles)
-      .where(sql`${s.profiles.roleKey} in ('teacher', 'admin')`),
-    db.select({ n: count() }).from(s.classrooms).where(isNull(s.classrooms.archivedAt)),
-    db
-      .select({ learners: sql<number>`count(distinct ${s.sessions.studentId})`, sessions: count() })
-      .from(s.sessions)
-      .where(gte(s.sessions.finishedAt, since)),
-    db
-      .select({
-        total: count(),
-        correct: sql<number>`count(*) filter (where ${s.attempts.result} = 'correct')`,
-      })
-      .from(s.attempts)
-      .where(and(gte(s.attempts.occurredAt, since), eq(s.attempts.surface, "card"))),
-    db.select({ n: count() }).from(s.studentBadges),
-  ]);
+  const before = new Date(since.getTime() - days * 86_400_000);
+  const [[learners], [withAccount], [teachers], [classrooms], [active], [reads], [badges], [earlier]] =
+    await Promise.all([
+      db.select({ n: count() }).from(s.students),
+      db.select({ n: count() }).from(s.students).where(isNotNull(s.students.profileId)),
+      db
+        .select({ n: count() })
+        .from(s.profiles)
+        .where(sql`${s.profiles.roleKey} in ('teacher', 'admin')`),
+      db.select({ n: count() }).from(s.classrooms).where(isNull(s.classrooms.archivedAt)),
+      db
+        .select({ learners: sql<number>`count(distinct ${s.sessions.studentId})`, sessions: count() })
+        .from(s.sessions)
+        .where(gte(s.sessions.finishedAt, since)),
+      db
+        .select({
+          total: count(),
+          correct: sql<number>`count(*) filter (where ${s.attempts.result} = 'correct')`,
+        })
+        .from(s.attempts)
+        .where(and(gte(s.attempts.occurredAt, since), eq(s.attempts.surface, "card"))),
+      db.select({ n: count() }).from(s.studentBadges).where(gte(s.studentBadges.awardedAt, since)),
+      db
+        .select({ learners: sql<number>`count(distinct ${s.sessions.studentId})` })
+        .from(s.sessions)
+        .where(and(gte(s.sessions.finishedAt, before), lt(s.sessions.finishedAt, since))),
+    ]);
   const total = Number(reads?.total ?? 0);
   return {
     days,
@@ -167,6 +175,7 @@ export async function platformOverview(db: Db, days = 7): Promise<PlatformOvervi
     teachers: Number(teachers.n),
     classrooms: Number(classrooms.n),
     activeLearners: Number(active?.learners ?? 0),
+    activeBefore: Number(earlier?.learners ?? 0),
     sessions: Number(active?.sessions ?? 0),
     reads: total,
     accuracy: total ? Number(reads.correct) / total : null,

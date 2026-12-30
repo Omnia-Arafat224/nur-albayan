@@ -9,7 +9,7 @@ file's git history.
 |---|---|
 | The whole book | The 95 printed pages are lessons made of structured data, not pictures or HTML |
 | The teacher is the judge | No speech recognition. The child reads aloud, and an adult marks "Correct" or "Try again" |
-| Teacher first | The interface is made for a teacher reading with a student. Every new account is a teacher's |
+| Teacher first | The interface is made for a teacher reading with a student. A new account is a teacher's, unless it is made through the student's door |
 | An account is optional in the code | Lessons, games and the rest open to visitors by default. The admin can close each to guests (`guests.*` settings); a visitor is then sent to sign in and back |
 | The book's rules stand | Its order, full tashkeel, Uthmani script and teaching colours (see [design-system.md](./design-system.md)) |
 | Two languages | Arabic (RTL) and English (LTR), under `/ar` and `/en` |
@@ -53,8 +53,10 @@ There is no client state library, animation library or i18n library: these are s
 
 ```
 src/app/[locale]/(learn)/   cards, lesson, games, words, review, badges, placement, profile, settings, guide …
-src/app/[locale]/(staff)/   teacher/ (students, homework, classes, settings) and admin/
+src/app/[locale]/(visitor)/ the front page, and /sign-in: the same page with its window open (`?as=student|teacher|save`)
+src/app/[locale]/(staff)/   teacher/ (students, classes, homework, login cards, notifications, settings) and admin/
 src/app/[locale]/hw/        a homework's page, opened from its link
+src/app/[locale]/live/      the live lesson: /live picks the class, /live/{class} is the lesson for the teacher and students
 src/app/api/v1/             the API, one folder per address
 src/components/app/         site-wide parts: header, teaching tools, timer, tours, sync, offline, keys
 src/components/book/        the book's look: words, pills, icons, dialogs, controls
@@ -79,6 +81,7 @@ tests/                      tests; a few stand beside the module they test
 | `homework` | Homework links, recordings, review |
 | `classroom`, `teachers`, `people` | Students and classes, reports, notes; teachers' facts; accounts |
 | `teach` | Teaching tools and the class timer |
+| `live` | The live lesson and race: the state the teacher sends whole (`shared.ts`), the teacher's moves as pure functions (`moves.ts`), the table, answers and cheers (`service.ts`) |
 | `settings`, `catalog`, `theme`, `i18n`, `sound` | Settings, registries, colours and icons, texts, sounds |
 | `auth` | Who is signed in and what they may do |
 | `site` | What every visitor sees alike, kept on the server |
@@ -90,18 +93,26 @@ The API in `src/app/api/v1`, by its first folder:
 |---|---|
 | `lessons`, `words`, `catalog`, `theme`, `messages`, `locales` | What everyone sees alike: the book, words, registries, colours and texts |
 | `auth` | Signing in and out, for accounts and class students |
-| `me` | The signed-in person: `boot`, progress, readers, defaults, tools, notices |
+| `me` | The signed-in person: `boot`, progress, readers, linked children, defaults, tools, notices |
 | `classrooms` | A teacher's classes and students: grading sessions, notes, settings, progress |
 | `homework` | Making homework; and, under a homework's token, recording, sending and review |
 | `admin` | The admin's screens ([admin.md](./admin.md)) |
 | `placement`, `usage`, `issues` | The placement test, use counts, problem reports |
+| `live` | A class's live lesson: GET what changed (`?tag=`, 204 when nothing did), POST to open it or to answer, cheer or open a game cell, PUT the whole state (the teacher), DELETE to end it. Screens ask every 1.5 s, every 6 s while hidden |
 
 ## 4. People and access
 
-Roles are `admin`, `teacher` and `student`; what each may do is in `role_permissions`. API routes check a permission with
+Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `role_permissions`. API routes check a permission with
 `guard("…")` in `src/lib/api.ts`.
 
-- **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). Every new account is a teacher's.
+- **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). A new account is a teacher's, unless it was
+  made through the student's or the parent's door (`as`, read only when the account is made): then its role is that one.
+- **Parent:** the same ways to sign in. A parent marks the reading as a teacher does (`reports.view`), and has no classes and
+  makes no homework. Their children are the readers kept in the account (`kept_by_profile_id`), so the screens in
+  `src/components/parent` read them from the device, and the picked child is the reader of the whole site. A child in a teacher's
+  class is linked with what is on their sign-in card (`guardians`, `/api/v1/me/children`), under the same lock after wrong
+  PINs: a class code alone opens nothing. The parent then sees the class, homework and the teacher's notes, and what they read
+  together goes to the child's own record; the name stays the class's. Unlinking removes the link alone.
 - **Admin:** a confirmed email listed in `ADMIN_EMAILS`, when its account is first made. An account that already exists keeps
   its role until an admin changes it.
 - **Class student:** a class code, username and PIN, held in a signed cookie (`AUTH_SECRET`). Only while classes are on.
@@ -132,6 +143,11 @@ Supabase's public keys open none of them.
 
 A teacher makes a homework from a lesson and sends its link. It asks for the page's challenge, a word game, a recording
 of the whole page (up to 5 minutes), or a recording of each card (up to 30 seconds).
+
+A student who signs in with a class code also finds their homework on their home, "My class" (`modules/classroom/mine.ts`,
+`GET /api/v1/me/class`), beside the page the class is on: the last one their teacher read with any of its students. A
+homework holds only the name the teacher typed, so it is matched by name among that teacher's homework; when two of the
+teacher's students share a name, neither is shown any, and the link is sent to them as before.
 
 Recordings are children's voices, so they are private:
 

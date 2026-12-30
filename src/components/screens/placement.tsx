@@ -8,6 +8,7 @@ import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
 import { useGradeKeys, ReadGrade } from "@/components/app/keys";
 import { ensureProfile } from "@/components/app/profiles";
+import { Shower } from "@/components/book/effect";
 import { Icon } from "@/components/book/icon";
 import { Num, Tag } from "@/components/book/parts";
 import { BigWord, pillVars, spoken } from "@/components/book/word";
@@ -185,6 +186,7 @@ export function Placement() {
       )}
 
       {stage === "result" && start !== null && <h1 className="nb-sr-only">{t("placement.title")}</h1>}
+      {stage === "result" && start !== null && <Shower />}
       {stage === "result" && start !== null && (
         <RoundEnd
           icon="trophy"

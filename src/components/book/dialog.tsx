@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useT } from "@/components/app/app-data";
@@ -22,6 +22,9 @@ export function Dialog({
   large,
   list,
   closeKey,
+  art,
+  back: goBack,
+  wide,
 }: {
   title: string;
   icon?: string;
@@ -33,17 +36,26 @@ export function Dialog({
   large?: boolean;
   /** A medium window for a long list read top to bottom (the shortcuts sheet), its text aligned to the start. */
   list?: boolean;
+  /** A picture above the title (the entry windows). */
+  art?: React.ReactNode;
+  /** One step back, in windows that follow one another: a button in the corner across from the close button. */
+  back?: () => void;
+  /** Room for a few choices side by side. */
+  wide?: boolean;
   /** One more key that closes it besides Escape ("?" toggles the shortcuts sheet). */
   closeKey?: string;
 }) {
   const t = useT();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  // What had the focus before the window, noted before a field inside takes it.
+  const [back] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement)));
   useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]")?.focus();
+    // A field that asked for the focus (autoFocus) keeps it.
+    if (!box.current?.contains(document.activeElement))
+      box.current?.querySelector<HTMLElement>("button:not(:disabled), a[href]")?.focus();
     return () => back?.focus?.();
-  }, []);
+  }, [back]);
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" || (closeKey && e.key === closeKey)) {
       e.preventDefault();
@@ -69,18 +81,24 @@ export function Dialog({
     <div className="nb-overlay" data-nb-modal="" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={box}
-        className={`nb-card nb-dialog ${large ? "nb-dialog-large" : list ? "nb-dialog-list" : "nb-dialog-small"} nb-anim-pop`}
+        className={`nb-card nb-dialog ${large ? "nb-dialog-large" : wide ? "nb-dialog-wide" : list ? "nb-dialog-list" : "nb-dialog-small"} nb-anim-pop`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
         onKeyDown={keys}
       >
+        {art}
         <h2 className="nb-h2 nb-dialog-title" id={id}>
           {icon && <Icon name={icon} size={34} tone={tone} />}
           {title}
         </h2>
         {children}
         {actions && <div className="nb-dialog-actions">{actions}</div>}
+        {goBack && (
+          <button type="button" className="nb-dialog-x nb-dialog-back" aria-label={t("entry.back")} title={t("entry.back")} onClick={goBack}>
+            <Icon name="back" size={20} colours={{ fill: "color.purple.deep", line: "color.purple.deep" }} />
+          </button>
+        )}
         {/* Last in the order (focus first lands on the window's own buttons), drawn in the top corner. */}
         <button
           type="button"

@@ -22,8 +22,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: tokens.get("color.paper"),
-    theme_color: tokens.get("color.paper"),
+    background_color: tokens.get("color.page") ?? tokens.get("color.paper"),
+    theme_color: tokens.get("color.page") ?? tokens.get("color.paper"),
     icons: [
       { src: "/app-icon/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/app-icon/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

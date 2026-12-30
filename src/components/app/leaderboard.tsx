@@ -12,7 +12,20 @@ import type { LeaderRow } from "@/modules/classroom/leaderboard";
 const PODIUM = ["yellow", "gray", "peach"] as const;
 
 /** A class ranked by points (the ones each learner sees in their own header); `me` is highlighted. */
-export function Leaderboard({ title, rows, me }: { title: string; rows: LeaderRow[]; me?: string | null }) {
+export function Leaderboard({
+  title,
+  rows,
+  me,
+  top,
+  note,
+}: {
+  title: string;
+  rows: LeaderRow[];
+  me?: string | null;
+  /** Only the first few places (the teacher's dashboard). */
+  top?: number;
+  note?: React.ReactNode;
+}) {
   const { catalog } = useApp();
   const t = useT();
   const ranked = rows
@@ -27,7 +40,7 @@ export function Leaderboard({ title, rows, me }: { title: string; rows: LeaderRo
       </h2>
       {ranked.length ? (
         <ol className="nb-plain nb-leaders">
-          {ranked.map((r, i) => {
+          {ranked.slice(0, top).map((r, i) => {
             const n = place(i);
             return (
               <li key={r.id} className={`nb-leader${r.id === me ? " me" : ""}`} aria-current={r.id === me || undefined}>
@@ -47,6 +60,7 @@ export function Leaderboard({ title, rows, me }: { title: string; rows: LeaderRo
       ) : (
         <p className="nb-muted nb-m0">{t("teacher.noStudents")}</p>
       )}
+      {note}
     </section>
   );
 }

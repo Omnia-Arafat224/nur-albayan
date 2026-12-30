@@ -4,7 +4,10 @@ import { createContext, useContext, useEffect, useRef } from "react";
 
 import { useT } from "@/components/app/app-data";
 
-export type HomeworkOf = { token: string; student: string };
+import { HomeworkArrived } from "./homework-frame";
+
+/** The homework a link opened: whose it is, who set it and its last day (YYYY-MM-DD). */
+export type HomeworkOf = { token: string; student: string; teacher?: string; dueOn?: string };
 
 /** Set while a word game is played from a homework link: the game plays every word and nothing links away. */
 export const HomeworkContext = createContext<HomeworkOf | null>(null);
@@ -42,9 +45,5 @@ export function HomeworkDoneNote({ finished }: { finished: boolean }) {
   const homework = useHomework();
   const t = useT();
   if (!homework || !finished) return null;
-  return (
-    <p className="nb-homework-done nb-m0" role="status">
-      {t("homework.doneNote")}
-    </p>
-  );
+  return <HomeworkArrived title={t("homework.arrived")} text={t("homework.doneNote")} />;
 }

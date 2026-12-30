@@ -58,6 +58,8 @@ export function iconSvg(
     size?: number;
     colours?: IconColours;
     title?: string;
+    /** Token of a rim round the whole icon, so it stands out on any ground (a cursor over the page). */
+    halo?: string;
     resolve?: (tokenKey: string) => string;
   } = {},
 ): string {
@@ -72,11 +74,20 @@ export function iconSvg(
   const paint = (r: z.infer<typeof role>) => (r === "none" ? "none" : value(tokens[r]));
   const size = opts.size ?? 24;
   const a11y = opts.title ? `role="img" aria-label="${opts.title.replace(/[<>&"]/g, "")}"` : `aria-hidden="true"`;
+  const halo = opts.halo ? value(opts.halo) : "";
+  const rim = halo
+    ? icon.parts
+        .map(
+          (p) =>
+            `<path d="${p.d}" fill="none" stroke="${halo}" stroke-width="${(p.width ?? set.style.lineWidth) + 2.5}"/>`,
+        )
+        .join("")
+    : "";
   const parts = icon.parts
     .map(
       (p) =>
         `<path d="${p.d}" fill="${paint(p.paint)}" stroke="${paint(p.stroke)}" stroke-width="${p.width ?? set.style.lineWidth}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ""}/>`,
     )
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${set.style.viewBox}" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${parts}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${set.style.viewBox}" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${rim}${parts}</svg>`;
 }

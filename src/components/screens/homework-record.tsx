@@ -9,16 +9,20 @@ import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { CardListen, toggleCardSound } from "@/components/app/card-sound";
 import { GradeTag, ReadGrade, useShortcuts } from "@/components/app/keys";
 import { useRecorder, type RecorderError, type Take } from "@/components/app/recorder";
+import { CardFace } from "@/components/book/card-face";
+import { Shower } from "@/components/book/effect";
 import { Icon } from "@/components/book/icon";
 import { NurPageView } from "@/components/book/nur";
 import { PageNumber } from "@/components/book/page-number";
 import { Tag } from "@/components/book/parts";
-import { BigWord, pillVars, wordName } from "@/components/book/word";
+import { pillVars, wordName } from "@/components/book/word";
 import type { Lesson } from "@/modules/content/service";
 import type { AudioState, RecordingView } from "@/modules/homework/audio";
 import { CARD_MAX_MS, HOMEWORK_AUDIO_DAYS, PAGE_MAX_MS } from "@/modules/homework/shared";
 import { clock } from "@/modules/teach/timer";
 
+import type { HomeworkOf } from "./homework-context";
+import { HomeworkArrived, HomeworkHero } from "./homework-frame";
 import { paletteOf, SectionView } from "./page-view";
 
 type Item = Lesson["sections"][number]["items"][number];
@@ -103,7 +107,7 @@ export function HomeworkRecord({
   cardAudio = {},
 }: {
   lesson: Lesson;
-  homework: { token: string; student: string };
+  homework: HomeworkOf;
   initial: AudioState;
   /** The recorded cards of the page: the item's id to the address of its sound. */
   cardAudio?: Record<string, string>;
@@ -113,6 +117,8 @@ export function HomeworkRecord({
   const { token } = homework;
   const [state, setState] = useState(initial);
   const [sending, setSending] = useState(false);
+  // Handed in just now (not a later visit): the ribbons fall once.
+  const [handedIn, setHandedIn] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     const r = await fetch(`/api/v1/homework/${token}/audio`, { cache: "no-store" }).catch(() => null);
@@ -170,24 +176,26 @@ export function HomeworkRecord({
       setSendError(r?.status === 410 ? "record.ended" : r ? "record.notReady" : "record.offline");
       return;
     }
+    setHandedIn(true);
     await reload();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const head = (
-    <div className="nb-homework-head">
-      <p className="nb-m0">
-        <b>{t("homework.for", { name: homework.student })}</b>
-        <br />
-        {state.mode === "page" ? t("record.howToPage") : t("record.howToCards")}
-      </p>
-    </div>
+    <HomeworkHero
+      homework={homework}
+      page={lesson.bookPage}
+      title={lesson.title}
+      text={state.mode === "page" ? t("record.howToPage") : t("record.howToCards")}
+    />
   );
 
   if (state.submittedAt || state.review === "accepted")
     return (
       <main className="nb-page nb-hw-audio">
-        <Sent state={state} token={token} cards={cards} student={homework.student} page={lesson.bookPage} />
+        {head}
+        {handedIn && <Shower />}
+        <Sent state={state} token={token} cards={cards} />
       </main>
     );
 
@@ -299,29 +307,40 @@ function RecorderBar({
 }) {
   const t = useT();
   const recording = rec.state === "recording";
+  // The big microphone (which stops too) until there is a take; then hearing it, recording again and sending.
+  const fresh = rec.state !== "idle" || !(take || saved);
   return (
-    <div className="nb-recbar" data-recording={recording ? "" : undefined}>
+    <div className="nb-recbar" data-big={fresh ? "" : undefined} data-recording={recording ? "" : undefined}>
       {rec.error && <RecorderTrouble error={rec.error} />}
       <div className="nb-recbar-row">
-        {recording ? (
-          <button type="button" className="nb-btn nb-btn-again nb-w-auto nb-rec-btn" onClick={rec.stop}>
-            <Icon name="stop" size={24} /> {t("record.stop")}
-          </button>
-        ) : (
+        {fresh ? (
           <button
             type="button"
-            className="nb-btn nb-btn-soft nb-w-auto nb-rec-btn"
+            className="nb-rec-big nb-tr-press"
+            aria-label={t(recording ? "record.stop" : "record.start")}
             disabled={rec.state === "asking"}
-            onClick={() => void rec.start()}
+            onClick={() => (recording ? rec.stop() : void rec.start())}
           >
-            <Icon name="mic" size={24} /> {take || saved ? t("record.again") : t("record.start")}
+            <Icon
+              name={recording ? "stop" : "mic"}
+              size={38}
+              colours={{ fill: "color.action.ink", line: "color.action.ink" }}
+            />
+          </button>
+        ) : (
+          <button type="button" className="nb-btn nb-btn-soft nb-w-auto nb-rec-btn" onClick={() => void rec.start()}>
+            <Icon name="mic" size={24} /> {t("record.again")}
           </button>
         )}
-        {(recording || rec.state === "asking") && (
-          <span className="nb-rec-clock" role="timer" dir="ltr" aria-label={t("record.recording")}>
-            <span className="nb-rec-dot" aria-hidden="true" />
-            {clock(rec.elapsed / 1000, t.num)} / {clock(maxMs / 1000, t.num)}
+        {recording || rec.state === "asking" ? (
+          <span className="nb-rec-clock" role="timer" aria-label={t("record.recording")}>
+            <span>{t("record.recording")}…</span>
+            <span dir="ltr">
+              {clock(rec.elapsed / 1000, t.num)} / {clock(maxMs / 1000, t.num)}
+            </span>
           </span>
+        ) : (
+          fresh && <b aria-hidden="true">{t("record.press")}</b>
         )}
         {!recording && take && <AudioPlayer src={take.url} durationMs={take.durationMs} label={t("record.yours")} compact />}
         {!recording && !take && saved && (
@@ -332,7 +351,7 @@ function RecorderBar({
             compact
           />
         )}
-        {!recording && children}
+        {!fresh && children}
       </div>
       {!recording && !take && !saved && !rec.error && (
         <p className="nb-muted nb-m0">{t("record.limit", { time: clock(maxMs / 1000, t.num) })}</p>
@@ -399,7 +418,7 @@ function PageMode({
           <button
             type="button"
             className="nb-btn nb-btn-ok nb-w-auto"
-            disabled={sending || !(shown || saved)}
+            disabled={sending}
             onClick={() => void send()}
           >
             <Icon name="check" size={22} colours={{ fill: "color.surface", line: "color.surface" }} />
@@ -564,7 +583,7 @@ function CardStep({
               <Tag palette="sky">{t("record.cardsLeft", { n: t.num(left) })}</Tag>
             )}
           </span>
-          <BigWord segments={card.it.segments} card={card.it.card} kind={card.kind} />
+          <CardFace item={card.it} kind={card.kind} />
           {soundUrl && <CardListen url={soundUrl} disabled={recording} />}
         </div>
         <button
@@ -591,14 +610,10 @@ function Sent({
   state,
   token,
   cards,
-  student,
-  page,
 }: {
   state: AudioState;
   token: string;
   cards: Card[];
-  student: string;
-  page: number;
 }) {
   const t = useT();
   const { locale } = useApp();
@@ -608,13 +623,10 @@ function Sent({
   const byItem = new Map(state.latest.map((r) => [r.itemId ?? "", r]));
   return (
     <>
-      <div className="nb-band nb-center nb-hw-sent" role="status" style={pillVars(accepted ? "lime" : "sky")}>
-        <Icon name={accepted ? "crown" : "check"} size={40} />
-        <b>{t("homework.for", { name: student })}</b>
-        <span>{t("homework.title", { page })}</span>
-        <b>{accepted ? t("record.accepted") : t("record.waitingTeacher")}</b>
-        {accepted && state.teacherNote && <p className="nb-m0 nb-hw-note">{state.teacherNote}</p>}
-      </div>
+      <HomeworkArrived
+        title={accepted ? t("record.accepted") : t("homework.arrived")}
+        text={accepted ? state.teacherNote : t("record.waitingTeacher")}
+      />
       <section className="nb-card nb-hw-list" aria-label={t("record.yours")}>
         <h2 className="nb-h3 nb-m0">{t("record.yours")}</h2>
         {state.mode === "page" ? (

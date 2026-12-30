@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { TimeSteppers } from "@/components/app/class-timer";
-import { Select, Stepper, Switch } from "@/components/book/controls";
+import { Seg, Select, Stepper, Switch } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { PLAYABLE } from "@/modules/games/screens";
 import { clock, TIMER_MAX, TIMER_PRESETS } from "@/modules/teach/timer";
@@ -33,9 +33,25 @@ export const GROUP_ORDER = [
   "teach",
   "timer",
   "site",
+  "season",
   "guests",
   "issues",
 ];
+
+/** Up to this many choices stand side by side; more fold into a dropdown. */
+const FEW = 3;
+
+/** The icon of each settings group, on its heading. */
+export const GROUP_ICON: Record<string, string> = {
+  lesson: "book",
+  display: "highlighter",
+  sound: "sound",
+  games: "cards",
+  gamification: "star",
+  lock: "lock",
+  teach: "tools",
+  timer: "timer",
+};
 
 /** Settings split into their groups, in GROUP_ORDER (a group not listed there comes last). */
 export function byGroup<T extends { group: string }>(settings: T[]) {
@@ -56,9 +72,12 @@ export function SettingControl({
   lockedTools = [],
   nested,
   onSaved,
+  onTyped,
 }: {
   setting: SettingView;
   endpoint: string;
+  /** Told a text setting's words as they are typed, for a preview. */
+  onTyped?: (text: string) => void;
   /** Told the value once the server took it (switches, steppers and dropdowns). */
   onSaved?: (value: unknown) => void;
   /** Inside a group that has its own heading (h3), so a list's heading is an h4. */
@@ -70,12 +89,20 @@ export function SettingControl({
   if (setting.key === TIMER_PRESETS) return <TimerPresets setting={setting} endpoint={endpoint} />;
   if (setting.key === TEACH_HIDDEN) return <HiddenTools setting={setting} endpoint={endpoint} locked={lockedTools} />;
   if (setting.key === LOCKED_KEY) return <LockedSettings setting={setting} endpoint={endpoint} />;
-  if (setting.type === "string") return <TextSetting setting={setting} endpoint={endpoint} />;
+  if (setting.type === "string") return <TextSetting setting={setting} endpoint={endpoint} onTyped={onTyped} />;
   return <ValueControl setting={setting} endpoint={endpoint} onSaved={onSaved} />;
 }
 
 /** A short text (the site's announcement): typed, then saved with its own button so nothing goes out half written. */
-function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: string }) {
+function TextSetting({
+  setting,
+  endpoint,
+  onTyped,
+}: {
+  setting: SettingView;
+  endpoint: string;
+  onTyped?: (text: string) => void;
+}) {
   const t = useT();
   const id = useId();
   const [text, setText] = useState(typeof setting.value === "string" ? setting.value : "");
@@ -91,6 +118,7 @@ function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: st
     if (r?.ok) {
       setSaved(value);
       setText(value);
+      onTyped?.(value);
       setStatus({ ok: true, msg: t(value ? "setting.textSaved" : "setting.textCleared") });
     } else
       setStatus({
@@ -107,10 +135,14 @@ function TextSetting({ setting, endpoint }: { setting: SettingView; endpoint: st
       <textarea
         id={id}
         className="nb-input"
-        rows={3}
+        // A greeting is a few words; an announcement may be a paragraph.
+        rows={setting.group === "season" ? 1 : 3}
         maxLength={TEXT_MAX}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          onTyped?.(e.target.value);
+        }}
       />
       <div className="nb-row nb-row-btns">
         <button
@@ -245,6 +277,14 @@ function ValueControl({
         format={t.num}
         lessLabel={t("stepper.less")}
         moreLabel={t("stepper.more")}
+        onChange={save}
+      />
+    ) : setting.type === "enum" && (setting.options?.length ?? 0) <= FEW ? (
+      <Seg
+        label={label}
+        showLabel
+        value={String(value)}
+        options={(setting.options ?? []).map((o) => ({ value: o, label: t(`option.${o}`) }))}
         onChange={save}
       />
     ) : setting.type === "enum" ? (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useMe } from "@/components/app/account";
 import { useT } from "@/components/app/app-data";
+import { useStaffViewer } from "@/components/staff/reader-chip";
 import { NoteBox } from "@/components/staff/note-box";
 import { active, type CardRead, type LocalProfile } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
@@ -60,17 +61,13 @@ export function useClassReader(): {
   return null;
 }
 
-/** Said above the lesson while a teacher reads with a student: whose record it goes to. */
-export function ClassReadingBanner({ room, name, own }: { room: Room; name: string; own: boolean }) {
-  const t = useT();
-  return (
-    <div className="nb-card nb-class-reading" role="note">
-      <p className="nb-m0">
-        <b>{own ? t("classReading.withOwn", { name }) : t("classReading.with", { name, class: room.className })}</b>{" "}
-        {t("classReading.saved")}
-      </p>
-    </div>
-  );
+/**
+ * A learner reading alone: no teacher is looking and no class student is picked, so no one judges the read. Their
+ * cards show "I read it" (SoloGrade) in place of right and wrong.
+ */
+export function useSoloReader() {
+  const staff = useStaffViewer();
+  return !useClassReader() && !staff;
 }
 
 /**
@@ -175,7 +172,7 @@ export const forgetClassStudents = () => {
 export function useClassStudents(): ClassStudent[] {
   const viewer = useMe().me?.viewer;
   // Without classes, the teacher's readers are on the device already, as readers of their own.
-  const staff = viewer?.staff === true && !viewer.ownGroup;
+  const staff = viewer?.teaches === true && !viewer.ownGroup;
   const [list, setList] = useState<ClassStudent[]>([]);
   useEffect(() => {
     if (!staff) return;

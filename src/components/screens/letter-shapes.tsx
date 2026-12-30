@@ -3,7 +3,13 @@
 import { useToolUse } from "@/components/app/usage";
 import Link from "@/components/app/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
@@ -12,21 +18,26 @@ import { useGames } from "@/components/app/games";
 import { useDir, useShortcuts } from "@/components/app/keys";
 import { useScoring, useSetting, useSound } from "@/components/app/sound";
 import { Celebrate } from "@/components/book/celebrate";
-import { Dropdown, Seg } from "@/components/book/controls";
-import { Icon } from "@/components/book/icon";
-import { Num, Tag } from "@/components/book/parts";
+import { Seg } from "@/components/book/controls";
+import { Icon, ON_YELLOW } from "@/components/book/icon";
+import { Num, PageHead, Tag } from "@/components/book/parts";
 import { pillVars } from "@/components/book/word";
 import { PLAYABLE } from "@/modules/games/screens";
 import { ariaKeys } from "@/modules/keyboard/keys";
 import { addEffort, earnedBadges } from "@/modules/progress/local";
 import { updateProfile, useDevice } from "@/modules/progress/store";
-import { pointsFor, summarize, type ScoredAttempt } from "@/modules/scoring/engine";
+import {
+  pointsFor,
+  summarize,
+  type ScoredAttempt,
+} from "@/modules/scoring/engine";
 import {
   POSITIONS,
   type Question,
   type Step,
   breakQuizzes,
   joined,
+  wordRuns,
   joining,
   shapeLetter,
   shapes,
@@ -36,7 +47,7 @@ import {
 
 import { KindTag } from "./card-kind";
 import { BREAKS, randomKind } from "./card-session";
-import { LeaveDialog, StageBar, useLeaveGuard, useStageFocus } from "./stage";
+import { LeaveDialog, useLeaveGuard } from "./stage";
 
 const STEPS = stepsOf(shapes.letters, shapes.groupSize);
 const QUIZZES = STEPS.filter((s) => s.kind === "quiz").length;
@@ -55,18 +66,24 @@ const readSeed = () => (seedNow ||= browserDraw());
 const keysFree = (e: KeyboardEvent) => {
   if (e.repeat) return false;
   const at = document.activeElement;
-  if (document.querySelector("[role=menu], [role=listbox], .nb-shapes-break")) return false;
+  if (document.querySelector("[role=menu], [role=listbox], .nb-shapes-break"))
+    return false;
   return !at || at === document.body || Boolean(at.closest("main"));
 };
 
 /** Marks the history entry a half-done quiz adds. */
-const isHeld = () => Boolean((window.history.state as { nbHeld?: unknown } | null)?.nbHeld);
+const isHeld = () =>
+  Boolean((window.history.state as { nbHeld?: unknown } | null)?.nbHeld);
 
 /**
  * The browser's (or phone's) back asks too while a quiz is half done: the quiz adds one history entry of the same
  * screen, so back lands here instead of on the page's menu. Once the quiz is over, that entry is passed over.
  */
-function useBackGuard(busy: boolean, ask: (leave: () => void) => void, toMenu: () => void) {
+function useBackGuard(
+  busy: boolean,
+  ask: (leave: () => void) => void,
+  toMenu: () => void,
+) {
   const held = useRef(false);
   const off = useRef(false);
   const hold = () => {
@@ -106,7 +123,10 @@ function useBackGuard(busy: boolean, ask: (leave: () => void) => void, toMenu: (
 function useShapeName() {
   const t = useT();
   return (shape: string) =>
-    t("shapes.name", { letter: shapeLetter(shape), joining: t(`shapes.join.${joining(shape)}`) });
+    t("shapes.name", {
+      letter: shapeLetter(shape),
+      joining: t(`shapes.join.${joining(shape)}`),
+    });
 }
 
 /**
@@ -127,8 +147,9 @@ export function LetterShapes({ page }: { page: number }) {
   const [quiz, setQuiz] = useState<"fresh" | "half" | "done">("fresh");
   const step = STEPS[at];
   const head = useRef<HTMLHeadingElement>(null);
-  useStageFocus();
-  const { leaving, guard, guardLink, stay, leave } = useLeaveGuard(quiz === "half");
+  const { leaving, guard, guardLink, stay, leave } = useLeaveGuard(
+    quiz === "half",
+  );
   const go = (n: number) => {
     const to = Math.min(Math.max(n, 0), STEPS.length - 1);
     if (to === at) return;
@@ -146,16 +167,23 @@ export function LetterShapes({ page }: { page: number }) {
   const menuHref = t.href(`/cards/${page}`);
   useBackGuard(quiz === "half", guard, () => router.push(menuHref));
   const last = at === STEPS.length - 1;
+  // The next quiz after a letter: «إلى الاختبار» goes straight to it.
+  const quizAhead =
+    step.kind === "letter"
+      ? STEPS.findIndex((x, n) => n > at && x.kind === "quiz")
+      : -1;
   // While a quiz is on, its own big button is the way on: the bar's Next steps back.
   const quiet = step.kind === "quiz" && quiz !== "done";
-  const nextClass = `nb-btn nb-w-auto ${quiet ? "nb-btn-soft" : "nb-btn-ok"}`;
+  const nextClass = `nb-btn nb-w-auto ${!quiet && STEPS[at + 1]?.kind === "quiz" ? "nb-btn-yellow" : "nb-btn-soft"}`;
   // An icon on a light button needs its own colour to show.
-  const nextTone = quiet ? "lavender" : undefined;
+  const nextTone = "lavender";
 
   useShortcuts(
     {
       // In an unfinished quiz, forward belongs to the quiz itself (the next question, once answered).
-      ...((step.kind === "letter" || quiz === "done") && { "book.next": () => go(at + 1) }),
+      ...((step.kind === "letter" || quiz === "done") && {
+        "book.next": () => go(at + 1),
+      }),
       "book.prev": () => go(at - 1),
       "book.first": () => go(0),
       "book.last": () => go(STEPS.length - 1),
@@ -172,112 +200,204 @@ export function LetterShapes({ page }: { page: number }) {
     shown.current = at;
     head.current?.focus();
   }, [at]);
+  // The step shown stays in sight in the strip, however far along it is.
+  useEffect(() => {
+    document.querySelector(".nb-shapes-step[aria-current]")?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "smooth",
+    });
+  }, [at]);
 
   return (
-    <main className="nb-page nb-lesson nb-focus nb-cards-lesson nb-shapes">
-      {/* The lesson's stage: back to the page's menu, the steps in the bar's menu, and where the reader is. */}
-      <StageBar
-        back={{ label: t("cards.backToMenu"), href: menuHref }}
-        guardLink={guardLink}
-        menu={
-          <Dropdown
-            label={t("shapes.jump")}
-            className="nb-cards-card-menu"
-            trigger={<b>{label(step)}</b>}
-            groups={[
-              {
-                items: STEPS.map((s, n) => ({
-                  key: String(n),
-                  label: label(s),
-                  icon: <Icon name={s.kind === "quiz" ? "flag" : "text"} size={20} />,
-                  current: n === at,
-                  onSelect: () => go(n),
-                })),
-              },
-            ]}
-          />
-        }
-        progress={{
-          value: (at + 1) / STEPS.length,
-          label: t("shapes.stepOf", { n: t.num(at + 1), total: t.num(STEPS.length) }),
+    <main className="nb-page nb-shapes">
+      <PageHead
+        bare
+        title={t("shapes.pageTitle", { page: t.num(page) })}
+        intro={t("shapes.hint")}
+        back={{
+          href: menuHref,
+          label: t("cards.backToMenu"),
+          onClick: guardLink(menuHref),
         }}
       />
-      <h1 className="nb-sr-only">{t("shapes.title")}</h1>
 
-      {step.kind === "letter" ? (
-        <section className="nb-shapes-letter nb-anim-rise" key={at} aria-labelledby="nb-shapes-head">
-          <h2 id="nb-shapes-head" ref={head} tabIndex={-1} className="nb-sr-only">
-            {label(step)}
-          </h2>
-          <div className="nb-shapes-cols" dir="rtl">
-            {POSITIONS.map((p) => {
-              const d = step.letter[p];
-              return (
-                <article key={p} className="nb-card nb-shapes-col" style={pillVars(PALETTE[p])}>
-                  <Tag palette={PALETTE[p]}>{t(`shapes.${p}`)}</Tag>
-                  <p
-                    className="nb-shapes-big"
-                    lang="ar"
-                    aria-hidden="true"
-                    data-many={d.shapes.length > 3 || undefined}
+      {/* Every letter and quiz of the activity, the one shown filled: a step is one tap away. */}
+      <nav
+        className="nb-shapes-steps nb-anim-rise"
+        aria-labelledby="nb-shapes-steps"
+      >
+        <p className="nb-shapes-steps-label nb-m0" id="nb-shapes-steps">
+          {t("shapes.jump")}
+        </p>
+        <ul className="nb-plain nb-shapes-steps-list">
+          {STEPS.map((s, n) => (
+            <li key={n}>
+              <button
+                type="button"
+                className="nb-shapes-step nb-tr-press"
+                aria-current={n === at ? "step" : undefined}
+                aria-label={s.kind === "letter" ? label(s) : undefined}
+                data-quiz={s.kind === "quiz" || undefined}
+                onClick={() => go(n)}
+              >
+                {s.kind === "quiz" ? (
+                  <>
+                    <Icon
+                      name="star"
+                      size={18}
+                      colours={{ fill: "color.surface", line: "color.ink" }}
+                    />{" "}
+                    {label(s)}
+                  </>
+                ) : (
+                  <span lang="ar">{s.letter.letter}</span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section className="nb-card nb-shapes-main">
+        {step.kind === "letter" ? (
+          <div className="nb-shapes-letter nb-anim-rise" key={at}>
+            <div className="nb-shapes-headrow">
+              <span className="nb-shapes-tile" lang="ar" aria-hidden="true">
+                {step.letter.letter}
+              </span>
+              <div className="nb-shapes-headtext">
+                <h2
+                  id="nb-shapes-head"
+                  ref={head}
+                  tabIndex={-1}
+                  className="nb-h2 nb-m0"
+                >
+                  {label(step)}
+                </h2>
+                <p className="nb-muted nb-m0" aria-hidden="true">
+                  {t("shapes.shapesOf", {
+                    list: [
+                      ...new Set(
+                        POSITIONS.flatMap((p) => step.letter[p].shapes),
+                      ),
+                    ].join("  "),
+                  })}
+                </p>
+              </div>
+            </div>
+            <div className="nb-shapes-cols" dir="rtl">
+              {POSITIONS.map((p, i) => {
+                const d = step.letter[p];
+                return (
+                  <article
+                    key={p}
+                    className="nb-shapes-col nb-anim-rise"
+                    style={{
+                      ...pillVars(PALETTE[p]),
+                      animationDelay: `${80 + i * 90}ms`,
+                    }}
                   >
-                    {d.shapes.join("  ")}
-                  </p>
-                  <span className="nb-sr-only" lang={locale.code}>
-                    {t("shapes.shapesOf", { list: d.shapes.map(nameOf).join(t("a11y.sep")) })}
-                  </span>
-                  <hr className="nb-shapes-line" />
-                  <p className="nb-shapes-word" lang="ar">
-                    {joined(d.word)[0]}
-                    <mark className="nb-shapes-mark">{d.word[1]}</mark>
-                    {joined(d.word)[2]}
-                  </p>
-                </article>
-              );
-            })}
+                    <h3 className="nb-shapes-pos nb-m0">{t(`shapes.${p}`)}</h3>
+                    <p
+                      className="nb-shapes-big"
+                      lang="ar"
+                      aria-hidden="true"
+                      data-many={d.shapes.length > 3 || undefined}
+                    >
+                      {d.shapes.join("  ")}
+                    </p>
+                    <span className="nb-sr-only" lang={locale.code}>
+                      {t("shapes.shapesOf", {
+                        list: d.shapes.map(nameOf).join(t("a11y.sep")),
+                      })}
+                    </span>
+                    <p className="nb-shapes-word" lang="ar">
+                      {wordRuns(d.word)[0]}
+                      <mark className="nb-shapes-mark">
+                        {wordRuns(d.word)[1]}
+                      </mark>
+                      {wordRuns(d.word)[2]}
+                    </p>
+                    <p className="nb-shapes-join nb-m0" aria-hidden="true">
+                      {d.shapes.map(nameOf).join(" · ")}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </section>
-      ) : (
-        <Quiz
-          key={at}
-          step={step}
-          headRef={head}
-          title={label(step)}
-          page={page}
-          paused={leaving}
-          onHalf={() => setQuiz("half")}
-          onDone={() => setQuiz("done")}
-        />
-      )}
-
-      {/* The one way through the activity, in the same place on every step. */}
-      <nav className="nb-shapes-bar" aria-label={t("shapes.nav")}>
-        <button
-          type="button"
-          className="nb-btn nb-btn-soft nb-w-auto"
-          disabled={at === 0}
-          aria-keyshortcuts={ariaKeys("book.prev", dir)}
-          onClick={() => go(at - 1)}
-        >
-          <Icon name="back" size={20} tone={at === 0 ? "gray" : "lavender"} /> {t("shapes.prev")}
-        </button>
-        <span className="nb-muted">{t("shapes.stepOf", { n: t.num(at + 1), total: t.num(STEPS.length) })}</span>
-        {last ? (
-          <Link href={menuHref} className={nextClass} onClick={guardLink(menuHref)}>
-            {t("lesson.pageTag", { page: t.num(page) })} <Icon name="forward" size={20} tone={nextTone} />
-          </Link>
         ) : (
+          <Quiz
+            key={at}
+            step={step}
+            headRef={head}
+            title={label(step)}
+            page={page}
+            paused={leaving}
+            onHalf={() => setQuiz("half")}
+            onDone={() => setQuiz("done")}
+          />
+        )}
+
+        {/* The one way through the activity, in the same place on every step. */}
+        <nav className="nb-shapes-bar" aria-label={t("shapes.nav")}>
           <button
             type="button"
-            className={nextClass}
-            aria-keyshortcuts={ariaKeys("book.next", dir)}
-            onClick={() => go(at + 1)}
+            className="nb-btn nb-btn-soft nb-w-auto"
+            disabled={at === 0}
+            aria-keyshortcuts={ariaKeys("book.prev", dir)}
+            onClick={() => go(at - 1)}
           >
-            {STEPS[at + 1].kind === "quiz" ? t("shapes.toQuiz") : t("shapes.next")}{" "}
-            <Icon name="forward" size={20} tone={nextTone} />
+            <Icon name="back" size={20} tone={at === 0 ? "gray" : "lavender"} />{" "}
+            {t("shapes.prev")}
           </button>
-        )}
-      </nav>
+          <span className="nb-shapes-count">
+            {t("shapes.stepOf", {
+              n: t.num(at + 1),
+              total: t.num(STEPS.length),
+            })}
+          </span>
+          <span className="nb-shapes-bar-end">
+            {last ? (
+              <Link
+                href={menuHref}
+                className={nextClass}
+                onClick={guardLink(menuHref)}
+              >
+                {t("lesson.pageTag", { page: t.num(page) })}{" "}
+                <Icon name="forward" size={20} tone={nextTone} />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={nextClass}
+                aria-keyshortcuts={ariaKeys("book.next", dir)}
+                onClick={() => go(at + 1)}
+              >
+                {STEPS[at + 1].kind === "quiz"
+                  ? t("shapes.toQuiz")
+                  : t("shapes.next")}{" "}
+                <Icon name="forward" size={20} tone={nextTone} />
+              </button>
+            )}
+            {quizAhead > at + 1 && (
+              <button
+                type="button"
+                className="nb-btn nb-btn-yellow nb-w-auto"
+                onClick={() => go(quizAhead)}
+              >
+                <Icon
+                  name="star"
+                  size={20}
+                  colours={ON_YELLOW}
+                />{" "}
+                {t("shapes.toQuiz")}
+              </button>
+            )}
+          </span>
+        </nav>
+      </section>
 
       {leaving && (
         <LeaveDialog
@@ -332,11 +452,20 @@ function Quiz({
 
   const [qi, setQi] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [done, setDone] = useState<{ score: number; stars: number; correct: number } | null>(null);
+  const [done, setDone] = useState<{
+    score: number;
+    stars: number;
+    correct: number;
+  } | null>(null);
   const [playing, setPlaying] = useState(false);
-  const breakGames = games.filter((g) => g.kind === "break" && PLAYABLE.has(g.key) && BREAKS[g.key]);
+  const breakGames = games.filter(
+    (g) => g.kind === "break" && PLAYABLE.has(g.key) && BREAKS[g.key],
+  );
   const [breakGame, setBreakGame] = useState<string | null>(null);
-  const breakHere = breaksOn && breakGames.length > 0 && breakQuizzes(QUIZZES, positions).has(step.group);
+  const breakHere =
+    breaksOn &&
+    breakGames.length > 0 &&
+    breakQuizzes(QUIZZES, positions).has(step.group);
 
   const q: Question = step.questions[qi];
   const drawn = seed === null ? "normal" : randomKind(seed + step.group, qi);
@@ -347,7 +476,8 @@ function Quiz({
   const nextRef = useRef<HTMLButtonElement>(null);
   const answered = Boolean(answer);
   useEffect(() => {
-    if (answered) nextRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (answered)
+      nextRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [answered, qi]);
 
   // Speed questions count down in tenths of a second; a right answer after the time still scores, at the late rate.
@@ -386,7 +516,9 @@ function Quiz({
     const full = joined(q.word).join("");
     const name = nameOf(q.answer);
     announce(
-      right ? `${t("shapes.right")} ${name}${t("a11y.sep")}${full}` : t("shapes.wrong", { answer: name, word: full }),
+      right
+        ? `${t("shapes.right")} ${name}${t("a11y.sep")}${full}`
+        : t("shapes.wrong", { answer: name, word: full }),
     );
   };
 
@@ -407,11 +539,23 @@ function Quiz({
     );
     const me = ensureProfile(device, catalog, t("profile.defaultName"));
     updateProfile(me.id, (p) => {
-      const next = addEffort({ ...p, gamePoints: p.gamePoints + summary.score }, { words: answers.length });
-      return { ...next, badges: [...new Set([...p.badges, ...earnedBadges(next, catalog.badges)])] };
+      const next = addEffort(
+        { ...p, gamePoints: p.gamePoints + summary.score },
+        { words: answers.length },
+      );
+      return {
+        ...next,
+        badges: [
+          ...new Set([...p.badges, ...earnedBadges(next, catalog.badges)]),
+        ],
+      };
     });
     play("finish");
-    setDone({ score: summary.score, stars: summary.stars, correct: summary.correct });
+    setDone({
+      score: summary.score,
+      stars: summary.stars,
+      correct: summary.correct,
+    });
     onDone();
     announce(
       t("result.say", {
@@ -423,7 +567,10 @@ function Quiz({
     );
   };
 
-  useShortcuts(answered && !done ? { "book.next": nextQuestion } : {}, keysFree);
+  useShortcuts(
+    answered && !done ? { "book.next": nextQuestion } : {},
+    keysFree,
+  );
 
   // A new question, and the result, take the focus to their heading: the button pressed is gone by then.
   const shown = useRef({ qi, done });
@@ -437,20 +584,38 @@ function Quiz({
     if (playing) breakRef.current?.focus();
   }, [playing]);
 
-  const score = answers.reduce((n, a) => Math.max(rules?.floor ?? 0, n + a.points), 0);
+  const score = answers.reduce(
+    (n, a) => Math.max(rules?.floor ?? 0, n + a.points),
+    0,
+  );
 
   if (done) {
-    const meta = breakGames.find((g) => g.key === (breakGame ?? breakGames[0]?.key));
+    const meta = breakGames.find(
+      (g) => g.key === (breakGame ?? breakGames[0]?.key),
+    );
     const Break = BREAKS[breakGame ?? breakGames[0]?.key ?? ""];
     return (
-      <section className="nb-card nb-shapes-done nb-anim-pop" aria-labelledby="nb-shapes-head" style={pillVars("lime")}>
+      <section
+        className="nb-card nb-shapes-done nb-anim-pop"
+        aria-labelledby="nb-shapes-head"
+        style={pillVars("lime")}
+      >
         {celebrate && <Celebrate burst={step.group + 2000} big />}
         <h2 id="nb-shapes-head" ref={headRef} tabIndex={-1} className="nb-h1">
           {t("shapes.done", { n: t.num(step.group + 1) })}
         </h2>
-        <span className="nb-break-stars" role="img" aria-label={t("result.stars", { n: t.num(done.stars) })}>
+        <span
+          className="nb-break-stars"
+          role="img"
+          aria-label={t("result.stars", { n: t.num(done.stars) })}
+        >
           {Array.from({ length: 3 }, (_, k) => (
-            <Icon key={k} name="star" size={36} tone={k < done.stars ? undefined : "gray"} />
+            <Icon
+              key={k}
+              name="star"
+              size={36}
+              tone={k < done.stars ? undefined : "gray"}
+            />
           ))}
         </span>
         <p className="nb-shapes-sum">
@@ -458,7 +623,10 @@ function Quiz({
             +{t.num(done.score)} {t("result.points")}
           </Tag>
           <Tag palette="sky">
-            {t("shapes.rightOf", { n: t.num(done.correct), total: t.num(step.questions.length) })}
+            {t("shapes.rightOf", {
+              n: t.num(done.correct),
+              total: t.num(step.questions.length),
+            })}
           </Tag>
         </p>
         {playing && Break ? (
@@ -480,8 +648,13 @@ function Quiz({
         ) : null}
         {breakHere && !playing && (
           <div className="nb-row nb-center">
-            <button type="button" className="nb-btn nb-btn-soft nb-btn-big" onClick={() => setPlaying(true)}>
-              <Icon name={meta?.iconKey ?? "grid-3"} size={24} /> {t("result.break")}
+            <button
+              type="button"
+              className="nb-btn nb-btn-soft nb-btn-big"
+              onClick={() => setPlaying(true)}
+            >
+              <Icon name={meta?.iconKey ?? "grid-3"} size={24} />{" "}
+              {t("result.break")}
             </button>
           </div>
         )}
@@ -490,10 +663,17 @@ function Quiz({
   }
 
   return (
-    <section className="nb-card nb-shapes-quiz nb-anim-rise" aria-labelledby="nb-shapes-head" data-kind={kind}>
+    <section
+      className="nb-card nb-shapes-quiz nb-anim-rise"
+      aria-labelledby="nb-shapes-head"
+      data-kind={kind}
+    >
       <div className="nb-bigcard-head">
         <span className="nb-bigcard-count">
-          {t("shapes.progress", { n: t.num(qi + 1), total: t.num(step.questions.length) })}
+          {t("shapes.progress", {
+            n: t.num(qi + 1),
+            total: t.num(step.questions.length),
+          })}
         </span>
         <Tag palette="yellow">
           <Icon name="star" size={18} /> <Num n={score} />
@@ -505,18 +685,28 @@ function Quiz({
           </KindTag>
         </span>
       </div>
-      <h2 id="nb-shapes-head" ref={headRef} tabIndex={-1} className="nb-h2 nb-shapes-ask">
+      <h2
+        id="nb-shapes-head"
+        ref={headRef}
+        tabIndex={-1}
+        className="nb-h2 nb-shapes-ask"
+      >
         <span className="nb-sr-only">
-          {title}. {t("shapes.progress", { n: t.num(qi + 1), total: t.num(step.questions.length) })}.{" "}
+          {title}.{" "}
+          {t("shapes.progress", {
+            n: t.num(qi + 1),
+            total: t.num(step.questions.length),
+          })}
+          .{" "}
         </span>
         {t("shapes.choose")}
       </h2>
       <p className="nb-shapes-blank" dir="rtl" lang="ar" key={qi}>
         {answer?.right ? (
           <>
-            {joined(q.word)[0]}
-            <mark className="nb-shapes-mark">{q.word[1]}</mark>
-            {joined(q.word)[2]}
+            {wordRuns(q.word)[0]}
+            <mark className="nb-shapes-mark">{wordRuns(q.word)[1]}</mark>
+            {wordRuns(q.word)[2]}
           </>
         ) : (
           <>
@@ -528,9 +718,20 @@ function Quiz({
           </>
         )}
       </p>
-      <div className="nb-shapes-options" role="group" aria-label={t("shapes.choose")} dir="rtl">
+      <div
+        className="nb-shapes-options"
+        role="group"
+        aria-label={t("shapes.choose")}
+        dir="rtl"
+      >
         {q.options.map((o) => {
-          const state = answer ? (o === q.answer ? "right" : o === answer.picked ? "wrong" : undefined) : undefined;
+          const state = answer
+            ? o === q.answer
+              ? "right"
+              : o === answer.picked
+                ? "wrong"
+                : undefined
+            : undefined;
           const name = nameOf(o);
           return (
             <button
@@ -554,13 +755,17 @@ function Quiz({
           );
         })}
       </div>
-      {celebrate && answer?.right && <Celebrate burst={qi + 1 + step.group * 100} />}
+      {celebrate && answer?.right && (
+        <Celebrate burst={qi + 1 + step.group * 100} />
+      )}
       <p className="nb-shapes-feedback" aria-hidden="true">
         {answer &&
           (answer.right
             ? `${t("shapes.right")} ${answer.points > 0 ? `+${t.num(answer.points)}` : ""}`
             : t("shapes.wrongShort", { answer: q.answer }))}
-        {answer?.late && answer.right && ` · ${t("cards.lateNote", { n: worth?.lateCorrect ?? worth?.correct ?? 0 })}`}
+        {answer?.late &&
+          answer.right &&
+          ` · ${t("cards.lateNote", { n: worth?.lateCorrect ?? worth?.correct ?? 0 })}`}
       </p>
       {answer && (
         <div className="nb-row nb-center">
@@ -571,7 +776,9 @@ function Quiz({
             aria-keyshortcuts={ariaKeys("book.next", dir)}
             onClick={nextQuestion}
           >
-            {qi + 1 < step.questions.length ? t("shapes.nextQuestion") : t("shapes.finish")}{" "}
+            {qi + 1 < step.questions.length
+              ? t("shapes.nextQuestion")
+              : t("shapes.finish")}{" "}
             <Icon name="forward" size={22} />
           </button>
         </div>

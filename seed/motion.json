@@ -426,6 +426,255 @@
         "0%": "background-position:100% 0",
         "100%": "background-position:-100% 0"
       }
+    },
+    {
+      "key": "leap",
+      "use": "A picture jumping for joy after a right answer: squash, jump, swing",
+      "duration": "motion.celebrate",
+      "easing": "easing.standard",
+      "iterations": "1",
+      "fill": "both",
+      "origin": "50% 90%",
+      "frames": {
+        "0%": "transform:none",
+        "18%": "transform:scale(1.08,.9)",
+        "38%": "transform:translateY(-10%) scale(.96,1.06)",
+        "55%": "transform:scale(1.06,.94)",
+        "70%": "transform:translateY(-5%) rotate(-4deg)",
+        "85%": "transform:rotate(3deg)",
+        "100%": "transform:none"
+      }
+    },
+    {
+      "key": "nod",
+      "use": "A picture gently shaking its head after a miss",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "origin": "50% 90%",
+      "frames": {
+        "0%": "transform:none",
+        "15%": "transform:rotate(-6deg) translateX(-2%)",
+        "30%": "transform:rotate(5deg) translateX(2%)",
+        "45%": "transform:rotate(-4deg)",
+        "60%": "transform:rotate(2deg)",
+        "75%": "transform:translateY(2%) scale(1.02,.97)",
+        "100%": "transform:none"
+      }
+    },
+    {
+      "key": "breathe",
+      "use": "A picture waiting on its card",
+      "duration": "motion.loop.long",
+      "easing": "easing.gentle",
+      "iterations": "infinite",
+      "fill": "none",
+      "origin": "50% 90%",
+      "frames": {
+        "0%": "transform:scale(1)",
+        "50%": "transform:scale(1.025,.985)",
+        "100%": "transform:scale(1)"
+      }
+    },
+    {
+      "key": "fx-star",
+      "use": "A small star opening out of the word",
+      "duration": "motion.celebrate",
+      "easing": "easing.standard",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate(0,0) scale(0) rotate(0);opacity:1",
+        "55%": "transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(160deg);opacity:1",
+        "80%": "transform:translate(var(--dx),var(--dy)) scale(1) rotate(200deg);opacity:1",
+        "100%": "transform:translate(var(--dx),var(--dy)) scale(0) rotate(260deg);opacity:0"
+      }
+    },
+    {
+      "key": "fx-ring",
+      "use": "A ring or a calm wave widening",
+      "duration": "motion.celebrate",
+      "easing": "easing.out",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:scale(.2);opacity:1",
+        "70%": "transform:scale(1.05);opacity:.8",
+        "100%": "transform:scale(1.15);opacity:0"
+      }
+    },
+    {
+      "key": "fx-rise",
+      "use": "A balloon or a bubble going up",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate(0,0);opacity:0",
+        "12%": "transform:translate(0,-30px);opacity:1",
+        "50%": "transform:translate(var(--dx),-130px);opacity:1",
+        "100%": "transform:translate(calc(var(--dx) * -1),-260px);opacity:0"
+      }
+    },
+    {
+      "key": "fx-ray",
+      "use": "A strong ray from the middle",
+      "duration": "motion.celebrate",
+      "easing": "easing.standard",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:rotate(var(--rot)) translateY(-20px) scaleY(.2);opacity:1",
+        "45%": "transform:rotate(var(--rot)) translateY(-78px) scaleY(1);opacity:1",
+        "100%": "transform:rotate(var(--rot)) translateY(-104px) scaleY(0);opacity:0"
+      }
+    },
+    {
+      "key": "fx-halo",
+      "use": "A soft light opening behind a word of the Quran",
+      "duration": "motion.celebrate",
+      "easing": "easing.out",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:scale(.4);opacity:0",
+        "50%": "transform:scale(1.08);opacity:1",
+        "100%": "transform:scale(1.2);opacity:0"
+      }
+    },
+    {
+      "key": "fx-sweep",
+      "use": "A band of light crossing the card once",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translateX(-160%) rotate(18deg)",
+        "100%": "transform:translateX(420%) rotate(18deg)"
+      }
+    },
+    {
+      "key": "fx-spark",
+      "use": "A four-pointed spark",
+      "duration": "motion.celebrate",
+      "easing": "easing.out",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:scale(0) rotate(0);opacity:1",
+        "40%": "transform:scale(1.2) rotate(45deg);opacity:1",
+        "70%": "transform:scale(.6) rotate(60deg);opacity:1",
+        "100%": "transform:scale(0) rotate(90deg);opacity:0"
+      }
+    },
+    {
+      "key": "fx-fall",
+      "use": "A petal falling and swaying",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate(0,0) rotate(0);opacity:1",
+        "50%": "transform:translate(var(--dx),110px) rotate(200deg);opacity:1",
+        "100%": "transform:translate(calc(var(--dx) * -1),230px) rotate(400deg);opacity:0"
+      }
+    },
+    {
+      "key": "fx-trail",
+      "use": "A star flying past behind a plane",
+      "duration": "motion.celebrate",
+      "easing": "easing.out",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate(0,0) scale(.5);opacity:1",
+        "100%": "transform:translate(290px,var(--dy)) scale(1.1) rotate(180deg);opacity:0"
+      }
+    },
+    {
+      "key": "fx-cloud",
+      "use": "The small cloud of \"try again\"",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate(30px,-20px) scale(.6);opacity:0",
+        "20%": "transform:none;opacity:1",
+        "75%": "transform:none;opacity:1",
+        "100%": "transform:translate(40px,-10px) scale(.8);opacity:0"
+      }
+    },
+    {
+      "key": "fx-drop",
+      "use": "One drop from the cloud",
+      "duration": "motion.celebrate",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:scale(0);opacity:1",
+        "25%": "transform:scale(0);opacity:1",
+        "35%": "transform:translateY(4px) scale(1);opacity:1",
+        "90%": "transform:translateY(70px) scale(1);opacity:1",
+        "100%": "transform:translateY(78px) scale(1.4,.3);opacity:0"
+      }
+    },
+    {
+      "key": "ribbon",
+      "use": "A coloured ribbon falling over the whole screen at a big moment",
+      "duration": "motion.shower",
+      "easing": "easing.gentle",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translate3d(0,-10vh,0) rotateX(0) rotateZ(0);opacity:1",
+        "25%": "transform:translate3d(calc(var(--dx) * -.5),28vh,0) rotateX(180deg) rotateZ(calc(var(--rot) * .3));opacity:1",
+        "60%": "transform:translate3d(var(--dx),68vh,0) rotateX(400deg) rotateZ(calc(var(--rot) * .7));opacity:1",
+        "100%": "transform:translate3d(calc(var(--dx) * .4),112vh,0) rotateX(640deg) rotateZ(var(--rot));opacity:.2"
+      }
+    },
+    {
+      "key": "rays",
+      "use": "The rays turning slowly behind a medal",
+      "duration": "motion.loop.slow",
+      "easing": "easing.linear",
+      "iterations": "infinite",
+      "fill": "none",
+      "frames": {
+        "0%": "transform:rotate(0)",
+        "100%": "transform:rotate(360deg)"
+      }
+    },
+    {
+      "key": "swing",
+      "use": "A Ramadan lantern swaying on its string",
+      "duration": "motion.loop.long",
+      "easing": "easing.gentle",
+      "iterations": "infinite",
+      "fill": "none",
+      "frames": {
+        "0%": "transform:rotate(-5deg)",
+        "50%": "transform:rotate(5deg)",
+        "100%": "transform:rotate(-5deg)"
+      }
+    },
+    {
+      "key": "flutter",
+      "use": "A flag of the Eid bunting moving in the air",
+      "duration": "motion.loop",
+      "easing": "easing.gentle",
+      "iterations": "infinite",
+      "fill": "none",
+      "frames": {
+        "0%": "transform:rotate(-6deg)",
+        "50%": "transform:rotate(6deg)",
+        "100%": "transform:rotate(-6deg)"
+      }
     }
   ],
   "transitions": [

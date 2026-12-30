@@ -1,3 +1,7 @@
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+
+import Link from "@/components/app/link";
 import { useT } from "@/components/app/app-data";
 import { Icon } from "./icon";
 import { pillVars, tokenVar } from "./word";
@@ -9,7 +13,11 @@ export function Ribbon({
   ...rest
 }: { colour: string; children: React.ReactNode } & React.AriaAttributes) {
   return (
-    <span className="nb-ribbon" style={{ background: tokenVar(colour) }} {...rest}>
+    <span
+      className="nb-ribbon"
+      style={{ background: tokenVar(colour) }}
+      {...rest}
+    >
       {children}
     </span>
   );
@@ -29,7 +37,15 @@ export function Tag({
 
 /** Progress bar; value 0..1, colour from a pill palette's line. */
 /** A progress bar. `label` is required: a reader hears only "progress bar, 40%" without it. */
-export function Meter({ value, palette = "lime", label }: { value: number; palette?: string; label: string }) {
+export function Meter({
+  value,
+  palette = "lime",
+  label,
+}: {
+  value: number;
+  palette?: string;
+  label: string;
+}) {
   const pct = `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`;
   return (
     <div
@@ -63,8 +79,20 @@ export function Ring({
   const h = size / 2;
   return (
     <div className="nb-ring" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={h} cy={h} r={r} fill="none" stroke={tokenVar("color.pill.gray.fill")} strokeWidth="14" />
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+      >
+        <circle
+          cx={h}
+          cy={h}
+          r={r}
+          fill="none"
+          stroke={tokenVar("color.pill.gray.fill")}
+          strokeWidth="14"
+        />
         <circle
           className="nb-anim-draw"
           style={{ "--nb-ring-length": c } as React.CSSProperties}
@@ -89,7 +117,15 @@ export function Ring({
 }
 
 /** Mastery dots: n of total reads right in a row. */
-export function Dots({ n, total, label }: { n: number; total: number; label: string }) {
+export function Dots({
+  n,
+  total,
+  label,
+}: {
+  n: number;
+  total: number;
+  label: string;
+}) {
   return (
     <span className="nb-dots" role="img" aria-label={label}>
       {Array.from({ length: total }, (_, i) => (
@@ -105,7 +141,11 @@ export function Dots({ n, total, label }: { n: number; total: number; label: str
  */
 export function Num({ n }: { n: number }) {
   const t = useT();
-  return n === 0 ? <span className="nb-zero">{t.num(0)}</span> : <>{t.num(n)}</>;
+  return n === 0 ? (
+    <span className="nb-zero">{t.num(0)}</span>
+  ) : (
+    <>{t.num(n)}</>
+  );
 }
 
 export type KpiItem = {
@@ -115,19 +155,36 @@ export type KpiItem = {
   label: React.ReactNode;
   sub?: React.ReactNode;
 };
-const KPI_LAYOUT = { four: "nb-kpis-4", six: "nb-kpis-6", wide: "nb-effort-kpis" } as const;
+const KPI_LAYOUT = {
+  four: "nb-kpis-4",
+  six: "nb-kpis-6",
+  wide: "nb-effort-kpis",
+} as const;
+const KPI_LOOK = { tile: "", card: " nb-kpis-card", plain: " nb-kpis-plain" } as const;
 
 /**
  * Figures in coloured tiles: the icon beside, the number, what it counts and an optional line under it. Every
  * figure row on the site is drawn here. `four` keeps four in a row or two and two; `wide` gives each tile room for
- * a long number.
+ * a long number. The `card` look is a white card with the icon in a small coloured square and what it counts
+ * in its colour above the number (the session summary). The `plain` look is a big number in its colour over a thin
+ * line of it, with no icon (the teacher's dashboard).
  */
-export function Kpis({ items, layout }: { items: KpiItem[]; layout?: keyof typeof KPI_LAYOUT }) {
+export function Kpis({
+  items,
+  layout,
+  look = "tile",
+}: {
+  items: KpiItem[];
+  layout?: keyof typeof KPI_LAYOUT;
+  look?: keyof typeof KPI_LOOK;
+}) {
   return (
-    <div className={`nb-grid nb-kpis${layout ? ` ${KPI_LAYOUT[layout]}` : ""}`}>
+    <div
+      className={`nb-grid nb-kpis${layout ? ` ${KPI_LAYOUT[layout]}` : ""}${KPI_LOOK[look]}`}
+    >
       {items.map((k, i) => (
         <div key={i} className="nb-kpi" style={pillVars(k.pal)}>
-          <Icon name={k.icon} size={30} tone={k.pal} />
+          {look !== "plain" && <Icon name={k.icon} size={30} tone={k.pal} />}
           <b>{k.value}</b>
           <span>{k.label}</span>
           {k.sub != null && <span className="nb-muted nb-small">{k.sub}</span>}
@@ -152,6 +209,8 @@ export function PageHead({
   className,
   headId,
   row = "nb-spread nb-page-head-row",
+  back,
+  bare = false,
   children,
 }: {
   title: React.ReactNode;
@@ -163,6 +222,14 @@ export function PageHead({
   headId?: string;
   /** The layout of the title beside its far side, for a head whose far side is wide (a picker and a button). */
   row?: string;
+  /** A square back button before the title (a screen inside a page: its menu is one step back). */
+  back?: {
+    href: string;
+    label: string;
+    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  };
+  /** Drawn on the page itself, not in a card. */
+  bare?: boolean;
   children?: React.ReactNode;
 }) {
   const head =
@@ -175,11 +242,26 @@ export function PageHead({
         {title}
       </h2>
     );
-  const text = (
+  const words = (
     <>
       {head}
       {intro != null && <p className="nb-sub">{intro}</p>}
     </>
+  );
+  const text = back ? (
+    <div className="nb-page-head-back">
+      <Link
+        href={back.href}
+        className="nb-back-square nb-tr-press"
+        aria-label={back.label}
+        onClick={back.onClick}
+      >
+        <Icon name="back" size={22} tone="lavender" />
+      </Link>
+      <div className="nb-page-head-text">{words}</div>
+    </div>
+  ) : (
+    words
   );
   const far =
     side ??
@@ -189,7 +271,9 @@ export function PageHead({
       </span>
     ));
   return (
-    <section className={`nb-card nb-anim-rise${className ? ` ${className}` : ""}`}>
+    <section
+      className={`${bare ? "nb-page-head-bare" : "nb-card"} nb-anim-rise${className ? ` ${className}` : ""}`}
+    >
       {far ? (
         <div className={row}>
           <div className="nb-page-head-text">{text}</div>
@@ -201,6 +285,24 @@ export function PageHead({
       {children}
     </section>
   );
+}
+
+/**
+ * A sheet printed by itself, with nothing of the page around it: it prints as soon as it is drawn, and `onDone` takes
+ * it away once the print window closes. For papers made on the spot (login cards); PrintButton prints the page itself.
+ */
+export function PrintSheet({ onDone, children }: { onDone: () => void; children: React.ReactNode }) {
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  }, [onDone]);
+  useEffect(() => {
+    const end = () => done.current();
+    window.addEventListener("afterprint", end);
+    window.print();
+    return () => window.removeEventListener("afterprint", end);
+  }, []);
+  return createPortal(<div className="nb-print-sheet">{children}</div>, document.body);
 }
 
 /**
@@ -227,7 +329,13 @@ export function PrintButton({
         window.print();
       }}
     >
-      <Icon name={icon} size={22} colours={main ? { fill: "color.surface", line: "color.surface" } : undefined} />{" "}
+      <Icon
+        name={icon}
+        size={22}
+        colours={
+          main ? { fill: "color.surface", line: "color.surface" } : undefined
+        }
+      />{" "}
       {label}
     </button>
   );

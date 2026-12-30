@@ -15,7 +15,7 @@ import { pillVars } from "@/components/book/word";
 import { ariaKeys } from "@/modules/keyboard/keys";
 
 /** The teacher's stickers: an icon in its pill palette, and its spoken name. */
-const PRAISE = [
+export const PRAISE = [
   { icon: "star", palette: "yellow", key: "cards.praiseStar" },
   { icon: "heart", palette: "rose", key: "cards.praiseHeart" },
   { icon: "crown", palette: "lavender", key: "cards.praiseCrown" },

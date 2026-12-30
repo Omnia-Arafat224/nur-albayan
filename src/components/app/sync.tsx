@@ -12,6 +12,9 @@ import {
   progressKey,
 } from "@/modules/progress/local";
 import { readDevice, updateProfile, useDevice, writeDevice } from "@/modules/progress/store";
+import { useApp } from "@/components/app/app-data";
+import { addProfile } from "@/components/app/profiles";
+import { initialOf } from "@/lib/initial";
 import { opening } from "@/components/app/opening";
 import { createSentLog, sameAsAccount, sharedFor } from "@/components/app/sync-gate";
 
@@ -35,7 +38,7 @@ async function snapshot(): Promise<Snapshot | null> {
 }
 
 /**
- * A teacher's or an admin's account keeps every reader of its devices (each found by its device id); a learner's
+ * A teacher's, a parent's or an admin's account keeps every reader of its devices (each found by its device id); a learner's
  * account keeps its one reader. Asked of the visit's shared answer, so it costs no request of its own.
  */
 let keeps: Promise<boolean> | null = null;
@@ -175,7 +178,7 @@ async function keepAllReaders(state: DeviceState): Promise<void> {
 
 /** What the site knows of the person signed in, as far as linking a device profile goes. */
 export type AccountLink = {
-  viewer: { staff: boolean } | null;
+  viewer: { staff: boolean; name?: string } | null;
   student: { claimedAt: string | null } | null;
 } | null;
 
@@ -243,6 +246,20 @@ export async function readWithStudent(room: NonNullable<LocalProfile["room"]>, k
   return true;
 }
 
+/**
+ * Takes a class child off a parent's account and off this device; their record stays with their class. The shared
+ * answer is asked for afresh before the reader goes, so the sync does not bring them back.
+ */
+export async function dropLinkedReader(studentId: string): Promise<boolean> {
+  const r = await fetch(`/api/v1/me/children/${studentId}`, { method: "DELETE" }).catch(() => null);
+  if (!r?.ok || !(await keptReaders(true))) return false;
+  const latest = readDevice();
+  const profiles = latest.profiles.filter((p) => p.link?.studentId !== studentId);
+  const kept = profiles.some((p) => p.id === latest.activeId);
+  writeDevice({ ...latest, profiles, activeId: kept ? latest.activeId : (profiles[0]?.id ?? null) });
+  return true;
+}
+
 /** A new device profile made from the account's progress, for a learner signing in on a new device. */
 export async function bringToDevice(state: DeviceState): Promise<boolean> {
   const remote = await snapshot();
@@ -267,6 +284,20 @@ export function ProgressSync() {
   useEffect(() => {
     void autoLink(account, me);
   }, [account, me]);
+  // A learner who comes in with their account on a device with no reader: the account's own, else a first one by their name.
+  const { catalog } = useApp();
+  const arrived = useRef(false);
+  useEffect(() => {
+    const v = account?.viewer;
+    if (!v || v.staff || arrived.current || readDevice().profiles.length > 0) return;
+    arrived.current = true;
+    void (async () => {
+      if (account.student && (await bringToDevice(readDevice()))) return;
+      // A record the account does hold but could not be fetched (offline, say) is never hidden by a new empty one.
+      if (!account.student && v.name && readDevice().profiles.length === 0)
+        addProfile(readDevice(), catalog, v.name, { kind: "letter", value: initialOf(v.name) });
+    })();
+  }, [account, catalog]);
   const device = useDevice();
   const staff = account?.viewer?.staff === true;
   useEffect(() => {

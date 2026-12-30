@@ -1,108 +1,116 @@
 "use client";
 
-import Link from "@/components/app/link";
+import { useState } from "react";
 
+import { useAgo } from "@/components/app/ago";
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
-import { Icon } from "@/components/book/icon";
-import { Tag, PageHead } from "@/components/book/parts";
+import { SearchField } from "@/components/book/controls";
+import { PageHead } from "@/components/book/parts";
+import { Button, Note } from "@/components/book/ui";
+import { initialOf } from "@/lib/initial";
+import { matchesSearch } from "@/modules/i18n/search";
 import type { TeacherFacts } from "@/modules/teachers/shared";
 
 /**
- * Every teacher by name: what they wrote about their teaching, and what the site counts (classes, students, hours,
- * last day on the site). Most recently active first.
+ * Every teacher by name (the AdminTeachers board): what the site counts (classes, students, hours, last day on the
+ * site) and what they wrote about their teaching. Most recently active first.
  */
 export function AdminTeachers({ teachers }: { teachers: TeacherFacts[] }) {
   const t = useT();
   const { locale } = useApp();
   const nu = useNumbering();
+  const { ago } = useAgo();
+  const [find, setFind] = useState("");
   const date = new Intl.DateTimeFormat(`${locale.code}-u-nu-${nu}`, { dateStyle: "medium" });
-  const day = (d: string) => date.format(new Date(d.length === 10 ? `${d}T12:00:00Z` : d));
   const hours = (sec: number) => t.num(Math.round((sec / 3600) * 10) / 10);
-  const sorted = [...teachers].sort((a, b) => (b.lastActive ?? "").localeCompare(a.lastActive ?? ""));
+  const shown = [...teachers]
+    .sort((a, b) => (b.lastActive ?? "").localeCompare(a.lastActive ?? ""))
+    .filter((f) => matchesSearch(f.name, find.trim()));
   const list = (keys: string[], ns: string) => keys.map((k) => t(`${ns}.${k}`)).join(t("a11y.sep"));
+  const figures = (f: TeacherFacts) => [
+    ["teachers.classes", t.num(f.classes)],
+    ["teachers.students", t.num(f.students)],
+    ["teachers.hours", hours(f.seconds)],
+    ["teachers.hours30", hours(f.seconds30)],
+  ];
+  const wrote = (f: TeacherFacts) =>
+    f.card
+      ? [
+          ["card.platforms", list(f.card.platforms, "card.platform")],
+          ["card.ages", list(f.card.ages, "card.age")],
+          ["card.language", f.card.studentsLanguage],
+          ["card.contact", f.card.contact],
+          ["card.heardFrom", f.card.heardFrom ? t(`card.heard.${f.card.heardFrom}`) : ""],
+        ].filter(([, v]) => v)
+      : [];
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("teachers.title")} intro={t("teachers.intro", { n: t.num(teachers.length) })} />
-      {sorted.length ? (
-        <ul className="nb-teacher-cards" role="list">
-          {sorted.map((f) => (
+      <PageHead
+        bare
+        title={t("teachers.title")}
+        intro={t("teachers.intro", { n: t.num(teachers.length) })}
+        back={{ href: t.href("/admin/people"), label: t("admin.peopleTitle") }}
+      />
+      {teachers.length > 3 && (
+        <SearchField
+          label={t("notices.findTeacher")}
+          clearLabel={t("notices.clearFind")}
+          value={find}
+          onChange={setFind}
+        />
+      )}
+      {shown.length ? (
+        <ul className="nb-plain nb-stack nb-teacher-cards">
+          {shown.map((f) => (
             <li key={f.id} className="nb-card nb-teacher-card">
-              <h2 className="nb-h2 nb-m0">{f.name}</h2>
-              <dl className="nb-facts">
-                <div>
-                  <dt>{t("teachers.joined")}</dt>
-                  <dd>{day(f.joinedAt)}</dd>
+              <div className="nb-teacher-card-head">
+                <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
+                  <span className="nb-avatar-letter">{initialOf(f.name)}</span>
+                </span>
+                <div className="nb-grow">
+                  <h2 className="nb-h3 nb-m0">
+                    <bdi>{f.name}</bdi>
+                  </h2>
+                  <p className="nb-muted nb-small nb-m0">
+                    {t("teachers.joined")}: {date.format(new Date(f.joinedAt))} · {t("teachers.lastActive")}:{" "}
+                    {f.lastActive ? ago(`${f.lastActive}T12:00:00Z`) : t("usage.never")}
+                  </p>
                 </div>
-                <div>
-                  <dt>{t("teachers.lastActive")}</dt>
-                  <dd>{f.lastActive ? day(f.lastActive) : t("usage.never")}</dd>
-                </div>
-                <div>
-                  <dt>{t("teachers.classes")}</dt>
-                  <dd>{t.num(f.classes)}</dd>
-                </div>
-                <div>
-                  <dt>{t("teachers.students")}</dt>
-                  <dd>{t.num(f.students)}</dd>
-                </div>
-                <div>
-                  <dt>{t("teachers.hours")}</dt>
-                  <dd>{hours(f.seconds)}</dd>
-                </div>
-                <div>
-                  <dt>{t("teachers.hours30")}</dt>
-                  <dd>{hours(f.seconds30)}</dd>
-                </div>
+                <Button
+                  icon="share"
+                  href={`${t.href("/admin/notices")}?to=${f.id}`}
+                  aria-label={t("teachers.messageTo", { name: f.name })}
+                >
+                  {t("teachers.message")}
+                </Button>
+              </div>
+              <dl className="nb-facts nb-facts-tiles">
+                {figures(f).map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{t(k)}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
               </dl>
-              {f.card ? (
-                <dl className="nb-facts">
-                  {f.card.platforms.length > 0 && (
-                    <div>
-                      <dt>{t("card.platforms")}</dt>
-                      <dd>{list(f.card.platforms, "card.platform")}</dd>
+              {wrote(f).length ? (
+                <dl className="nb-facts nb-facts-line">
+                  {wrote(f).map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{t(k)}</dt>
+                      <dd dir="auto">{v}</dd>
                     </div>
-                  )}
-                  {f.card.ages.length > 0 && (
-                    <div>
-                      <dt>{t("card.ages")}</dt>
-                      <dd>{list(f.card.ages, "card.age")}</dd>
-                    </div>
-                  )}
-                  {f.card.studentsLanguage && (
-                    <div>
-                      <dt>{t("card.language")}</dt>
-                      <dd dir="auto">{f.card.studentsLanguage}</dd>
-                    </div>
-                  )}
-                  {f.card.contact && (
-                    <div>
-                      <dt>{t("card.contact")}</dt>
-                      <dd dir="auto">{f.card.contact}</dd>
-                    </div>
-                  )}
-                  {f.card.heardFrom && (
-                    <div>
-                      <dt>{t("card.heardFrom")}</dt>
-                      <dd>{t(`card.heard.${f.card.heardFrom}`)}</dd>
-                    </div>
-                  )}
+                  ))}
                 </dl>
               ) : (
-                <Tag palette="yellow">{t("teachers.noCard")}</Tag>
+                <p className="nb-muted nb-m0 nb-facts-line">{t("teachers.noCard")}</p>
               )}
-              <Link
-                href={`${t.href("/admin/notices")}?to=${f.id}`}
-                className="nb-btn nb-btn-soft nb-w-auto nb-self-start"
-                aria-label={t("teachers.messageTo", { name: f.name })}
-              >
-                <Icon name="share" size={20} /> {t("teachers.message")}
-              </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="nb-card nb-muted">{t("teachers.none")}</p>
+        <p className="nb-muted nb-m0">{t(teachers.length ? "admin.noOne" : "teachers.none")}</p>
       )}
+      <Note>{t("teachers.note")}</Note>
     </div>
   );
 }

@@ -501,6 +501,79 @@
     "position": 2
   },
   {
+    "key": "season.ramadan",
+    "type": "boolean",
+    "defaultValue": true,
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 0
+  },
+  {
+    "key": "season.ramadanGreeting",
+    "type": "string",
+    "defaultValue": "",
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 1
+  },
+  {
+    "key": "season.fitr",
+    "type": "boolean",
+    "defaultValue": true,
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 2
+  },
+  {
+    "key": "season.fitrGreeting",
+    "type": "string",
+    "defaultValue": "",
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 3
+  },
+  {
+    "key": "season.adha",
+    "type": "boolean",
+    "defaultValue": true,
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 4
+  },
+  {
+    "key": "season.adhaGreeting",
+    "type": "string",
+    "defaultValue": "",
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 5
+  },
+  {
+    "key": "season.shift",
+    "type": "integer",
+    "defaultValue": 0,
+    "group": "season",
+    "allowedScopes": [
+      "platform"
+    ],
+    "position": 6,
+    "min": -2,
+    "max": 2,
+    "step": 1
+  },
+  {
     "key": "issues.enabled",
     "type": "boolean",
     "defaultValue": true,

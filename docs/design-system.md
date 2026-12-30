@@ -1,7 +1,7 @@
 # Design system
 
 Two parts: the printed book's look, measured from its scan (sections 1 to 8), and how the site carries it (sections 9 to
-12, checked against the code on 2026-12-24). The book part does not change. The site part follows the code.
+12, checked against the code on 2026-12-28). The book part does not change. The site part follows the code.
 
 The scan is `nur-albayan-book.pdf` (98 pages, 5th edition, compiled by Mohamed Hassan Mohamed / Tarek El-Saeed); it is not
 in the repository. Every printed page is in `public/book-pages`.
@@ -143,8 +143,28 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 ## 8. Imagery and iconography
 
 - **Picture-word photos** (pp. 3 to 5): realistic cut-out photos on white (dates, house, camel, sheep, Al-Aqsa mosque, fridge). Each one illustrates a word that starts with the target letter.
+- **Clay picture words**: on the cards, those 28 words show a clay drawing instead of the photo (public/clay/words, drawn by scripts/clay-words.mjs, listed in src/modules/content/word-pictures.ts). One file holds three faces: it waits and blinks, smiles after a right answer (`#ok`) and worries after a miss (`#bad`). `CardFace` puts it over the word; the Kaaba and Al-Aqsa have no face and do not jump.
+- **Effects** (EffectsMap board): a right answer always means a rising chime and a phrase; what flies over the card changes with the unit or the picture (`src/modules/effects.ts`, drawn by `Effect`): stars, balloons (madd), a calm shine (sukun), double rings (tanween), rays (shaddah), a soft halo and a golden shine on the pages of Quran words. Three right in a row get the ring of stars. A miss judged by a teacher has one cloud with two drops, in the unit's colour; a learner alone only reads a kind phrase. None of them stops the next card, apart from the one second in which a picture reacts.
+- **Big moments** (Moments board): ribbons fall once over the screen (`Shower`) only for a page finished, a certificate, homework handed in, a class made or joined, the placement result, a unit finished and a new badge. The last two open a window that stays until the reader chooses (`Moments`); on the teacher's screen a badge is a small notice (`BadgeNotice`).
+- **Special days** (Seasons board): Ramadan, three days of Eid al-Fitr and four of Eid al-Adha, by the Hijri calendar (`src/modules/season.ts`). A script marks `<html data-season>` before the first paint; `SeasonBand` hangs lanterns or bunting and the greeting in a band of its own above the header (never in a lesson or a game), the panels keep the site's purple, the front page takes the feast's drawing, and a certificate opened on those days carries the decoration and the greeting on its frame. `?season=ramadan|fitr|adha` shows one before its days.
 - **People**: cartoon clip-art of children and families in modest Islamic dress, praying, reading, visiting the sick, giving. These carry the values in the stories (prayer, zakat, fasting, hajj, kindness to parents).
 - **Cover**: open mushaf showing «اقرأ باسم ربك» and «ورتل القرآن ترتيلا», a globe on green grass with flowers, a sky gradient, and red calligraphic «نور البيان» with a purple subtitle «لتعليم القراءة وترتيل القرآن». The audience appears on the cover: kindergartens, weak readers at school, Quran memorization centers, literacy classes, Arabs and non-Arabs.
+- **Avatars**: slim, realistic busts in the clay 3D look (public/avatars, drawn by scripts/clay-avatars.mjs; the keys and groups in seed/people-avatars.json): eight children for learners (an `asset` row in `avatars`), six parents and six teachers for the grown-ups' accounts (`profiles.avatar`). Picked instead of a photo, which the site never stores; until one is picked, the initial on its colour shows.
+- **Lesson menu** (Lesson board): each way to read the page shows a small working copy of its screen, and it moves (`nb-lm-*` in book.css): the card fan with the giraffe and «أحسنت!», a word glowing under a tapping hand, a memory card turning over, a worksheet, the printed page. All still under reduced motion.
+- **Session summary** (Summary board): after a lesson, a purple head with the cup, the cheer line as the title, the stars and «التالي»; four white figure cards (`Kpis look="card"`), each with «+n on last time» only when it is better; then the comparison table with this session's row standing out.
+- **Letter shapes** (Shapes board): the page head on the page itself with a square back button (`PageHead bare back`), every letter and quiz in one strip, then one card with the letter, its three places (each form, a word, how it joins) and the way on: previous, the count, next and «إلى الاختبار».
+- **My practice** (Review board): `PageHead bare back`, the three parts as cards with a count (needs review, practice box, my words), a band with the giraffe and one button that opens each part (`PracticeBand`: gold for review, red for the box, green for the words), then the words due, each with its page and «موعدها اليوم».
+- **Games** (Games board): the page's words in a `Select` beside the title, three `Tabs` (word, break and movement games) and a card per game: its small clay scene (seed/game-scenes.json, drawn by `GameScene`; it moves on hover and focus, never with less motion), its name and how it is played.
+- **The reader's page** (Profile board, «إنجازاتي»): who is reading as chips, the purple level panel (`LevelPanel`: the ring to the next level round the star count, three figures, the giraffe), the badges as medals (`Medals`), links to the album and letter shapes, the three practice cards (`PracticeLinks`), and on the side `SaveCard` and `QuickSettings`. The name and picture (?part=edit) and all the settings (?part=settings) are pages behind it with a square back button. `/badges` shows the same panel and medals, then every level, the certificates and the records.
+- **Certificate** (Certificate board): one A4 sheet lying down whose sizes are all in `--u` (a thousandth of its width), so it shrinks whole on a phone and prints the same; it never re-arranges. Paper that keeps the day colours at night, a purple double frame and a gold star; four looks to pick (corners, laurel, ribbon, playful) and confetti once.
+- **Front page** (Landing board): one verse, picked anew at each load from seed/verses.json (set in Amiri Quran, checked by the
+  review board), the two calls, and the stack of cards with an animal picked for the visit. **The way in** (components/app/entry)
+  is a chain of `Dialog`s over it: who are you, how do you read, class code then PIN keys, name and avatar, where to save, sign in.
+  `Dialog` takes `art`, `back` and `wide` for them.
+- **Guide** (Guide board): `Tabs` for the teacher, student and parent, `SearchField` over everyone's questions
+  (seed/guide/questions.json, both languages in one entry), and the whole teacher guide under the teacher's tab. **Team page**
+  (Credits board): jump links, a letter tile and "read more" for each person.
+- **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning.
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 
 ## 9. How the site carries it
@@ -153,6 +173,11 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
   `modules/theme/css.ts` turns each into a CSS variable: `color.pill.yellow.fill` becomes `--nb-color-pill-yellow-fill`.
 - **Admin edits.** The admin can change the colours on the site's design page, for the light and night looks. The database wins
   over the seed.
+- **Contrast.** WCAG 2.2 level AA in both looks: 4.5:1 for text, 3:1 for large text (24px, or 19px bold), icons and the
+  edges of controls. The sums live in `src/modules/theme/contrast.ts`, and `contrast.test.ts` fails when a token pair is too
+  faint. Book words are painted for white paper, so at night `NurText` lightens each colour until it reads on its pill, and
+  draws the words again when the look changes. An icon on a yellow button takes `ON_YELLOW` (icon.tsx), never `color.ink`,
+  which turns light at night. A purple panel takes `--panel` and `--panel-ink` (book.css).
 - **Night look.** `seed/theme.book-night.json` holds only the colours that differ. It was designed for the site: the book has
   no dark page.
 - **Styles.** `src/app/book.css` holds the components, in classes that begin with `nb-`. It uses the variables only, never a colour
@@ -162,13 +187,23 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **The book's words on pages 8 to 95** are drawn by `public/nur-bayan`, with its own fonts, inside a shadow root that the site's
   styles do not reach. Pages 1 to 7 are drawn by the site's own components.
 - **Row colours** come from each section's own `rowColors` in `seed/content`; `seed/pill-palettes.json` is used where there are none.
+- **Cursor of a tool.** While a drawing tool is in hand (the page pen, the teaching bar) the mouse is the tool's own icon in
+  the chosen ink, with its working point on the spot: `useToolCursor` (tool-cursor.ts). A new tool adds its point there.
+- **A teacher's screens.** The header shows four tabs in one pill (cards, games, words, badges) and the dashboard's button;
+  `TeachingNote` (staff/teaching-note.tsx) is the lavender line that says who the teacher reads with. The teaching bar
+  (teach-tools.tsx) floats at the inline end, along the foot on a phone, and the page reserves its room, so it covers nothing.
+  The five main tools, the colour, undo, the blank board, the timer and the traffic light stand in it; any other tool goes in
+  its "more" panel. The timer keeps its own button only where the bar is closed (`timer-store.ts` joins the two).
+- **Written text** on the screen is in the book's Naskh font; `syllables.ts` cuts it so its syllables take turns in
+  `color.red` and `color.blue`. The blank board has the page's off-white (`color.page`), never the cream of `color.paper`.
 - **Icons, motion and sounds** are data too: `seed/icons.json`, `seed/motion.json`, `seed/sounds.json`.
 
 ## 10. Main tokens
 
 | Purpose | Token | Light | Night |
 |---|---|---|---|
-| Paper | `color.paper` | `#FEFBDA` | `#17122A` |
+| Page background | `color.page` | `#FBF8F1` | `#17122A` |
+| Book paper and its cards | `color.paper` | `#FEFBDA` | `#17122A` |
 | Surface | `color.surface` | `#FFFFFF` | `#231B3B` |
 | Text | `color.ink` | `#1E1B1A` | `#F6F1E4` |
 | Taught letter | `color.red` | `#ED425B` | `#FF6F82` |
@@ -177,6 +212,11 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 | Rule names | `color.green` | `#2CA775` | `#46C48E` |
 | Right, main button | `color.success` | `#1F8A5F` | `#5ED3A0` |
 | Wrong, danger | `color.danger` | `#A8352B` | `#FF8C7C` |
+
+| Main action, chosen tab or menu item | `color.purple.deep` | `#4C1889` | `#CDB6F7` |
+| Behind the chosen item, icon tiles | `color.action.soft` | `#F4EEFC` | `#2E2350` |
+| The one big call (start, open the cards) | `color.highlight` | `#FFD25A` | `#FFD25A` |
+| Info notes, the dashboard's header and menu | `color.note` | `#FFFDF0` | `#2A2142` |
 
 These are the shipped values. Small red text uses `color.red.text`, a darker red that is easier to read on cream. Each pill
 colour has a `.fill` and a `.line`.
@@ -192,9 +232,48 @@ colour has a `.fill` and a `.line`.
 
 ## 12. Rules for a new screen
 
+- The redesign's shared pieces are in `src/components/book/ui.tsx`: `Button` (kinds `primary` purple, `yellow`, `soft`,
+  `danger`, `quiet`, `ok`), `Panel`, `SettingRow`, `Chip`, `Note` and `LinkCard`. `tests/shared-ui.test.ts` fails when a screen
+  draws one by hand. The admin's design page shows them all, in the colours being edited.
+- Arrows follow the reading direction: an icon named `forward` (next, start, open) goes after the text and points left in
+  Arabic, right in English; `back` goes before the text and points the other way. `Button` places them so.
+- The teacher, parent and admin areas sit in one frame (`StaffShell`): a cream header box, a cream side menu and a white page
+  box. The chosen tab or menu item is filled purple with a white outline icon (`ON_ACTION_LINE` in `icon.tsx`). A menu entry can
+  cover more pages (`also`) and carry a count of what waits there (`count`). On a phone the side menu
+  folds behind one three-bar button in the header and folds again when a page is picked. The teacher's header also has
+  the notifications bell (`staff/alerts.tsx`) and "Open the cards".
+- The parent's area (`components/parent`): "My readers" (`.nb-kids`, the picked child has a purple border and a tick, then "Teach now" and "Follow
+  their progress") and the child's page (`.nb-squares`: one square a page, with a key in words). Games, words, badges and settings are the
+  teacher's screens with the child's name.
+- The admin's area: four menu entries, and the other pages open from them with a square back button (`PageHead back`) or beside
+  one another in `ContentTabs` (links that look like `Tabs`). Main and side column are `.nb-admin-two`, a list beside the picked
+  item is `.nb-issues`, and a page of figures keeps its period in the link through `DaysPicker`.
+- The dashboard's shared parts: `.nb-my-head` (title, then controls that wrap whole), `.nb-my-cols` (main and side column,
+  one column on narrow pages), `.nb-unfold` (a card that folds), `ClassCode`, `ClassPicker`, `Kpis look="plain"`, and the
+  class pictures in `modules/classroom/pictures.ts`. Login cards print as one A4 sheet, white with dark ink in both looks.
+- The book's front page (`cards-home.tsx`) is one per way of reading: a teacher gets `teacher-home.tsx` (who they read
+  with, then the units of page tiles), a learner `learner-home.tsx` (the page to go on from, the placement and account
+  cards, the journey of unit stops), a class student `class-home.tsx` (the class's page, the
+  class, "My homework", the class's pages, then the journey). Their shared parts are in `home-parts.tsx`, `home-top.tsx`
+  (`HomeHero`, `GoBar`) and `journey-path.tsx` (`Journey`, `PageTiles`).
+- A page opened without the book's bar (the front page, a homework's link) has `VisitHead`. A homework's top is
+  `HomeworkHero` and its end `HomeworkArrived` (`homework-frame.tsx`).
+- New colours are new token keys: the seed never overwrites a token the database already has, so changing a value in
+  `seed/theme.*.json` reaches only a new database.
+
 - Reuse the parts in `src/components/book` and the shared stage (`src/components/screens/stage.tsx`) before writing new ones.
 - Lay out by the width of the page's container (`@container nb`), and check a phone, a desktop, Arabic and English.
 - Never let colour be the only sign of right, wrong or chosen; say it in words too.
 - Everything works with the keyboard, has a spoken name, and never loses the focus.
-- Respect less motion: use the named motions, not new ones.
+- Respect less motion: use the named motions, not new ones. Effects and ribbons are hidden with it; a picture still
+  changes its face, and the phrase is still written.
 - Leave room for tall Arabic marks above and below a line.
+
+## 13. The live lesson
+
+- One screen for the teacher and the students (`src/components/live`): the head, the activity tabs (teacher only), the stage, and the list of students beside it (below it on a phone).
+- The card stage puts its arrows on both sides of the card, centred, with a row of dots above it, one per card; the marks sit under it, side by side on a phone.
+- Inside a choice, a game cell or the reveal, the word has no pill frame of its own: the box around it is the frame.
+- Words shrink with the width on a phone (`clamp` on the pill font size) and never push the page sideways.
+- The race keeps its own pictures: the rocket on the setup, the date palm and dove for the two teams, and the podium.
+- Motion stops under reduced motion; floating stars and claps are decoration only, the counts stay in the text.

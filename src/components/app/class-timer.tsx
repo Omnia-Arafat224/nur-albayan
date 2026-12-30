@@ -13,6 +13,8 @@ import { playCue, sounds } from "@/modules/sound/cues";
 import { clock, TIMER_MAX, type TimerView } from "@/modules/teach/timer";
 import { opening } from "@/components/app/opening";
 
+import { tellTimer } from "./timer-store";
+
 type Mode = "alert" | "end";
 /** A timer: running until `endAt` (a clock time), or paused with `left` seconds to go. */
 type Run = { total: number; mode: Mode; endAt: number | null; left: number; up: boolean };
@@ -201,6 +203,13 @@ export function ClassTimer() {
 
   const rest = path.replace(new RegExp(`^/${locale.code}`), "");
   const here = rest.startsWith("/cards") || rest.startsWith("/games");
+  const ready = Boolean(view?.enabled && here);
+  // The teaching bar carries the timer's button; this one shows only where the bar does not (book.css).
+  const clockNow = ready && run ? clock(leftOf(run, now), t.num) : null;
+  useEffect(() => {
+    tellTimer({ ready, left: clockNow }, () => setSetup(true));
+  }, [ready, clockNow]);
+  useEffect(() => () => tellTimer({ ready: false, left: null }, null), []);
   if (!view?.enabled || !here) return null;
 
   const start = (seconds: number, how: Mode) => {

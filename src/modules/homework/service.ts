@@ -69,6 +69,16 @@ export async function homeworkByToken(db: Db, token: string) {
   return h ? row(h) : null;
 }
 
+/** The name of the teacher who set the homework, shown at the top of its page. */
+export async function homeworkTeacher(db: Db, token: string) {
+  const [row] = await db
+    .select({ name: s.profiles.displayName })
+    .from(s.homework)
+    .innerJoin(s.profiles, eq(s.profiles.id, s.homework.teacherProfileId))
+    .where(eq(s.homework.token, token));
+  return row?.name;
+}
+
 /** Marks the homework done the first time its challenge is finished; later finishes keep the first time. */
 export async function markHomeworkDone(db: Db, token: string) {
   const [h] = await db

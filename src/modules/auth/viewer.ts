@@ -18,6 +18,8 @@ export type Viewer = {
   profileId: string;
   studentId?: string;
   displayName: string;
+  /** A grown-up's person avatar (seed/people-avatars.json), if picked. */
+  avatar?: string | null;
   roleKey: string;
   permissions: string[];
 };
@@ -78,6 +80,7 @@ export async function getViewer(db: Db): Promise<Viewer | null> {
   return {
     profileId: p.id,
     displayName: p.displayName,
+    avatar: p.avatar,
     roleKey: p.roleKey,
     permissions: await permissionsOf(db, p.roleKey),
   };

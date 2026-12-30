@@ -18,44 +18,70 @@ const ZOOMS = [1, 1.5, 2, 3];
  * picture can be made larger and moved around, or opened on its own (where a phone pinches it larger). The words
  * of the page are already on the page as text; the picture is for comparing with the paper book.
  */
-export function PageScanTile({ page }: { page: number }) {
+/** `look`: "way" is the lesson menu's tile, the picture on top as a preview of the printed page. */
+export function PageScanTile({ page, look }: { page: number; look?: "way" }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!pageScan(page)) return null;
+  const openIt = () => {
+    track("scans");
+    setOpen(true);
+  };
   return (
     <>
-      <button
-        type="button"
-        className="nb-cards-tile nb-cards-tile-scan nb-tr-press"
-        style={pillVars("lavender")}
-        aria-haspopup="dialog"
-        onClick={() => {
-          track("scans");
-          setOpen(true);
-        }}
-      >
-        <span className="nb-cards-tile-icon">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pageScan(page, true)!} alt="" className="nb-scan-thumb" />
-        </span>
-        <span className="nb-cards-tile-text">
+      {look === "way" ? (
+        <button
+          type="button"
+          className="nb-lm-way nb-tr-press"
+          aria-haspopup="dialog"
+          onClick={openIt}
+        >
+          <span className="nb-lm-pic nb-lm-pic-scan" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pageScan(page, true)!} alt="" />
+            <span className="nb-lm-pic-badge">{t("scan.asPrinted")}</span>
+          </span>
           <b>{t("scan.open")}</b>
           <small>{t("scan.hint")}</small>
-        </span>
-        <span className="nb-cards-tile-go" aria-hidden="true">
-          <Icon name="forward" size={24} tone="lavender" />
-        </span>
-      </button>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="nb-cards-tile nb-cards-tile-scan nb-tr-press"
+          style={pillVars("lavender")}
+          aria-haspopup="dialog"
+          onClick={openIt}
+        >
+          <span className="nb-cards-tile-icon">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pageScan(page, true)!} alt="" className="nb-scan-thumb" />
+          </span>
+          <span className="nb-cards-tile-text">
+            <b>{t("scan.open")}</b>
+            <small>{t("scan.hint")}</small>
+          </span>
+          <span className="nb-cards-tile-go" aria-hidden="true">
+            <Icon name="forward" size={24} tone="lavender" />
+          </span>
+        </button>
+      )}
       {open && <PageScanDialog page={page} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function PageScanDialog({ page, onClose }: { page: number; onClose: () => void }) {
+function PageScanDialog({
+  page,
+  onClose,
+}: {
+  page: number;
+  onClose: () => void;
+}) {
   const t = useT();
   const [zoom, setZoom] = useState(0);
   const src = pageScan(page)!;
-  const percent = (z: number) => t("scan.zoom", { n: t.num(Math.round(ZOOMS[z] * 100)) });
+  const percent = (z: number) =>
+    t("scan.zoom", { n: t.num(Math.round(ZOOMS[z] * 100)) });
   const go = (z: number) => {
     setZoom(z);
     announce(percent(z));
@@ -72,8 +98,17 @@ function PageScanDialog({ page, onClose }: { page: number; onClose: () => void }
         </button>
       }
     >
-      <div className="nb-row nb-center nb-wrap" role="group" aria-label={t("scan.zoomLabel")}>
-        <button type="button" className="nb-btn nb-btn-soft" disabled={zoom === 0} onClick={() => go(zoom - 1)}>
+      <div
+        className="nb-row nb-center nb-wrap"
+        role="group"
+        aria-label={t("scan.zoomLabel")}
+      >
+        <button
+          type="button"
+          className="nb-btn nb-btn-soft"
+          disabled={zoom === 0}
+          onClick={() => go(zoom - 1)}
+        >
           {t("scan.zoomOut")}
         </button>
         <b className="nb-scan-zoom" aria-hidden="true">
@@ -87,14 +122,28 @@ function PageScanDialog({ page, onClose }: { page: number; onClose: () => void }
         >
           {t("scan.zoomIn")}
         </button>
-        <a className="nb-btn nb-btn-quiet" href={src} target="_blank" rel="noreferrer">
+        <a
+          className="nb-btn nb-btn-quiet"
+          href={src}
+          target="_blank"
+          rel="noreferrer"
+        >
           {t("scan.newTab")}
         </a>
       </div>
       {/* Larger than the window, the picture scrolls inside it (the arrow keys move it once it has focus). */}
-      <div className="nb-scan-view" tabIndex={0} role="region" aria-label={t("scan.view")}>
+      <div
+        className="nb-scan-view"
+        tabIndex={0}
+        role="region"
+        aria-label={t("scan.view")}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={t("scan.alt", { page: t.num(page) })} style={{ width: `${ZOOMS[zoom] * 100}%` }} />
+        <img
+          src={src}
+          alt={t("scan.alt", { page: t.num(page) })}
+          style={{ width: `${ZOOMS[zoom] * 100}%` }}
+        />
       </div>
     </Dialog>
   );

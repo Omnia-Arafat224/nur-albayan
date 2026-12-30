@@ -120,7 +120,8 @@ export function useCardSoundAllowed(homework: boolean) {
  * The Listen button on a card: shown only for a card that has a recording (no `url`, no button, nothing said). It
  * sits in the card's lower corner and says its state in its name. A failed load is said in a short line beside it.
  */
-export function CardListen({ url, disabled = false }: { url: string; disabled?: boolean }) {
+/** `solid`: the free-practice card's look, a purple square in the card's top corner with only the speaker. */
+export function CardListen({ url, disabled = false, solid = false }: { url: string; disabled?: boolean; solid?: boolean }) {
   const t = useT();
   const dir = useDir();
   const { playing, failed } = useClip(url);
@@ -129,7 +130,7 @@ export function CardListen({ url, disabled = false }: { url: string; disabled?: 
   }, [disabled, url]);
   const label = t(playing ? "cardSound.stop" : "cardSound.listen");
   return (
-    <span className="nb-bigcard-listen">
+    <span className="nb-bigcard-listen" data-solid={solid ? "" : undefined}>
       <button
         type="button"
         className="nb-listen nb-tr-press"
@@ -141,7 +142,11 @@ export function CardListen({ url, disabled = false }: { url: string; disabled?: 
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => toggleCardSound(url)}
       >
-        <Icon name={playing ? "stop" : "play"} size={24} />
+        <Icon
+          name={playing ? "stop" : "sound"}
+          size={solid ? 28 : 24}
+          colours={solid ? { fill: "color.surface", line: "color.surface", accent: "color.surface" } : undefined}
+        />
         <span className="nb-listen-label">{label}</span>
       </button>
       <span className="nb-listen-note" role="status">

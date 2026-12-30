@@ -14,7 +14,7 @@ const walk = (dir: string): string[] =>
     const p = join(dir, name);
     return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(p) && !/\.test\.tsx?$/.test(p) ? [p] : [];
   });
-const files = walk(root).map((p) => ({ path: relative(root, p), text: readFileSync(p, "utf8") }));
+const files = walk(root).map((p) => ({ path: relative(root, p).replaceAll("\\", "/"), text: readFileSync(p, "utf8") }));
 
 const rules: { what: string; marker: string; owners: string[]; use: string }[] = [
   {
@@ -37,7 +37,8 @@ const rules: { what: string; marker: string; owners: string[]; use: string }[] =
   {
     what: "the right/again pair",
     marker: 't("lesson.again")',
-    owners: ["components/app/keys.tsx"],
+    // The lesson menu draws a picture of a card with its two buttons (hidden from screen readers), not buttons.
+    owners: ["components/app/keys.tsx", "components/screens/cards-lesson.tsx"],
     use: "GradeButtons or ReadGrade",
   },
   {
@@ -55,6 +56,17 @@ const rules: { what: string; marker: string; owners: string[]; use: string }[] =
     owners: ["components/app/account.tsx"],
     use: "signOut from components/app/account",
   },
+  { what: "a panel's title row", marker: "nb-panel-head", owners: ["components/book/ui.tsx"], use: "Panel" },
+  { what: "a setting row", marker: 'className="nb-set-row"', owners: ["components/book/ui.tsx"], use: "SettingRow" },
+  { what: "a toggle chip", marker: '"nb-chip ', owners: ["components/book/ui.tsx"], use: "Chip" },
+  { what: "an info note", marker: 'className="nb-info"', owners: ["components/book/ui.tsx"], use: "Note" },
+  {
+    what: "the practice band",
+    marker: "nb-due-band",
+    owners: ["components/screens/practice-parts.tsx"],
+    use: "PracticeBand",
+  },
+  { what: "a link card", marker: "nb-link-card ", owners: ["components/book/ui.tsx"], use: "LinkCard" },
 ];
 
 describe("shared interface pieces", () => {

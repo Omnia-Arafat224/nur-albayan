@@ -159,6 +159,46 @@
       "kind": "icon",
       "value": "crown",
       "position": 31
+    },
+    {
+      "kind": "asset",
+      "value": "kid-1",
+      "position": 100
+    },
+    {
+      "kind": "asset",
+      "value": "kid-2",
+      "position": 101
+    },
+    {
+      "kind": "asset",
+      "value": "kid-3",
+      "position": 102
+    },
+    {
+      "kind": "asset",
+      "value": "kid-4",
+      "position": 103
+    },
+    {
+      "kind": "asset",
+      "value": "kid-5",
+      "position": 104
+    },
+    {
+      "kind": "asset",
+      "value": "kid-6",
+      "position": 105
+    },
+    {
+      "kind": "asset",
+      "value": "kid-7",
+      "position": 106
+    },
+    {
+      "kind": "asset",
+      "value": "kid-8",
+      "position": 107
     }
   ],
   "colors": [

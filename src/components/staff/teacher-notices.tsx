@@ -1,6 +1,5 @@
 "use client";
 
-import { PageHead } from "@/components/book/parts";
 import { useEffect, useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
@@ -34,7 +33,7 @@ export function NoticeButton({ n, className }: { n: TeacherNotice; className: st
 
 /**
  * The admin's messages on the teacher's dashboard: a window for each new one that asks for it (once; it stays in
- * the inbox), and a banner over the page for each one shown as a banner until the teacher closes it.
+ * the notifications), and a banner over the page for each one shown as a banner until the teacher closes it.
  */
 export function TeacherNoticesHost() {
   const t = useT();
@@ -100,59 +99,5 @@ export function TeacherNoticesHost() {
         </Dialog>
       )}
     </>
-  );
-}
-
-/** Every message the teacher has had, newest first, each with its button. */
-export function TeacherInbox({ notices, embedded = false }: { notices: TeacherNotice[]; embedded?: boolean }) {
-  const t = useT();
-  const { locale } = useApp();
-  useEffect(() => {
-    for (const n of notices) if (!n.seen) void markNotice(n.id, "seen");
-  }, [notices]);
-  const date = new Intl.DateTimeFormat(locale.code, { dateStyle: "medium" });
-  // On the students page: a side section, newest first, with how many are new; none at all, no section.
-  if (embedded) {
-    if (!notices.length) return null;
-    const fresh = notices.filter((n) => !n.seen).length;
-    return (
-      <section className="nb-card nb-stack nb-no-print" aria-labelledby="nb-inbox">
-        <h2 className="nb-h2 nb-m0" id="nb-inbox">
-          {t("notices.inbox")}
-        </h2>
-        {fresh > 0 && <p className="nb-m0">{t("notices.newCount", { n: t.num(fresh) })}</p>}
-        <ul className="nb-plain nb-stack" role="list">
-          {notices.map((n) => (
-            <li key={n.id} className="nb-notice-row">
-              <p className="nb-muted nb-small nb-m0">{date.format(new Date(n.sentAt))}</p>
-              <p className="nb-notice-body nb-m0" dir="auto">
-                {n.body}
-              </p>
-              <NoticeButton n={n} className="nb-btn nb-btn-soft nb-w-auto nb-self-start" />
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  }
-  return (
-    <div className="nb-stack-lg">
-      <PageHead title={t("notices.inbox")} intro={t("notices.inboxIntro")} />
-      {notices.length ? (
-        <ul className="nb-stack" role="list">
-          {notices.map((n) => (
-            <li key={n.id} className="nb-card nb-notice-row">
-              <p className="nb-muted nb-m0">{date.format(new Date(n.sentAt))}</p>
-              <p className="nb-notice-body nb-m0" dir="auto">
-                {n.body}
-              </p>
-              <NoticeButton n={n} className="nb-btn nb-btn-soft nb-w-auto nb-self-start" />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="nb-card nb-muted">{t("notices.inboxEmpty")}</p>
-      )}
-    </div>
   );
 }

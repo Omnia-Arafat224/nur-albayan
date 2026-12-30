@@ -14,3 +14,19 @@ export const settingsTab = (asked: string | undefined, classAsked: boolean, clas
   const tabs = tabsFor(classesAllowed);
   return tabs.includes(asked as Tab) ? (asked as Tab) : classAsked && classesAllowed ? "classes" : "lesson";
 };
+
+/** The admin's settings, in the tabs of the AdminSettings board. */
+export const ADMIN_TABS = ["site", "lesson", "games", "points", "tools", "issues"] as const;
+export type AdminTab = (typeof ADMIN_TABS)[number];
+const ADMIN_TAB_OF: Record<string, AdminTab> = {
+  site: "site",
+  season: "site",
+  guests: "site",
+  games: "games",
+  gamification: "points",
+  teach: "tools",
+  timer: "tools",
+  issues: "issues",
+};
+/** The tab a group of settings is under; a group with no tab of its own is with the lesson's. */
+export const adminTabOf = (group: string): AdminTab => ADMIN_TAB_OF[group] ?? "lesson";

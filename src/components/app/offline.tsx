@@ -51,7 +51,7 @@ const SAVED_KEY = "nur-albayan.offline-saved";
 
 /** The pages and book data a learner needs offline, in this locale. */
 function bookUrls(locale: string, pages: number[]) {
-  const tabs = ["", "/games", "/words", "/words?part=learned", "/badges", "/profile"];
+  const tabs = ["", "/games", "/words", "/words?part=practice", "/words?part=learned", "/badges", "/profile"];
   return [
     ...tabs.map((p) => `/${locale}${p}`),
     ...[...PLAYABLE].map((g) => `/${locale}/games/${g}`),
@@ -60,7 +60,8 @@ function bookUrls(locale: string, pages: number[]) {
 }
 
 /** The profile's card for keeping the whole book on this device, so it opens with no connection. */
-export function SaveBook() {
+/** Keeps the whole book on this device; `inside` draws it as a part of another card. */
+export function SaveBook({ inside = false }: { inside?: boolean }) {
   const t = useT();
   const { locale, lessons } = useApp();
   const online = useOnline();
@@ -110,8 +111,8 @@ export function SaveBook() {
   if (!ready) return null;
   const date = new Intl.DateTimeFormat(`${locale.code}-u-nu-${locale.numberingSystem}`, { dateStyle: "medium" });
   return (
-    <section className="nb-card nb-anim-rise">
-      <h2 className="nb-h2">{t("offline.title")}</h2>
+    <section className={inside ? "nb-stack-sm" : "nb-card nb-anim-rise"}>
+      {inside ? <h3 className="nb-h3 nb-m0">{t("offline.title")}</h3> : <h2 className="nb-h2">{t("offline.title")}</h2>}
       <p className="nb-muted nb-m0">{t("offline.text")}</p>
       {progress ? (
         <div className="nb-stack" role="status">

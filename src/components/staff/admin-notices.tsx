@@ -9,12 +9,14 @@ import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { SearchField, Seg, Select } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
 import { Icon } from "@/components/book/icon";
+import { Panel } from "@/components/book/ui";
 import { matchesSearch } from "@/modules/i18n/search";
 import type { NoticeRow } from "@/modules/teachers/service";
 import {
   type Condition,
   type Field,
   FIELDS,
+  inLocale,
   type NoticeInput,
   recipients,
   type TeacherFacts,
@@ -47,6 +49,42 @@ export function useConditionText() {
       op: t(`notices.op.${c.op}`),
       n: c.value,
     });
+}
+
+/** The message as a teacher will see it: the window, or the banner over their dashboard. */
+function Preview({ draft }: { draft: NoticeInput }) {
+  const t = useT();
+  const { locale } = useApp();
+  const n = inLocale(draft, locale.code);
+  const button = n.button && <span className="nb-btn nb-btn-ok nb-w-auto">{n.button.label}</span>;
+  return (
+    <section className="nb-stack" aria-labelledby="nb-notice-look">
+      <h2 className="nb-label nb-m0" id="nb-notice-look">
+        {t("notices.preview")}
+      </h2>
+      {!n.body.trim() ? (
+        <p className="nb-muted nb-m0">{t("notices.previewEmpty")}</p>
+      ) : draft.display === "banner" ? (
+        <div className="nb-card nb-notice-banner nb-m0">
+          <Icon name="bulb" size={28} tone="yellow" />
+          <p className="nb-notice-body nb-m0" dir="auto">
+            {n.body}
+          </p>
+          {button}
+        </div>
+      ) : (
+        <div className="nb-card nb-notice-window">
+          <p className="nb-row nb-center-y nb-m0">
+            <Icon name="bulb" size={24} tone="yellow" /> <b>{t("notices.fromAdmin")}</b>
+          </p>
+          <p className="nb-notice-body nb-m0" dir="auto">
+            {n.body}
+          </p>
+          {button}
+        </div>
+      )}
+    </section>
+  );
 }
 
 /**
@@ -133,237 +171,246 @@ export function AdminNotices({ teachers, notices }: { teachers: TeacherFacts[]; 
 
   return (
     <div className="nb-stack-lg">
-      <PageHead title={t("notices.title")} intro={t("notices.intro")} className="nb-stack">
-        <h2 className="nb-h2">{t("notices.write")}</h2>
-        <label className="nb-field">
-          <span className="nb-label">{t("notices.bodyAr")}</span>
-          <textarea
-            className="nb-input"
-            dir="rtl"
-            lang="ar"
-            rows={4}
-            maxLength={2000}
-            value={draft.bodyAr}
-            onChange={(e) => set({ bodyAr: e.target.value })}
-          />
-        </label>
-        <label className="nb-field">
-          <span className="nb-label">{t("notices.bodyEn")}</span>
-          <textarea
-            className="nb-input"
-            dir="ltr"
-            lang="en"
-            rows={4}
-            maxLength={2000}
-            value={draft.bodyEn}
-            onChange={(e) => set({ bodyEn: e.target.value })}
-          />
-        </label>
-        <p className="nb-muted nb-m0">{t("notices.bodyHint")}</p>
-        {/* One language left empty: the teachers of the other language read this one instead, so say so. */}
-        {Boolean(draft.bodyAr.trim()) !== Boolean(draft.bodyEn.trim()) && (
-          <p className="nb-error nb-m0" role="status">
-            {t(draft.bodyAr.trim() ? "notices.onlyAr" : "notices.onlyEn")}
-          </p>
-        )}
-
-        <h2 className="nb-h2">{t("notices.button")}</h2>
-        <div className="nb-notice-button">
+      <PageHead
+        bare
+        title={t("notices.title")}
+        intro={t("notices.intro")}
+        back={{ href: t.href("/admin/people"), label: t("admin.peopleTitle") }}
+      />
+      <div className="nb-admin-two">
+        <Panel title={t("notices.write")} intro={t("notices.bodyHint")} icon="pen" headId="nb-notice-write">
           <label className="nb-field">
-            <span className="nb-label">{t("notices.buttonAr")}</span>
-            <input
+            <span className="nb-label">{t("notices.bodyAr")}</span>
+            <textarea
               className="nb-input"
               dir="rtl"
               lang="ar"
-              maxLength={60}
-              value={draft.buttonAr}
-              onChange={(e) => set({ buttonAr: e.target.value })}
+              rows={4}
+              maxLength={2000}
+              value={draft.bodyAr}
+              onChange={(e) => set({ bodyAr: e.target.value })}
             />
           </label>
           <label className="nb-field">
-            <span className="nb-label">{t("notices.buttonEn")}</span>
-            <input
+            <span className="nb-label">{t("notices.bodyEn")}</span>
+            <textarea
               className="nb-input"
               dir="ltr"
               lang="en"
-              maxLength={60}
-              value={draft.buttonEn}
-              onChange={(e) => set({ buttonEn: e.target.value })}
+              rows={4}
+              maxLength={2000}
+              value={draft.bodyEn}
+              onChange={(e) => set({ bodyEn: e.target.value })}
             />
           </label>
-          <label className="nb-field">
-            <span className="nb-label">{t("notices.buttonUrl")}</span>
-            <input
-              className="nb-input"
-              dir="ltr"
-              inputMode="url"
-              maxLength={500}
-              placeholder="/ar/teacher"
-              value={draft.buttonUrl}
-              onChange={(e) => set({ buttonUrl: e.target.value })}
-            />
-          </label>
-        </div>
+          {/* One language left empty: the teachers of the other language read this one instead, so say so. */}
+          {Boolean(draft.bodyAr.trim()) !== Boolean(draft.bodyEn.trim()) && (
+            <p className="nb-error nb-m0" role="status">
+              {t(draft.bodyAr.trim() ? "notices.onlyAr" : "notices.onlyEn")}
+            </p>
+          )}
 
-        <Seg
-          label={t("notices.display")}
-          showLabel
-          value={draft.display}
-          onChange={(display) => set({ display })}
-          options={[
-            { value: "popup", label: t("notices.display.popup") },
-            { value: "banner", label: t("notices.display.banner") },
-          ]}
-        />
+          <details className="nb-notice-more">
+            <summary>{t("notices.button")}</summary>
+            <div className="nb-notice-button">
+              <label className="nb-field">
+                <span className="nb-label">{t("notices.buttonAr")}</span>
+                <input
+                  className="nb-input"
+                  dir="rtl"
+                  lang="ar"
+                  maxLength={60}
+                  value={draft.buttonAr}
+                  onChange={(e) => set({ buttonAr: e.target.value })}
+                />
+              </label>
+              <label className="nb-field">
+                <span className="nb-label">{t("notices.buttonEn")}</span>
+                <input
+                  className="nb-input"
+                  dir="ltr"
+                  lang="en"
+                  maxLength={60}
+                  value={draft.buttonEn}
+                  onChange={(e) => set({ buttonEn: e.target.value })}
+                />
+              </label>
+              <label className="nb-field">
+                <span className="nb-label">{t("notices.buttonUrl")}</span>
+                <input
+                  className="nb-input"
+                  dir="ltr"
+                  inputMode="url"
+                  maxLength={500}
+                  placeholder="/ar/teacher"
+                  value={draft.buttonUrl}
+                  onChange={(e) => set({ buttonUrl: e.target.value })}
+                />
+              </label>
+            </div>
+          </details>
 
-        <h2 className="nb-h2">{t("notices.to")}</h2>
-        <Seg
-          label={t("notices.to")}
-          value={named ? "named" : "conditions"}
-          onChange={(v) => setNamed(v === "named")}
-          options={[
-            { value: "conditions", label: t("notices.to.conditions") },
-            { value: "named", label: t("notices.to.named") },
-          ]}
-        />
-        {named ? (
-          <>
-            <SearchField
-              label={t("notices.findTeacher")}
-              clearLabel={t("notices.clearFind")}
-              value={find}
-              onChange={setFind}
-            />
-            <fieldset className="nb-checks">
-              <legend className="nb-label">{t("notices.pick")}</legend>
-              {byName
-                .filter((f) => draft.to.includes(f.id) || matchesSearch(f.name, find))
-                .map((f) => (
-                  <label key={f.id} className="nb-check">
-                    <input type="checkbox" checked={draft.to.includes(f.id)} onChange={() => toggleTo(f.id)} />
-                    <span dir="auto">{f.name}</span>
-                  </label>
+          <Seg
+            label={t("notices.display")}
+            showLabel
+            value={draft.display}
+            onChange={(display) => set({ display })}
+            options={[
+              { value: "popup", label: t("notices.display.popup") },
+              { value: "banner", label: t("notices.display.banner") },
+            ]}
+          />
+
+          <Seg
+            label={t("notices.to")}
+            showLabel
+            value={named ? "named" : "conditions"}
+            onChange={(v) => setNamed(v === "named")}
+            options={[
+              { value: "conditions", label: t("notices.to.conditions") },
+              { value: "named", label: t("notices.to.named") },
+            ]}
+          />
+          {named ? (
+            <>
+              <SearchField
+                label={t("notices.findTeacher")}
+                clearLabel={t("notices.clearFind")}
+                value={find}
+                onChange={setFind}
+              />
+              <fieldset className="nb-checks">
+                <legend className="nb-label">{t("notices.pick")}</legend>
+                {byName
+                  .filter((f) => draft.to.includes(f.id) || matchesSearch(f.name, find))
+                  .map((f) => (
+                    <label key={f.id} className="nb-check">
+                      <input type="checkbox" checked={draft.to.includes(f.id)} onChange={() => toggleTo(f.id)} />
+                      <span dir="auto">{f.name}</span>
+                    </label>
+                  ))}
+              </fieldset>
+            </>
+          ) : (
+            <>
+              <p className="nb-muted nb-m0">{t("notices.conditionsHint")}</p>
+              <ol className="nb-stack nb-conditions">
+                {draft.conditions.map((c, i) => (
+                  <li key={i} className="nb-condition" aria-label={t("notices.condN", { n: i + 1 })}>
+                    <Select<Field>
+                      label={t("notices.field")}
+                      value={c.field}
+                      onChange={(field) =>
+                        setCond(i, { field, tool: field === "toolUses" ? (c.tool ?? tools[0]) : undefined })
+                      }
+                      options={FIELDS.map((f) => ({ value: f, label: t(`notices.field.${f}`) }))}
+                    />
+                    {c.field === "toolUses" && (
+                      <Select<string>
+                        label={t("notices.tool")}
+                        value={c.tool ?? tools[0]}
+                        onChange={(tool) => setCond(i, { tool })}
+                        options={tools.map((x) => ({ value: x, label: label(x) }))}
+                      />
+                    )}
+                    <Select<"gte" | "lte">
+                      label={t("notices.opLabel")}
+                      value={c.op}
+                      onChange={(op) => setCond(i, { op })}
+                      options={[
+                        { value: "gte", label: t("notices.op.gte") },
+                        { value: "lte", label: t("notices.op.lte") },
+                      ]}
+                    />
+                    <label className="nb-field">
+                      <span className="nb-label">{t(`notices.unit.${c.field}`)}</span>
+                      <input
+                        className="nb-input"
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={100000}
+                        value={c.value}
+                        onChange={(e) => setCond(i, { value: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="nb-btn nb-btn-quiet nb-w-auto"
+                      onClick={() => set({ conditions: draft.conditions.filter((_, j) => j !== i) })}
+                    >
+                      <Icon name="trash" size={20} /> {t("notices.removeCond")}
+                    </button>
+                  </li>
                 ))}
-            </fieldset>
-          </>
-        ) : (
-          <>
-            <p className="nb-muted nb-m0">{t("notices.conditionsHint")}</p>
-            <ol className="nb-stack nb-conditions">
-              {draft.conditions.map((c, i) => (
-                <li key={i} className="nb-condition" aria-label={t("notices.condN", { n: i + 1 })}>
-                  <Select<Field>
-                    label={t("notices.field")}
-                    value={c.field}
-                    onChange={(field) =>
-                      setCond(i, { field, tool: field === "toolUses" ? (c.tool ?? tools[0]) : undefined })
-                    }
-                    options={FIELDS.map((f) => ({ value: f, label: t(`notices.field.${f}`) }))}
-                  />
-                  {c.field === "toolUses" && (
-                    <Select<string>
-                      label={t("notices.tool")}
-                      value={c.tool ?? tools[0]}
-                      onChange={(tool) => setCond(i, { tool })}
-                      options={tools.map((x) => ({ value: x, label: label(x) }))}
-                    />
-                  )}
-                  <Select<"gte" | "lte">
-                    label={t("notices.opLabel")}
-                    value={c.op}
-                    onChange={(op) => setCond(i, { op })}
-                    options={[
-                      { value: "gte", label: t("notices.op.gte") },
-                      { value: "lte", label: t("notices.op.lte") },
-                    ]}
-                  />
-                  <label className="nb-field">
-                    <span className="nb-label">{t(`notices.unit.${c.field}`)}</span>
-                    <input
-                      className="nb-input"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={100000}
-                      value={c.value}
-                      onChange={(e) => setCond(i, { value: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="nb-btn nb-btn-quiet nb-w-auto"
-                    onClick={() => set({ conditions: draft.conditions.filter((_, j) => j !== i) })}
-                  >
-                    <Icon name="trash" size={20} /> {t("notices.removeCond")}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            {draft.conditions.length < 10 && (
-              <button
-                type="button"
-                className="nb-btn nb-btn-soft nb-w-auto nb-self-start"
-                onClick={() => set({ conditions: [...draft.conditions, { field: "hours", op: "gte", value: 1 }] })}
-              >
-                <Icon name="check" size={20} /> {t("notices.addCond")}
-              </button>
-            )}
-          </>
-        )}
-
-        <p className="nb-notice-reach" role="status">
-          {named || draft.conditions.length
-            ? t("notices.reach", { n: reach, total: teachers.length })
-            : t("notices.reachAll", { n: teachers.length })}
-        </p>
-        {error && (
-          <p className="nb-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="button" className="nb-btn nb-btn-ok nb-w-auto nb-self-start" onClick={ask} disabled={busy}>
-          <Icon name="share" size={22} /> {t("notices.publish")}
-        </button>
-      </PageHead>
-
-      <section className="nb-card nb-anim-rise nb-stack">
-        <h2 className="nb-h2">{t("notices.sentList")}</h2>
-        {notices.length ? (
-          <ul className="nb-stack" role="list">
-            {notices.map((n) => (
-              <li key={n.id} className="nb-notice-row">
-                <p className="nb-m0 nb-muted">
-                  {date.format(new Date(n.sentAt))} · {t(`notices.display.${n.display}`)}
-                </p>
-                <p className="nb-notice-body nb-m0" dir="auto">
-                  {locale.code === "ar" ? n.bodyAr || n.bodyEn : n.bodyEn || n.bodyAr}
-                </p>
-                <p className="nb-m0 nb-muted">
-                  {n.to.length
-                    ? t("notices.toNamed", {
-                        names: n.to.map((id) => nameOf.get(id) ?? t("notices.goneTeacher")).join(t("a11y.sep")),
-                      })
-                    : n.conditions.length
-                      ? n.conditions.map((c) => condText(c)).join(t("a11y.sep"))
-                      : t("notices.allTeachers")}
-                </p>
-                <p className="nb-m0">
-                  {t("notices.stats", { n: n.sent, seen: t.num(n.seen), clicked: t.num(n.clicked) })}
-                </p>
+              </ol>
+              {draft.conditions.length < 10 && (
                 <button
                   type="button"
-                  className="nb-btn nb-btn-quiet nb-w-auto nb-self-start"
-                  onClick={() => setRemoving(n)}
+                  className="nb-btn nb-btn-soft nb-w-auto nb-self-start"
+                  onClick={() => set({ conditions: [...draft.conditions, { field: "hours", op: "gte", value: 1 }] })}
                 >
-                  <Icon name="trash" size={20} /> {t("notices.remove")}
+                  <Icon name="check" size={20} /> {t("notices.addCond")}
                 </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="nb-muted nb-m0">{t("notices.noneSent")}</p>
-        )}
-      </section>
+              )}
+            </>
+          )}
+
+          <p className="nb-notice-reach" role="status">
+            {named || draft.conditions.length
+              ? t("notices.reach", { n: reach, total: teachers.length })
+              : t("notices.reachAll", { n: teachers.length })}
+          </p>
+          {error && (
+            <p className="nb-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="button" className="nb-btn nb-btn-primary" onClick={ask} disabled={busy}>
+            <Icon name="share" size={22} /> {t("notices.publish")}
+          </button>
+        </Panel>
+        <div className="nb-stack-lg nb-admin-side">
+          <Preview draft={draft} />
+          <Panel title={t("notices.sentList")} icon="share" headId="nb-notice-sent">
+            {notices.length ? (
+              <ul className="nb-stack" role="list">
+                {notices.map((n) => (
+                  <li key={n.id} className="nb-notice-row">
+                    <p className="nb-m0 nb-muted">
+                      {date.format(new Date(n.sentAt))} · {t(`notices.display.${n.display}`)}
+                    </p>
+                    <p className="nb-notice-body nb-m0" dir="auto">
+                      {locale.code === "ar" ? n.bodyAr || n.bodyEn : n.bodyEn || n.bodyAr}
+                    </p>
+                    <p className="nb-m0 nb-muted">
+                      {n.to.length
+                        ? t("notices.toNamed", {
+                            names: n.to.map((id) => nameOf.get(id) ?? t("notices.goneTeacher")).join(t("a11y.sep")),
+                          })
+                        : n.conditions.length
+                          ? n.conditions.map((c) => condText(c)).join(t("a11y.sep"))
+                          : t("notices.allTeachers")}
+                    </p>
+                    <p className="nb-m0">
+                      {t("notices.stats", { n: n.sent, seen: t.num(n.seen), clicked: t.num(n.clicked) })}
+                    </p>
+                    <button
+                      type="button"
+                      className="nb-btn nb-btn-quiet nb-w-auto nb-self-start"
+                      onClick={() => setRemoving(n)}
+                    >
+                      <Icon name="trash" size={20} /> {t("notices.remove")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="nb-muted nb-m0">{t("notices.noneSent")}</p>
+            )}
+          </Panel>
+        </div>
+      </div>
 
       {confirm && (
         <Dialog

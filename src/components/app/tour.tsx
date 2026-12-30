@@ -8,14 +8,15 @@ import { announce } from "@/components/app/announce";
 import { lessMotion } from "@/components/app/less-motion";
 import { track } from "@/components/app/usage";
 import { Icon } from "@/components/book/icon";
-import { useStaffViewer } from "@/components/staff/reader-chip";
+import { useParentViewer, useStaffViewer } from "@/components/staff/reader-chip";
 import { TOURS, type TourId } from "@/modules/onboarding/tours";
 
 /**
  * The teacher's guided tours: a short welcome the first time, then three or four points the first time each main
  * screen opens. A step points at an element (most are marked data-tour="…"), or stands in the middle when that is not on the
  * screen. A click elsewhere puts the tour aside: a button brings it back now, and the next visit opens it where it
- * stopped. "Skip" ends it for good; the settings can play every tour again. Only staff see tours.
+ * stopped. "Skip" ends it for good; the settings can play every tour again. Only staff see these; a class student has
+ * one of their own (`forStudent`), played again from the Help menu.
  */
 
 /**
@@ -66,6 +67,10 @@ export function markStart(step: "game" | "tools" | "homework") {
   }
 }
 
+const ASKED = "nb-tour-start";
+/** Starts one tour of the open screen from its first step, whether it was seen before or not ("Start the tour"). */
+export const startTour = (id: TourId) => window.dispatchEvent(new CustomEvent(ASKED, { detail: id }));
+
 // One tour at a time on a screen: a second waits until the first is closed or put aside. And one resume button: a
 // tour put aside after another takes its place (the other reopens on the next visit).
 let owner: TourId | null = null;
@@ -106,9 +111,22 @@ function findTarget(selector?: string): HTMLElement | null {
  * than the welcome start only on a screen opened after the welcome was finished, so a teacher is never given two in
  * a row.
  */
-export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[]; ready?: boolean }) {
+export function Tour({
+  id,
+  steps,
+  ready = true,
+  forStudent = false,
+}: {
+  id: TourId;
+  steps: TourStep[];
+  ready?: boolean;
+  /** A student's own tour: shown without a teacher signed in, and waiting for no welcome. */
+  forStudent?: boolean;
+}) {
   const t = useT();
-  const staff = useStaffViewer();
+  // The tours of the teacher's screens speak of students and classes: a parent has none, so they stay closed.
+  const parent = useParentViewer();
+  const staff = useStaffViewer() && !parent;
   const current = useSyncExternalStore(
     subscribe,
     () => owner,
@@ -146,7 +164,7 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
     if (parked === id) setParked(null);
     opened.current = false;
     giveBack();
-    if (how === "skip") announce(t("tour.skipped"));
+    if (how === "skip") announce(t(forStudent ? "tour.skippedStudent" : "tour.skipped"));
   }
   function pause(giveFocus: boolean) {
     if (step === null) return;
@@ -165,11 +183,11 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
   }
 
   useEffect(() => {
-    if (due.current !== undefined || !staff || !ready) return;
+    if (due.current !== undefined || !(staff || forStudent) || !ready) return;
     const mine = read(id);
-    const welcomed = id === "welcome" || finished(read("welcome"));
+    const welcomed = id === "welcome" || forStudent || finished(read("welcome"));
     due.current = !welcomed || finished(mine) ? null : Math.min(Number(mine) || 0, total - 1);
-  }, [staff, ready, id, total]);
+  }, [staff, forStudent, ready, id, total]);
 
   // Opens when due and no other tour is showing; waits otherwise.
   useEffect(() => {
@@ -186,6 +204,21 @@ export function Tour({ id, steps, ready = true }: { id: TourId; steps: TourStep[
     }, 500);
     return () => window.clearTimeout(wait);
   }, [current, id, step, paused, staff, ready]);
+
+  // Asked for by the screen's own button.
+  useEffect(() => {
+    const start = (e: Event) => {
+      if ((e as CustomEvent<TourId>).detail !== id || (owner && owner !== id)) return;
+      due.current = null;
+      before.current = document.activeElement as HTMLElement | null;
+      if (parked === id) setParked(null);
+      setPaused(null);
+      setOwner(id);
+      setStep(0);
+    };
+    window.addEventListener(ASKED, start);
+    return () => window.removeEventListener(ASKED, start);
+  }, [id]);
 
   // Leaving the screen with the tour open: it opens at the same step next time.
   useEffect(

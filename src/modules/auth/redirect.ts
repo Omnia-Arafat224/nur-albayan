@@ -25,12 +25,14 @@ export function publicOrigin(req: Request) {
 }
 
 /** Where Supabase sends people back after an emailed link or a provider such as Google. */
-export function callbackUrl(req: Request, locale: string, next?: string) {
+export function callbackUrl(req: Request, locale: string, next?: string, as?: string) {
   const site = publicOrigin(req);
   const back = new URL("/auth/callback", site);
   back.searchParams.set("locale", locale);
   const path = safePath(next);
   if (path) back.searchParams.set("next", path);
+  // Which door they came in by, read only if the account is new (see `ensureAccount`).
+  if (as === "student" || as === "parent") back.searchParams.set("as", as);
   return back.toString();
 }
 

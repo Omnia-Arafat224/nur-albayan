@@ -13,6 +13,16 @@ import { recordSession } from "../src/modules/progress/server";
 
 export const FIXTURE_ADMIN = "00000000-0000-4000-8000-00000000a001";
 export const FIXTURE_TEACHER = "00000000-0000-4000-8000-00000000a002";
+export const FIXTURE_PARENT = "00000000-0000-4000-8000-00000000a003";
+
+/** A sample parent, linked to one child of the sample class. */
+async function parentFixture(db: Db) {
+  const [has] = await db.select().from(s.profiles).where(eq(s.profiles.id, FIXTURE_PARENT));
+  if (has) return;
+  await db.insert(s.profiles).values({ id: FIXTURE_PARENT, displayName: "أم مريم", roleKey: "parent", locale: "ar" });
+  const [child] = await db.select({ id: s.students.id }).from(s.students).where(eq(s.students.username, "student1"));
+  if (child) await db.insert(s.guardians).values({ profileId: FIXTURE_PARENT, studentId: child.id });
+}
 
 const STUDENTS: { name: string; reach: number; skill: number }[] = [
   { name: "مريم", reach: 41, skill: 0.92 },
@@ -32,7 +42,10 @@ const rand = (key: string) => {
 
 export async function runDevFixtures(db: Db) {
   const [has] = await db.select().from(s.profiles).where(eq(s.profiles.id, FIXTURE_TEACHER));
-  if (has) return false;
+  if (has) {
+    await parentFixture(db);
+    return false;
+  }
   await db.insert(s.profiles).values([
     { id: FIXTURE_ADMIN, displayName: "المشرف", roleKey: "admin", locale: "ar" },
     { id: FIXTURE_TEACHER, displayName: "أ. هدى", roleKey: "teacher", locale: "ar" },
@@ -96,5 +109,6 @@ export async function runDevFixtures(db: Db) {
       });
     }
   }
+  await parentFixture(db);
   return true;
 }

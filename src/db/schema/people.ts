@@ -4,7 +4,7 @@ import { id, timestamps } from "./_columns";
 import { translationsForKey } from "./_i18n";
 import { locales } from "./platform";
 
-/** admin, teacher, student. What each can do is in role_permissions. */
+/** admin, teacher, parent, student. What each can do is in role_permissions. */
 export const roles = pgTable("roles", {
   key: text("key").primaryKey(),
   position: integer("position").notNull().default(0),
@@ -45,6 +45,8 @@ export const profiles = pgTable("profiles", {
   roleKey: text("role_key")
     .notNull()
     .references(() => roles.key, { onUpdate: "cascade" }),
+  /** The person avatar a teacher, parent or admin picked: a key in seed/people-avatars.json; null shows their initial. */
+  avatar: text("avatar"),
   status: profileStatus("status").notNull().default("active"),
   ...timestamps(),
 }).enableRLS();
@@ -115,6 +117,24 @@ export const students = pgTable("students", {
   ...timestamps(),
 }).enableRLS();
 
+/**
+ * A parent linked to a child who is in a teacher's class (with the card the child signs in with). The parent's own
+ * children are not here: those are readers kept in their account (students.keptByProfileId). Both parents may be linked.
+ */
+export const guardians = pgTable(
+  "guardians",
+  {
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    linkedAt: timestamp("linked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.studentId] })],
+).enableRLS();
+
 /** A teacher's pen drawing on one page of the book, so it follows them from the device they prepare on to the class. */
 export const teacherPens = pgTable(
   "teacher_pens",
@@ -136,6 +156,8 @@ export const classrooms = pgTable("classrooms", {
     .references(() => profiles.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   joinCode: text("join_code").notNull().unique(),
+  /** The clay picture the teacher picked for it (modules/classroom/pictures); none: one is chosen from its id. */
+  picture: text("picture"),
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   ...timestamps(),
 }).enableRLS();

@@ -7,6 +7,8 @@ import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
 import type { Viewer } from "@/modules/auth/viewer";
 
+import { publishNotice } from "@/modules/teachers/service";
+
 import { isJpeg, saveImage } from "./images";
 import { type IssueInput, type IssueStatus, MAX_IMAGE_BYTES, REPORTS_PER_HOUR } from "./shared";
 
@@ -72,23 +74,28 @@ export type IssueRow = {
   reporter: string | null;
   reporterRole: string | null;
   hasImage: boolean;
+  /** Sent by a teacher with a live account, who can be answered on their dashboard. */
+  canReply: boolean;
   createdAt: string;
 };
 
-/** The newest reports first (the last 500). */
-export async function listIssues(db: Db): Promise<IssueRow[]> {
+/** The newest reports first (the last 500), all of them or those with one status. */
+export async function listIssues(db: Db, status?: IssueStatus): Promise<IssueRow[]> {
   const rows = await db
     .select({
       r: s.issueReports,
       profileName: s.profiles.displayName,
+      profileRole: s.profiles.roleKey,
+      profileStatus: s.profiles.status,
       studentName: s.students.displayName,
     })
     .from(s.issueReports)
     .leftJoin(s.profiles, eq(s.profiles.id, s.issueReports.reporterProfileId))
     .leftJoin(s.students, eq(s.students.id, s.issueReports.reporterStudentId))
+    .where(status ? eq(s.issueReports.status, status) : undefined)
     .orderBy(desc(s.issueReports.createdAt))
     .limit(500);
-  return rows.map(({ r, profileName, studentName }) => ({
+  return rows.map(({ r, profileName, profileRole, profileStatus, studentName }) => ({
     id: r.id,
     number: r.number,
     kind: r.kind,
@@ -100,6 +107,7 @@ export async function listIssues(db: Db): Promise<IssueRow[]> {
     reporter: profileName ?? studentName ?? null,
     reporterRole: r.reporterRole,
     hasImage: Boolean(r.imagePath),
+    canReply: profileRole === "teacher" && profileStatus === "active",
     createdAt: r.createdAt.toISOString(),
   }));
 }
@@ -111,6 +119,38 @@ export async function setIssueStatus(db: Db, id: string, status: IssueStatus) {
     .where(eq(s.issueReports.id, id))
     .returning({ id: s.issueReports.id });
   return out.length > 0;
+}
+
+/** How many reports nobody has looked at yet, for the admin's menu. */
+export async function newIssueCount(db: Db) {
+  const [{ n }] = await db.select({ n: count() }).from(s.issueReports).where(eq(s.issueReports.status, "new"));
+  return n;
+}
+
+const ARABIC = /\p{Script=Arabic}/u;
+
+/**
+ * Answers the teacher who sent a report, with a message on their dashboard as the admin's other messages are (it shows
+ * in the list of sent ones too). False when the sender cannot be reached this way: a visitor, a student, a parent.
+ */
+export async function replyToIssue(db: Db, id: string, authorId: string, text: string) {
+  const [r] = await db
+    .select({ to: s.issueReports.reporterProfileId })
+    .from(s.issueReports)
+    .where(eq(s.issueReports.id, id));
+  if (!r?.to) return false;
+  const inArabic = ARABIC.test(text);
+  const sent = await publishNotice(db, authorId, {
+    bodyAr: inArabic ? text : "",
+    bodyEn: inArabic ? "" : text,
+    buttonAr: "",
+    buttonEn: "",
+    buttonUrl: "",
+    display: "popup",
+    conditions: [],
+    to: [r.to],
+  });
+  return sent > 0;
 }
 
 export async function issueImagePath(db: Db, id: string) {

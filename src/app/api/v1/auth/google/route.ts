@@ -12,11 +12,13 @@ const input = z.object({
   /** The nonce the page made; Google signed its SHA-256 into the token. */
   nonce: z.string().min(16).max(200),
   locale: z.string().max(10),
+  /** The door that was open, if any (see `ensureAccount`). */
+  as: z.string().max(20).nullish(),
 });
 
 /**
  * Google One Tap: the page sends the token Google gave it, Supabase checks it and sets the session cookies, and the
- * account is made on first use (a teacher, like any new account). Answers with the role, so the page can open the
+ * account is made on first use (a teacher's, unless the student's or the parent's door was open). Answers with the role, so the page can open the
  * dashboard.
  */
 export async function POST(req: Request) {
@@ -28,6 +30,6 @@ export async function POST(req: Request) {
     await supabaseServer()
   ).auth.signInWithIdToken({ provider: "google", token: b.data.credential, nonce: b.data.nonce });
   if (error || !data.user) return problem(401, error?.message ?? "Google sign-in failed");
-  const account = await ensureAccount(await getDb(), data.user, b.data.locale);
+  const account = await ensureAccount(await getDb(), data.user, b.data.locale, b.data.as);
   return privateJson({ ok: true, roleKey: account?.roleKey ?? null });
 }

@@ -32,6 +32,14 @@ describe("sign-in redirects", () => {
     expect(url.searchParams.has("next")).toBe(false);
   });
 
+  it("carries the student's door, and no other role", () => {
+    const door = (as?: string) =>
+      new URL(callbackUrl(new Request("http://internal/api"), "ar", undefined, as)).searchParams.get("as");
+    expect(door("student")).toBe("student");
+    expect(door("admin")).toBe(null);
+    expect(door()).toBe(null);
+  });
+
   it("offers only known social providers that are switched on", () => {
     expect(socialProviders()).toEqual([]);
     process.env.AUTH_PROVIDERS = " Google, myspace ";

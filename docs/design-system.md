@@ -216,7 +216,7 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 | Main action, chosen tab or menu item | `color.purple.deep` | `#4C1889` | `#CDB6F7` |
 | Behind the chosen item, icon tiles | `color.action.soft` | `#F4EEFC` | `#2E2350` |
 | The one big call (start, open the cards) | `color.highlight` | `#FFD25A` | `#FFD25A` |
-| Info notes, the dashboard's header and menu | `color.note` | `#FFFDF0` | `#2A2142` |
+| Info notes and small figure tiles (headers and menus are `color.surface`, never cream) | `color.note` | `#FFFDF0` | `#2A2142` |
 
 These are the shipped values. Small red text uses `color.red.text`, a darker red that is easier to read on cream. Each pill
 colour has a `.fill` and a `.line`.

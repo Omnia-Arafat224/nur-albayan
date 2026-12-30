@@ -20,7 +20,13 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
       key={current?.id}
       classes={classes.map((c) => ({ id: c.id, name: c.name, students: Number(c.students) }))}
       current={current ? { id: current.id, name: current.name, joinCode: current.joinCode } : null}
-      students={students.map((x) => ({ id: x.id, name: x.name, username: x.username }))}
+      students={students.map((x) => ({
+        id: x.id,
+        name: x.name,
+        username: x.username,
+        avatar: x.avatar,
+        colorTokenKey: x.colorTokenKey,
+      }))}
     />
   );
 }

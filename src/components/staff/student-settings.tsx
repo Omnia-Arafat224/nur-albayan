@@ -79,11 +79,14 @@ export function StudentSettings({
         intro={t(own("studentSettings.intro"), { name })}
       />
       <section className="nb-card nb-stack" aria-labelledby="nb-student-differ">
-        <div className="nb-spread nb-center-y">
-          <h2 className="nb-h2 nb-m0" id="nb-student-differ" ref={heading} tabIndex={-1}>
+        <div className="nb-row nb-center-y">
+          <span className="nb-panel-icon" aria-hidden="true">
+            <Icon name="star" size={24} />
+          </span>
+          <h2 className="nb-h2 nb-m0 nb-grow" id="nb-student-differ" ref={heading} tabIndex={-1}>
             {t(own("studentSettings.differTitle"))}
           </h2>
-          <span className="nb-tag">{t.num(differ.length)}</span>
+          {differ.length > 0 && <span className="nb-tag">{t.num(differ.length)}</span>}
         </div>
         {differ.length === 0 ? (
           <p className="nb-muted nb-m0">{t(own("studentSettings.same"), { name })}</p>

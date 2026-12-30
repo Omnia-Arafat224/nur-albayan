@@ -140,6 +140,9 @@ describe("a class's live lesson", () => {
     expect(await liveNow(db, room)).toBe(true);
     // The second opening goes back into the same lesson, at its page.
     expect((await liveView(db, room, null))!.state.page).toBe(7);
+    // Asked for a race, the open lesson goes to setting one up, at the same page.
+    await openLive(db, room, 9, true);
+    expect((await liveView(db, room, null))!.state).toMatchObject({ page: 7, activity: "race", race: null, paused: false });
     await liveView(db, room, lina);
     const seen = (await liveView(db, room, null))!;
     expect(seen.people.map((p) => [p.name, p.online])).toEqual([

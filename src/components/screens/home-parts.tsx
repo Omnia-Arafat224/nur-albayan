@@ -276,6 +276,9 @@ const parseFolded = (raw: string): number[] | null => {
   }
 };
 
+/** The units' colours in the book's order (the TeachHome board), for a unit whose data names none. */
+const UNIT_COLOURS = ["blue", "magenta", "teal", "purple", "red", "gold", "olive"].map((c) => `color.${c}`);
+
 /**
  * The whole book as folding stage panels of page tiles: the teacher's home and a class student's. A stage of one
  * page (the introduction, the alphabet) is a tile on its own, with no panel to fold.
@@ -320,7 +323,7 @@ export function BookLists({ home, rulePages }: { home: Home; rulePages: number[]
       )}
       {home.stages
         .filter((st) => !singles.includes(st))
-        .map((st) => {
+        .map((st, i) => {
           const pages = st.units.flatMap((u) => u.pages);
           const done = pages.filter((p) => isDone(home.me, p.bookPage)).length;
           const open = !folded.has(st.position);
@@ -330,7 +333,7 @@ export function BookLists({ home, rulePages }: { home: Home; rulePages: number[]
               key={st.position}
               className="nb-unit-panel"
               data-open={open ? "" : undefined}
-              style={{ "--unit": tokenVar(st.tagToken ?? "color.purple.deep") } as React.CSSProperties}
+              style={{ "--unit": tokenVar(st.tagToken ?? UNIT_COLOURS[i % UNIT_COLOURS.length]) } as React.CSSProperties}
               aria-labelledby={`nb-cards-stage-${st.position}`}
             >
               {/* Each stage folds away behind its heading's button, which says whether it is open. */}
@@ -350,7 +353,9 @@ export function BookLists({ home, rulePages }: { home: Home; rulePages: number[]
                     </span>
                     <span className="nb-small">{t("home.doneOf", { done: t.num(done), total: t.num(pages.length) })}</span>
                   </span>
-                  <span className="nb-fold-chev" aria-hidden="true" />
+                  <span className="nb-unit-chev" aria-hidden="true">
+                    <span className="nb-fold-chev" />
+                  </span>
                 </button>
               </h2>
               <ol className="nb-page-grid nb-plain" id={list} hidden={!open}>

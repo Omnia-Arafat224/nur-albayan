@@ -30,22 +30,28 @@ import { Num } from "@/components/book/parts";
 
 /** The book's pages: the one tab of its own in the header. */
 const CARDS = { path: "/cards", key: "nav.cards", icon: "grid-3" };
-/** The learner's own sections, under one "Student" menu in the header (with their stars on its button). */
+/** A teacher's sections beside the book's pages. */
 const STUDENT = [
   { path: "/games", key: "nav.games", icon: "cards" },
   { path: "/words", key: "nav.words", icon: "album" },
   { path: "/badges", key: "nav.badges", icon: "crown" },
 ];
 const TABS = [CARDS, ...STUDENT];
+/** A learner's tabs beside the book: the games, and "My achievements" with what opens from it (words, badges). */
+const LEARNER = [
+  { path: "/games", key: "nav.games", of: ["/games"] },
+  { path: "/profile", key: "nav.profile", of: ["/profile", "/words", "/badges"] },
+];
 
 /**
- * The site header, the same on every screen for everyone, the teacher's dashboard included: the book's name; the
- * book's pages and the "Student" menu (games, my words (the mistake bank and the album), badges, with the learner's
- * stars on its button), which for a teacher are four tabs side by side, as on their boards; then a "Help" menu (the
- * guide, reporting a problem, the language) and, for a reader, the settings and their avatar (with their level) that opens the profile; for a teacher, the
- * chip that picks the student they read with, their dashboard and their account (signing out). On narrow screens the
- * two sections drop to a second row. Inside a dashboard the sections and the chip give way to its name, the
- * notifications and a button that opens the cards. In the dashboard the server says who is signed in (`viewer`), so the header is right at once.
+ * The site header, the same on every screen for everyone, the teacher's dashboard included: the book's name; one pill
+ * of tabs (a learner's: the book, the games, "My achievements", and in a class "My homework" with what is left; a
+ * teacher's: the book, games, words, badges); a learner's stars; then a "Help" menu (the guide, reporting a problem,
+ * the language) and, for a reader, the settings and their avatar (with their level) that opens the profile; for a
+ * teacher, the chip that picks the student they read with, their dashboard and their account (signing out). On narrow
+ * screens the tabs drop to a second row. Inside a dashboard the tabs and the chip give way to its name, the
+ * notifications and a button that opens the cards. In the dashboard the server says who is signed in (`viewer`), so
+ * the header is right at once.
  */
 export function Header({
   viewer,
@@ -104,8 +110,6 @@ export function Header({
   const inDashboard = /^\/(teacher|admin|parent)(\/|$)/.test(rest);
   // In a dashboard the header is the dashboard's own: its name, the notifications and the way back to the cards.
   const board = staff && inDashboard;
-  const router = useRouter();
-  const inStudent = STUDENT.includes(current as (typeof STUDENT)[number]);
 
   useEffect(() => {
     strip.current?.querySelector('[aria-current="page"]')?.scrollIntoView({
@@ -120,21 +124,13 @@ export function Header({
       <Brand tag={area ? t(area.tag) : undefined} />
       {board && <b className="nb-hd-title">{t(staff.roleKey === "parent" ? "parent.title" : "nav.dashboard")}</b>}
       {!board && (
-        <nav className={`nb-hd-nav${staff ? " nb-hd-nav-staff" : ""}`} aria-label={t("nav.label")} ref={strip}>
+        <nav className="nb-hd-nav nb-hd-pill" aria-label={t("nav.label")} ref={strip}>
           <Link
             href={t.href(CARDS.path)}
             className="nb-hd-tab nb-tr-state nb-tr-press"
             data-tour="cards-tab"
             aria-current={current === CARDS ? "page" : undefined}
           >
-            {!staff && (
-              <Icon
-                name={CARDS.icon}
-                size={22}
-                tone={current === CARDS ? undefined : "gray"}
-                colours={current === CARDS ? ON_ACTION : undefined}
-              />
-            )}
             <span>{t(inClass ? "nav.myClass" : CARDS.key)}</span>
           </Link>
           {staff &&
@@ -150,74 +146,43 @@ export function Header({
                 </span>
               </Link>
             ))}
-          {!staff && (
-            <Dropdown
-              label={t("nav.studentMenu")}
-              className={`nb-hd-menu${inStudent ? " on" : ""}`}
-              trigger={
-                <>
-                  <Icon
-                    name="profile"
-                    size={22}
-                    tone={inStudent ? undefined : "gray"}
-                  />
-                  <span>{t("nav.student")}</span>
-                  {!hideScores && (
-                    <span className="nb-hd-stars">
-                      <Icon name="star" size={16} />
-                      <b aria-hidden="true">
-                        <Num n={stars} />
-                      </b>
-                      <span className="nb-sr-only">
-                        {t("nav.starsN", { n: t.num(stars) })}
-                      </span>
-                    </span>
-                  )}
-                  {left > 0 && (
-                    <span className="nb-hd-count">
-                      <b aria-hidden="true">
-                        <Num n={left} />
-                      </b>
-                      <span className="nb-sr-only">{t("home.homeworkNew", { n: t.num(left) })}</span>
-                    </span>
-                  )}
-                </>
-              }
-              groups={[
-                {
-                  items: [
-                    ...(inClass
-                      ? [
-                          {
-                            key: "homework",
-                            label: t("home.homework"),
-                            icon: <Icon name="pencil" size={22} />,
-                            hint: left > 0 ? t("home.homeworkNew", { n: t.num(left) }) : undefined,
-                            onSelect: () => router.push(t.href("/cards#homework")),
-                          },
-                        ]
-                      : []),
-                    ...STUDENT.map((x) => ({
-                    key: x.key,
-                    label: t(x.key),
-                    icon: <Icon name={x.icon} size={22} />,
-                    hint:
-                      x.path === "/badges" && !hideScores
-                        ? t("nav.starsN", { n: t.num(stars) })
-                        : undefined,
-                    current: x === current,
-                    onSelect: () => router.push(t.href(x.path)),
-                    })),
-                  ],
-                },
-              ]}
-            />
+          {!staff && inClass && (
+            <Link href={t.href("/cards#homework")} className="nb-hd-tab nb-tr-state nb-tr-press">
+              <span>{t("home.homework")}</span>
+              {left > 0 && (
+                <span className="nb-hd-count">
+                  <b aria-hidden="true">
+                    <Num n={left} />
+                  </b>
+                  <span className="nb-sr-only">{t("home.homeworkNew", { n: t.num(left) })}</span>
+                </span>
+              )}
+            </Link>
           )}
+          {!staff &&
+            LEARNER.map((x) => (
+              <Link
+                key={x.path}
+                href={t.href(x.path)}
+                className="nb-hd-tab nb-tr-state nb-tr-press"
+                aria-current={x.of.some((p) => rest.startsWith(p)) ? "page" : undefined}
+              >
+                <span>{t(x.key)}</span>
+              </Link>
+            ))}
         </nav>
       )}
       <div className="nb-hd-end">
         {menu}
         {board && rest.startsWith("/teacher") && <AlertsBell />}
+        {!staff && !hideScores && (
+          <Link href={t.href("/profile")} className="nb-hd-stars nb-tr-press" aria-label={t("nav.starsN", { n: t.num(stars) })}>
+            <Icon name="star" size={18} />
+            <b aria-hidden="true">
+              <Num n={stars} />
+            </b>
+          </Link>
+        )}
         <HelpMenu tour={inClass && current === CARDS && rest === CARDS.path ? "class" : undefined} />
         {/* A reader's settings are in "My profile"; a teacher's are in their dashboard's menu. */}
         {!staff && (

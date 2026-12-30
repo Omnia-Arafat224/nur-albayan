@@ -78,6 +78,9 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 .nb-btn-danger:hover{background:var(--nb-color-danger-soft)}
 /* The race's own call, filled in the red of the live lesson */
 .nb-btn-red{background:var(--nb-color-danger);color:var(--nb-color-action-ink);box-shadow:0 4px 0 color-mix(in srgb,var(--nb-color-danger) 70%,black)}
+.nb-btn-blue{border-color:var(--nb-color-blue);background:var(--nb-color-blue);color:var(--nb-color-surface)}
+.nb-btn-magenta{border-color:transparent;background:color-mix(in srgb,var(--nb-color-magenta) 80%,var(--nb-color-ink));color:var(--nb-color-surface)}
+.nb-btn:is(.nb-btn-blue,.nb-btn-magenta):hover{color:var(--nb-color-surface);filter:brightness(.94)}
 .nb-btn-quiet{background:transparent;color:var(--nb-color-purple-deep);border-color:transparent;min-height:44px;padding-inline:8px}
 .nb-btn-quiet.nb-btn-risk{color:var(--nb-color-danger)}
 .nb-cert-locked{display:flex;flex-direction:column;align-items:center;gap:12px}.nb-cert-locked .nb-meter{width:min(100%,360px)}
@@ -1789,7 +1792,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-hd-menu .nb-dropdown-btn:hover{background:var(--nb-color-paper)}
 .nb-hd-menu .nb-dropdown-face{display:inline-flex;flex-direction:row;align-items:center;gap:6px;text-align:start}
 .nb-hd-menu.on .nb-dropdown-btn{background:var(--nb-color-pill-lavender-fill);border-color:var(--nb-color-pill-lavender-line);color:var(--nb-color-purple-deep);font-weight:900}
-.nb-hd-stars{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:var(--nb-color-pill-yellow-fill);border:2px solid var(--nb-color-pill-yellow-line);color:var(--nb-color-ink);font-size:14px}
+.nb-hd-stars{flex:none;display:inline-flex;align-items:center;gap:4px;height:38px;box-sizing:border-box;padding:0 10px;text-decoration:none;border-radius:999px;background:var(--nb-color-pill-yellow-fill);border:2px solid var(--nb-color-pill-yellow-line);color:var(--nb-color-ink);font-size:14px}
 .nb-hd-menu-help .nb-dropdown-btn{height:40px;min-height:40px;border-color:var(--nb-color-pill-lavender-line);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-weight:900;font-size:14px}
 /* A combobox (controls.tsx): a pill field (an avatar, the text, a chevron) and a floating list of grouped options. */
 .nb-combo{position:relative;min-width:0}
@@ -2027,22 +2030,30 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-hero-go{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:28px;background:var(--panel);color:var(--panel-ink);box-shadow:var(--nb-shadow-lift)}
 .nb-hero-go-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .nb-hero-go-tag{font-size:13px;font-weight:900;padding:3px 12px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
-.nb-hero-go-title{margin:0;font-size:44px;line-height:1.5;font-weight:700;color:var(--panel-ink)}
+.nb-hero-go-title em{font-style:normal;color:var(--nb-color-highlight)}
+.nb-hero-go-title{margin:0;font-size:52px;line-height:1.5;font-weight:700;color:var(--panel-ink)}
 .nb-hero-go-where,.nb-hero-go-count{font-weight:800;font-size:15px}
 .nb-hero-dots{display:flex;flex-wrap:wrap;gap:6px}
 .nb-hero-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px dashed var(--panel-ink)}
 .nb-hero-dots i[data-done]{border:0;background:var(--nb-color-success)}
 .nb-hero-dots i[data-here]{border:3px solid var(--nb-color-highlight);background:var(--nb-color-highlight);transform:scale(1.25)}
+/* The giraffe on two circles, with what it says; the book's four colours along the top. */
+.nb-hero-go:has(.nb-hero-art){min-height:340px;box-sizing:border-box;background:radial-gradient(circle at left -20px bottom -40px,color-mix(in srgb,var(--panel-ink) 16%,var(--panel)) 0 135px,color-mix(in srgb,var(--panel-ink) 8%,var(--panel)) 136px 205px,transparent 206px) var(--panel)}
+.nb-hero-go:has(.nb-hero-art)::before{content:"";position:absolute;inset-inline:0;top:0;height:8px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
+.nb-hero-art{flex:none;position:relative;align-self:stretch;width:240px;display:flex;align-items:flex-end;justify-content:center}
+.nb-hero-art::before{content:"";position:absolute;bottom:2px;width:170px;height:24px;border-radius:50%;background:var(--nb-color-purple-night)}
+.nb-hero-art>img{position:relative}
+.nb-hero-say{position:absolute;z-index:1;top:0;inset-inline-start:0;padding:8px 14px;border-radius:18px;border-end-end-radius:4px;background:var(--nb-color-surface);color:var(--nb-color-ink);font-weight:800;font-size:15px}
 .nb-hero-go-alt{background:transparent;color:var(--panel-ink);border-color:var(--panel-ink)}
 .nb-hero-go-alt:hover{color:var(--panel-ink);background:var(--nb-color-purple-night)}
-.nb-hero-go-pic{flex:none;width:150px;height:200px;border-radius:16px;overflow:hidden;background:var(--nb-color-surface);border:4px solid var(--nb-color-surface);box-shadow:var(--nb-shadow-lift);transform:rotate(-4deg);display:flex;align-items:center;justify-content:center}
-.nb-hero-go-pic img{width:100%;height:100%;object-fit:cover;object-position:top}
 .nb-home-side{display:flex;flex-direction:column;gap:16px}
 .nb-side-card{display:flex;flex-direction:row;align-items:center;gap:16px;padding:18px}
-.nb-side-icon{flex:none;width:76px;height:76px;border-radius:20px;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
+.nb-side-icon{flex:none;width:88px;height:88px;border-radius:24px;background:var(--nb-color-pill-sky-fill);display:flex;align-items:center;justify-content:center}
 .nb-side-icon-pink{background:var(--nb-color-pill-pink-fill)}
 .nb-side-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.nb-go-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:14px 20px}
+.nb-card.nb-go-bar{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px}
+.nb-go-icon{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--nb-color-action-soft)}
+.nb-go-bar>.nb-legend{margin-inline-start:auto}
 .nb-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700;color:var(--nb-color-ink-muted)}
 .nb-legend li{display:flex;align-items:center;gap:6px}
 .nb-legend i{width:16px;height:16px;border-radius:5px;box-sizing:border-box;border:2px solid var(--nb-color-border);background:var(--nb-color-surface)}
@@ -2050,45 +2061,53 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-legend i[data-here]{border-color:var(--nb-color-highlight-shadow);background:var(--nb-color-highlight)}
 /* learner: the journey of stations, one per stage */
 .nb-journey{display:flex;flex-direction:column;gap:14px}
-.nb-stations{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:18px 12px 14px;border-radius:var(--nb-radius-card);background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift);scrollbar-width:thin}
-.nb-stations>li{flex:1 0 88px;position:relative}
-.nb-stations>li+li::before{content:"";position:absolute;top:22px;inset-inline-end:calc(50% + 24px);width:calc(100% - 44px);height:4px;border-radius:4px;background:var(--nb-color-border)}
 .nb-station{font:inherit;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 2px 6px;border:0;border-radius:16px;background:none;color:var(--nb-color-ink);cursor:pointer}
-.nb-station-dot{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid var(--nb-color-border);background:var(--nb-color-surface);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--nb-color-ink-muted)}
-.nb-station[data-done] .nb-station-dot{background:var(--nb-color-success);border-color:var(--nb-color-success)}
-.nb-station[data-here] .nb-station-dot{background:var(--nb-color-purple-deep);border-color:var(--nb-color-highlight);color:var(--nb-color-action-ink);box-shadow:0 0 0 5px var(--nb-color-selection)}
-.nb-station[aria-pressed="true"]{background:var(--nb-color-action-soft)}
-.nb-station[aria-pressed="true"] .nb-station-name{color:var(--nb-color-purple-deep)}
 .nb-station-name{font-size:14px;font-weight:900;text-align:center;line-height:1.4}
 .nb-station-count{font-size:12px;font-weight:700;color:var(--nb-color-ink-muted)}
-.nb-station-here{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--nb-color-highlight);color:var(--nb-color-highlight-ink)}
 .nb-station-pages{display:flex;flex-direction:column;gap:12px}
-.nb-num-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.nb-num-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border-radius:16px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);color:var(--nb-color-ink);text-decoration:none;box-shadow:0 3px 0 var(--nb-color-border)}
-.nb-num-tile b{font-size:24px;font-weight:900}
-.nb-num-tile[data-done]{background:var(--nb-color-success);border-color:var(--nb-color-success);color:var(--nb-color-action-ink);box-shadow:0 3px 0 var(--nb-color-green-shadow)}
-.nb-num-tile[data-here]{background:var(--nb-color-highlight);border-color:var(--nb-color-highlight-shadow);color:var(--nb-color-highlight-ink);box-shadow:0 3px 0 var(--nb-color-highlight-shadow)}
-.nb-num-tile:hover{border-color:var(--nb-color-pill-lavender-line)}
+.nb-station-pages>h3{display:flex;align-items:center;gap:10px}
+.nb-station-pages>h3::before{content:"";flex:none;width:10px;height:30px;border-radius:6px;background:var(--unit)}
+.nb-stations{overflow-x:auto;overscroll-behavior-x:contain;border-radius:28px;background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);box-shadow:var(--nb-shadow-lift);scrollbar-width:thin}
+.nb-stations-in{position:relative;min-width:820px;padding:42px 14px 14px;box-sizing:border-box}
+.nb-stations-in>ol{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.nb-stations-path{position:absolute;inset-inline:44px;top:52px;width:calc(100% - 88px);height:60px;fill:none;stroke:var(--nb-color-border);stroke-width:6;stroke-dasharray:2 14;stroke-linecap:round}
+/* A station: the unit's clay ball in its ring, which fills as its pages are read; the giraffe stands where the reader is. */
+.nb-station-dot{position:relative;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--nb-color-surface) 80%,transparent 81%),conic-gradient(var(--nb-color-success) var(--read),var(--nb-color-border-soft,var(--nb-color-border)) 0)}
+.nb-station-dot>b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--unit) 82%,var(--nb-color-ink));color:var(--nb-color-surface);font-family:var(--nb-font-naskh);font-size:24px;line-height:1;box-shadow:inset 0 -5px 8px color-mix(in srgb,var(--nb-color-purple-night) 26%,transparent),inset 0 5px 8px color-mix(in srgb,var(--nb-color-action-ink) 40%,transparent)}
+.nb-station-dot>img{position:absolute;inset-block-start:-34px;inset-inline-start:19px}
+.nb-station::after{content:"";width:28px;height:4px;border-radius:999px}
+.nb-station[aria-pressed="true"]::after{background:var(--unit)}
+.nb-num-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+/* A page as a sheet with its corner folded. */
+.nb-num-tile{--fold:var(--nb-color-border-soft,var(--nb-color-border));position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;border-radius:18px;border-start-end-radius:6px;background:var(--nb-color-note);border:1.5px solid var(--nb-color-border);color:var(--nb-color-ink);text-decoration:none;box-shadow:0 4px 0 var(--nb-color-border)}
+.nb-num-tile::before{content:"";position:absolute;inset-block-start:0;inset-inline-end:0;width:18px;height:18px;border-end-start-radius:10px;background:var(--fold)}
+.nb-num-tile b{font-family:var(--nb-font-naskh);font-size:32px;line-height:1.3}
+.nb-num-tile:has(img) b{font-size:22px}
+.nb-num-tile[data-done]{--fold:var(--nb-color-green-shadow);background:var(--nb-color-success);border-color:var(--nb-color-success);color:var(--nb-color-action-ink);box-shadow:0 4px 0 var(--nb-color-green-shadow)}
+.nb-num-tile[data-here]{--fold:var(--nb-color-highlight-shadow);background:var(--nb-color-highlight);border-color:var(--nb-color-highlight-shadow);color:var(--nb-color-highlight-ink);box-shadow:0 4px 0 var(--nb-color-highlight-shadow)}
 @container nb (max-width: 900px){
 .nb-home-top{grid-template-columns:minmax(0,1fr)}
 }
 @container nb (max-width: 640px){
 /* The words and the page's picture side by side, then the two buttons in equal halves across the card. */
-.nb-hero-go{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;gap:8px 16px;padding:20px}
+.nb-hero-go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:26px 20px 20px}
+.nb-hero-go:has(.nb-hero-art){min-height:0}
+.nb-hero-art{grid-column:1/-1;order:-1;width:auto;align-items:center;justify-content:space-between;flex-direction:row-reverse}
+.nb-hero-art::before{display:none}
+.nb-hero-art>img{width:104px;height:104px}
+.nb-hero-say{position:static}
 .nb-hero-go-text{display:contents}
 .nb-hero-go-text>*{grid-column:1/-1;justify-self:start}
-.nb-hero-go-text>:is(.nb-hero-go-tag,.nb-hero-go-title,.nb-hero-go-where){grid-column:1}
-.nb-hero-go-pic{grid-column:2;grid-row:1/4;align-self:center;width:88px;height:117px}
 .nb-hero-go-text>.nb-row{justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin-block-start:6px}
 .nb-hero-go-text>.nb-row>.nb-btn{width:100%;padding-inline:8px;font-size:16px}
 .nb-side-text{align-self:stretch}
 .nb-side-text>.nb-btn{width:100%}
-.nb-hero-go-title{font-size:34px}
+.nb-hero-go-title{font-size:38px}
 .nb-page-grid{grid-template-columns:minmax(0,1fr)}
 .nb-home-head-end{margin-inline-start:0;width:100%}
 .nb-unit-progress .nb-unit-bar{width:56px}
-.nb-side-icon{width:60px;height:60px}
-.nb-num-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+.nb-num-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.nb-go-icon{display:none}
 }
 .nb-go-bar>.nb-cards-go{flex:0 1 auto;width:auto}
 /* A teacher with a student picked has a third tab (the student's menu) and a longer picker, about 1080px in all with a
@@ -2646,12 +2665,14 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-level-figs li>span>span{font-size:13px;font-weight:700;line-height:1.35}
 .nb-level-giraffe{flex:none}
 .nb-level-panel{container:levels / inline-size}
-@container levels (max-width:800px){.nb-level-giraffe{display:none}}
+@container levels (max-width:800px){.nb-level-giraffe{width:130px;height:130px}}
+@container levels (max-width:620px) and (min-width:420px){.nb-level-giraffe{display:none}}
+@container levels (max-width:420px){.nb-level-giraffe{align-self:center}}
 @container levels (max-width:720px){.nb-level-figs li{flex-direction:column;gap:4px;padding:10px 6px;text-align:center}}
 .nb-medals{container:medals / inline-size;display:flex;flex-direction:column;gap:12px}
 .nb-medals .nb-spread a,.nb-quick a{font-weight:800}
 .nb-medal-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-@container medals (max-width:760px){.nb-medal-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container medals (max-width:660px){.nb-medal-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container medals (max-width:460px){.nb-medal-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nb-medal{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:24px;border:1.5px solid var(--nb-color-border);background:var(--nb-color-surface);text-align:center;min-width:0}
 .nb-medal-pic{display:block;position:relative;width:86px;height:96px}
@@ -2778,22 +2799,34 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 /* ---------- a teacher's teaching screens (TPage, TCard, TGames, TWords, TBadges boards) ---------- */
 /* The header: whose view it is beside the name, the four sections as one pill of tabs, and the dashboard's button. */
 .nb-hd-tag{flex:none;padding:2px 10px;border-radius:999px;background:var(--nb-color-pill-mint-fill);color:var(--nb-color-ink);font-size:12px;font-weight:800;white-space:nowrap}
-.nb-hd-nav-staff{flex:0 1 auto;padding:4px;margin-inline:auto;border-radius:999px;background:var(--nb-color-pill-lavender-fill)}
-.nb-hd-nav-staff>.nb-hd-tab{height:40px;padding-inline:16px;border:0;color:var(--nb-color-purple-deep)}
-.nb-hd-nav-staff>.nb-hd-tab:hover:not([aria-current]){background:var(--nb-color-surface)}
-.nb-hd-nav-staff>.nb-hd-tab[aria-current="page"]{color:var(--nb-color-action-ink)}
+.nb-hd-pill{flex:0 1 auto;padding:4px;margin-inline:auto;border-radius:999px;background:var(--nb-color-pill-lavender-fill)}
+.nb-hd-nav.nb-hd-pill{display:flex;flex-wrap:nowrap}
+.nb-hd-pill>.nb-hd-tab{height:40px;padding-inline:16px;border:0;color:var(--nb-color-purple-deep)}
+.nb-hd-pill>.nb-hd-tab:hover:not([aria-current]){background:var(--nb-color-surface)}
+.nb-hd-pill>.nb-hd-tab[aria-current="page"]{color:var(--nb-color-action-ink)}
 .nb-hd-dash{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;height:42px;box-sizing:border-box;padding-inline:14px;border-radius:999px;border:1.5px solid var(--nb-color-purple-deep);background:var(--nb-color-surface);color:var(--nb-color-purple-deep);font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none}
 .nb-hd-dash[aria-current="page"]{background:var(--nb-color-pill-lavender-fill)}
 .nb-hd:has(.nb-hd-dash) .nb-hd-menu-help .nb-hd-menu-word{display:none}
 @container nb (max-width:1240px){
-.nb-hd:has(.nb-reader-chip)>.nb-hd-nav-staff{order:3;flex:1 0 100%;display:flex;flex-wrap:nowrap;justify-content:center;margin-inline:0;padding:4px;overflow:visible}
-.nb-hd-nav-staff>.nb-hd-tab{flex:0 1 160px;justify-content:center}
+.nb-hd:has(.nb-reader-chip)>.nb-hd-pill{order:3;flex:1 0 100%;display:flex;flex-wrap:nowrap;justify-content:center;margin-inline:0;padding:4px;overflow:visible}
+.nb-hd-pill>.nb-hd-tab{flex:0 1 160px;justify-content:center}
 }
 @container nb (max-width:760px){.nb-hd-dash{padding:0;width:42px}.nb-hd-dash>span:last-child{display:none}}
 @container nb (max-width:640px){
-.nb-hd-nav-staff>.nb-hd-tab{flex:1 1 0;min-width:0;min-height:40px;padding-inline:4px;font-size:14px;white-space:nowrap}
+.nb-hd-nav.nb-hd-pill{flex:1 0 100%;margin-inline:0;box-sizing:border-box}
+.nb-hd-pill>.nb-hd-tab{flex:1 1 0;min-width:0;min-height:40px;padding-inline:4px;font-size:14px;white-space:nowrap}
 .nb-hd-tag{display:none}
 .nb-hd-dash{width:38px;min-width:38px;height:38px}
+}
+/* A learner's tabs: beside the name while there is room for all, else a row of their own across the header. */
+@container nb (max-width:1000px){
+.nb-header.nb-hd:not(:has(.nb-reader-chip)):has(.nb-hd-pill){flex-wrap:wrap}
+.nb-hd:not(:has(.nb-reader-chip))>.nb-hd-pill{order:3;flex:1 0 100%;justify-content:center;margin-inline:0;box-sizing:border-box}
+.nb-hd:not(:has(.nb-reader-chip))>.nb-hd-pill>.nb-hd-tab{flex:1 1 0;justify-content:center}
+}
+/* A class student's four tabs stand two by two on a phone. */
+@container nb (max-width:480px){
+.nb-hd:not(:has(.nb-reader-chip))>.nb-hd-pill:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px}
 }
 /* The line under the header: who the teacher reads with, and what counts for them. */
 .nb-teach-note{background:var(--nb-color-pill-lavender-fill);border-block-end:1px solid var(--nb-color-border);color:var(--nb-color-purple-deep)}

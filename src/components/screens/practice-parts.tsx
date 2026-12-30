@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import Link from "@/components/app/link";
-import { Clay } from "@/components/book/clay";
-import { Icon } from "@/components/book/icon";
+import { Clay, type ClayName } from "@/components/book/clay";
 import { pillVars } from "@/components/book/word";
 import { WORDS_PER_ASK } from "@/lib/rate-limit";
 import type { Word } from "@/modules/content/service";
@@ -15,10 +14,10 @@ import { useDevice } from "@/modules/progress/store";
 
 export type WordsPart = "due" | "practice" | "learned";
 
-const PARTS: { part: WordsPart; key: string; icon: string; pal: string }[] = [
-  { part: "due", key: "Due", icon: "review", pal: "yellow" },
-  { part: "practice", key: "Box", icon: "box", pal: "pink" },
-  { part: "learned", key: "Words", icon: "album", pal: "mint" },
+const PARTS: { part: WordsPart; key: string; pic: ClayName; pal: string }[] = [
+  { part: "due", key: "Due", pic: "dates", pal: "yellow" },
+  { part: "practice", key: "Box", pic: "letter", pal: "pink" },
+  { part: "learned", key: "Words", pic: "pencil", pal: "mint" },
 ];
 
 /** The pieces the three parts of «تمريني» share: the coloured band on top, and the words drawn as the book draws them. */
@@ -73,7 +72,7 @@ export function PracticeLinks({ current, label }: { current?: WordsPart; label: 
           style={pillVars(p.pal)}
         >
           <span className="nb-practice-tab-pic" aria-hidden="true">
-            <Icon name={p.icon} size={30} tone={p.pal} />
+            <Clay name={p.pic} width={44} />
           </span>
           <span className="nb-practice-tab-text">
             <b>{t(`words.tab${p.key}`)}</b>

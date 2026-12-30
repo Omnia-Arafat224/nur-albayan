@@ -2208,6 +2208,21 @@
     "landing.right": "صحيح",
     "landing.again": "حاول مرة أخرى",
     "landing.hello": "أهلًا بك!",
-    "landing.verse": "آية"
+    "landing.verse": "آية",
+    "guide.name": "الدليل",
+    "guide.intro": "إجابات قصيرة لما يُسأل عنه كثيرًا، وتحتها دليل المعلم كاملًا.",
+    "guide.for": "الدليل لمن؟",
+    "guide.for.teacher": "للمعلم",
+    "guide.for.student": "للطالب",
+    "guide.for.parent": "لولي الأمر",
+    "guide.search": "ابحث في الأسئلة",
+    "guide.clear": "امسح البحث",
+    "guide.found": "عدد النتائج: {n}",
+    "guide.none": "لم نجد سؤالًا بهذه الكلمات. جرّب كلمة أخرى.",
+    "credits.jumps": "أقسام الصفحة",
+    "credits.jump.team": "فريق التطوير",
+    "credits.jump.review": "هيئة المراجعة",
+    "credits.jump.method": "المنهجية",
+    "credits.more": "اقرأ المزيد"
   }
 }

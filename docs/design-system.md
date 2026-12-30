@@ -168,7 +168,7 @@ On the alphabet page (p. 2) each letter has its own color (purple, teal, magenta
 - **Guide** (Guide board): `Tabs` for the teacher, student and parent, `SearchField` over everyone's questions
   (seed/guide/questions.json, both languages in one entry), and the whole teacher guide under the teacher's tab. **Team page**
   (Credits board): jump links, a letter tile and "read more" for each person.
-- **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning.
+- **Clay pictures**: `public/clay`, drawn with `Clay` (components/book/clay); decoration only, never the only sign of a meaning. Pointing at the card a picture belongs to, touching it or reaching it with the keyboard makes the picture smile and hop once (the smiling face is `#ok` of the same file, made by scripts/clay-smiles.mjs); reduced motion keeps the smile alone, and a certificate stays still. Cards rise a little under the pointer (the end of book.css).
 - Decorative ornaments are minimal inside the book. The intro page has a floral (rose) border.
 
 ## 9. How the site carries it

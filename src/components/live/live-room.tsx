@@ -724,7 +724,7 @@ function Classmates({ view, link }: { view: LiveView; link: LiveLink }) {
           <Face key={p.id} p={p} />
         ))}
       </span>
-      <span className="nb-muted">{t("live.mates", { n: mates.length })}</span>
+      {mates.length > 0 && <span className="nb-muted">{t("live.mates", { n: mates.length })}</span>}
       {watching && !view.away && (
         <span className="nb-live-cheer">
           {t("live.cheer")}

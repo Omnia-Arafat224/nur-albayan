@@ -60,7 +60,7 @@ export async function generateMetadata(props: LayoutProps<"/[locale]">): Promise
     metadataBase: siteUrl(),
     // Out of search unless a page asks in (openMeta): what is a reader's own, a teacher's or an administrator's.
     robots: { index: false, follow: true },
-    icons: { apple: "/app-icon/apple-180.png" },
+    icons: { apple: "/app-icon/apple-180.png?v=2" },
     appleWebApp: { capable: true, title: messages.app?.["brand.name"] },
   };
 }

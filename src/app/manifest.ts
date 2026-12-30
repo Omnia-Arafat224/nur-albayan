@@ -24,10 +24,11 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     orientation: "any",
     background_color: tokens.get("color.page") ?? tokens.get("color.paper"),
     theme_color: tokens.get("color.page") ?? tokens.get("color.paper"),
+    // The number goes up when the drawing changes, so devices that kept the old picture ask for the new one.
     icons: [
-      { src: "/app-icon/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/app-icon/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/app-icon/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/app-icon/icon-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/app-icon/icon-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/app-icon/maskable-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

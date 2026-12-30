@@ -20,7 +20,7 @@ const ARROW_INK: Record<ButtonKind, string> = {
   ok: "color.surface",
 };
 /** One-colour drawings that take the button's text colour; a button that is off keeps its icon's own colours. */
-const INKED = new Set(["forward", "back", "print"]);
+const INKED = new Set(["forward", "back", "print", "play"]);
 export const arrowIn = (token: string) => ({ fill: token, line: token });
 
 /**

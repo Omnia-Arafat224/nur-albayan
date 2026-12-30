@@ -6,7 +6,7 @@ import { SaveCard } from "@/components/app/account";
 import { useT } from "@/components/app/app-data";
 import { Select } from "@/components/book/controls";
 import { SiteFooter } from "@/components/app/site-footer";
-import { Icon } from "@/components/book/icon";
+import { Clay } from "@/components/book/clay";
 import { useDevice, writeDevice } from "@/modules/progress/store";
 
 import { ReviewBand, type Home } from "./home-parts";
@@ -35,14 +35,14 @@ export function LearnerHome({ home }: { home: Home }) {
           {!started && (
             <section className="nb-card nb-side-card" aria-labelledby="nb-side-place">
               <span className="nb-side-icon" aria-hidden="true">
-                <Icon name="flag" size={36} />
+                <Clay name="rocket" width={68} />
               </span>
               <span className="nb-side-text">
                 <h2 id="nb-side-place" className="nb-h3 nb-m0">
                   {me?.placement ? t("placement.suggest", { page: me.placement.start }) : t("home.placeTitle")}
                 </h2>
                 <span className="nb-muted nb-small">{me?.placement ? t("placement.only") : t("home.placeText")}</span>
-                <Link href={t.href("/placement")} className="nb-btn nb-btn-soft nb-w-auto">
+                <Link href={t.href("/placement")} className="nb-btn nb-btn-blue nb-w-auto">
                   {me?.placement ? t("placement.retake") : t("placement.take")}
                 </Link>
               </span>

@@ -387,7 +387,7 @@ export function SaveCard({ links }: { links?: { code: boolean; teacher: boolean 
           {t("home.saveTitle")}
         </h2>
         <span className="nb-muted nb-small">{t("home.saveText")}</span>
-        <Link href={t.href("/sign-in?as=save")} className="nb-btn nb-btn-soft nb-w-auto">
+        <Link href={t.href("/sign-in?as=save")} className="nb-btn nb-btn-magenta nb-w-auto">
           {t("home.save")}
         </Link>
         {links?.code && <Link href={t.href("/sign-in?as=student")}>{t("student.link")}</Link>}

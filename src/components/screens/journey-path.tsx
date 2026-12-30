@@ -4,14 +4,26 @@ import { useState } from "react";
 
 import Link from "@/components/app/link";
 import { useT } from "@/components/app/app-data";
-import { Icon } from "@/components/book/icon";
+import { Clay } from "@/components/book/clay";
+import { tokenVar } from "@/components/book/word";
 import type { LessonListItem } from "@/modules/content/service";
 
-import type { Home } from "./home-parts";
+import { stageMark, type Home } from "./home-parts";
 import { isDone } from "./journey";
 
 /** A stage's short name for its station: what follows "Unit 1:", else the whole title. */
 const shortName = (title: string) => title.split(/[:：]/).pop()!.trim() || title;
+
+/** On a narrow screen the path scrolls sideways: it opens on the reader's own station, without moving the page. */
+const showStation = (station: HTMLElement | null) => {
+  const box = station?.closest(".nb-stations");
+  if (!station || !box) return;
+  const [a, b] = [station.getBoundingClientRect(), box.getBoundingClientRect()];
+  box.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+};
+
+/** The pages of letters with pictures, each with one of its own. */
+const PICTURES: Record<number, "camel" | "giraffe" | "butterfly"> = { 3: "camel", 4: "giraffe", 5: "butterfly" };
 
 /** Pages as numbered tiles: read, the one to go on from, and (in a class) the one the class is on. */
 export function PageTiles({ home, pages, classPage }: { home: Home; pages: LessonListItem[]; classPage?: number | null }) {
@@ -33,6 +45,7 @@ export function PageTiles({ home, pages, classPage }: { home: Home; pages: Lesso
               aria-current={here ? "step" : undefined}
               aria-label={`${t("cards.pageName", { page: t.num(p.bookPage) })}: ${p.title}${say ? ` · ${say}` : ""}`}
             >
+              {PICTURES[p.bookPage] && <Clay name={PICTURES[p.bookPage]} width={40} />}
               <b aria-hidden="true">{t.num(p.bookPage)}</b>
               {say && (
                 <span className="nb-small" aria-hidden="true">
@@ -63,25 +76,34 @@ export function Journey({ home }: { home: Home }) {
           {t("home.journeyHint", { pages: t("cards.pages", { n: lessons.length }), n: t.num(stages.length) })}
         </span>
       </div>
-      <ol className="nb-plain nb-stations">
-        {stages.map((st, i) => {
+      <div className="nb-stations">
+        <div className="nb-stations-in">
+        <svg className="nb-stations-path" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 30 C60 0 100 60 160 30 S260 0 320 30 S420 60 480 30 S580 0 640 30 S740 60 800 30 S900 0 1000 30" />
+        </svg>
+      <ol className="nb-plain">
+        {stages.map((st) => {
+          const mark = stageMark(stages, st.position);
           const pages = st.units.flatMap((u) => u.pages);
           const done = pages.filter((p) => isDone(me, p.bookPage)).length;
-          const all = done === pages.length && pages.length > 0;
           const here = st.position === currentStage?.position;
           return (
-            <li key={st.position}>
+            <li
+              key={st.position}
+              style={{ "--unit": tokenVar(mark.colour), "--read": `${pages.length ? (done / pages.length) * 100 : 0}%` } as React.CSSProperties}
+            >
               <button
                 type="button"
+                ref={here ? showStation : undefined}
                 className="nb-station nb-tr-press"
                 aria-pressed={station?.position === st.position}
                 aria-label={`${st.title}: ${t("home.doneOf", { done: t.num(done), total: t.num(pages.length) })}`}
-                data-done={all ? "" : undefined}
                 data-here={here ? "" : undefined}
                 onClick={() => setPicked(st.position)}
               >
                 <span className="nb-station-dot" aria-hidden="true">
-                  {all ? <Icon name="check" size={22} colours={{ fill: "color.success", line: "color.surface" }} /> : t.num(i + 1)}
+                  <b>{mark.unit === null ? shortName(st.title).replace(/^the /i, "").charAt(0).toUpperCase() : t.num(mark.unit)}</b>
+                  {here && <Clay name="giraffe" width={40} />}
                 </span>
                 <span className="nb-station-name" aria-hidden="true">
                   {shortName(st.title)}
@@ -89,18 +111,19 @@ export function Journey({ home }: { home: Home }) {
                 <span className="nb-station-count" aria-hidden="true">
                   {t("home.doneOf", { done: t.num(done), total: t.num(pages.length) })}
                 </span>
-                {here && (
-                  <span className="nb-station-here" aria-hidden="true">
-                    {t("home.hereNow")}
-                  </span>
-                )}
               </button>
             </li>
           );
         })}
       </ol>
+        </div>
+      </div>
       {station && (
-        <div className="nb-card nb-station-pages" aria-live="polite">
+        <div
+          className="nb-card nb-station-pages"
+          aria-live="polite"
+          style={{ "--unit": tokenVar(stageMark(stages, station.position).colour) } as React.CSSProperties}
+        >
           <h3 className="nb-h3 nb-m0">{station.title}</h3>
           <PageTiles home={home} pages={station.units.flatMap((u) => u.pages)} />
         </div>

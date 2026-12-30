@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { LivePick } from "@/components/live/live-pick";
 import { requireStaff } from "@/components/staff/access";
+import { classPicture } from "@/modules/classroom/pictures";
 import { classesAllowed, listClassrooms } from "@/modules/classroom/service";
 import { titled } from "@/modules/i18n/title";
 
@@ -18,5 +19,5 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
   const { db, viewer } = await requireStaff(locale, "classrooms.manage");
   if (!(await classesAllowed(db))) redirect(`/${locale}/cards/${page}`);
   const classes = await listClassrooms(db, viewer);
-  return <LivePick page={page} race={race} classes={classes.map((c) => ({ id: c.id, name: c.name, students: Number(c.students) }))} />;
+  return <LivePick page={page} race={race} classes={classes.map((c) => ({ id: c.id, name: c.name, students: Number(c.students), picture: classPicture(c.id, c.picture) }))} />;
 }

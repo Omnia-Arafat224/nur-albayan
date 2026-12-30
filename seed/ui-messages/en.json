@@ -2173,6 +2173,7 @@
     "landing.hello": "Welcome!",
     "landing.verse": "A verse",
     "guide.name": "Guide",
+    "guide.nameFor": "Guide: {who}",
     "guide.intro": "Short answers to common questions, with the whole teacher guide below.",
     "guide.for": "Guide for",
     "guide.for.teacher": "Teacher",

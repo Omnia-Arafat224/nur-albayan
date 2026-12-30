@@ -3256,14 +3256,23 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 }
 
 /* ---- The guide's questions and the team page (the Guide and Credits boards) ---- */
-.nb-guide .nb-tabs,.nb-guide .nb-search{margin-block-start:12px}
+.nb-guide-top{display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:28px;background:var(--nb-color-pill-mint-fill)}
+.nb-guide-top-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.nb-guide-top .nb-search{max-width:560px}
+.nb-guide-top>img{flex:none}
+.nb-guide-who .nb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;border:0;background:none}
+.nb-guide-who .nb-tabs button{display:flex;align-items:center;justify-content:center;gap:10px;height:auto;min-height:72px;padding:10px 14px;border-radius:22px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);font-size:17px;font-weight:800}
+.nb-guide-who .nb-tabs button[aria-selected="true"]{border-color:var(--nb-color-purple-deep);color:var(--nb-color-purple-deep)}
+.nb-guide-who .nb-tabs button:hover{border-color:var(--nb-color-pill-lavender-line)}
+.nb-guide-who .nb-tabs button[aria-selected="true"]:hover{border-color:var(--nb-color-purple-deep)}
+.nb-guide-q[open]{border-color:var(--nb-color-purple-deep)}
 .nb-guide-qs{display:flex;flex-direction:column;gap:12px}
 .nb-guide-q{display:block;padding:0}
 .nb-guide-q summary{display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:12px 20px;border-radius:inherit;font-weight:800;font-size:17px;line-height:1.5;cursor:pointer;list-style:none}
 .nb-guide-q summary::-webkit-details-marker{display:none}
 .nb-guide-q summary>:first-child{flex:1;min-width:0}
-.nb-guide-q summary::after{content:"+" / "";flex:none;font-size:24px;line-height:1;font-weight:700;color:var(--nb-color-purple-deep)}
-.nb-guide-q[open] summary::after{content:"−" / ""}
+.nb-guide-q summary::after{content:"+" / "";flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--nb-color-action-soft);font-size:22px;line-height:1;font-weight:700;color:var(--nb-color-purple-deep)}
+.nb-guide-q[open] summary::after{content:"−" / "";background:var(--nb-color-purple-deep);color:var(--nb-color-action-ink)}
 .nb-guide-q>p{padding:0 20px 18px;font-size:16px;line-height:1.9;max-width:70ch}
 .nb-guide-of{flex:none;padding:2px 10px;border-radius:999px;background:var(--nb-color-pill-lavender-fill);font-size:13px;color:var(--nb-color-purple-deep)}
 .nb-jumps{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}
@@ -3272,7 +3281,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-credit-head{display:flex;align-items:center;gap:14px}
 .nb-credit-letter{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:20px;color:var(--nb-color-action-ink);font-weight:900;font-size:28px;line-height:1}
 .nb-credit-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-@container nb (max-width:480px){.nb-guide .nb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nb-guide .nb-tabs button{padding-inline:6px}.nb-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nb-jumps .nb-btn.nb-btn{width:100%;padding-inline:4px;font-size:14px}}
+@container nb (max-width:480px){.nb-guide-top{position:relative;padding:20px 18px}.nb-guide-top>img{position:absolute;inset-block-start:14px;inset-inline-end:12px;width:76px;height:76px}.nb-guide-top-text>:is(h1,p){padding-inline-end:76px}.nb-guide-who .nb-tabs{gap:8px}.nb-guide-who .nb-tabs button{flex-direction:column;gap:4px;padding:10px 4px;font-size:15px}.nb-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nb-jumps .nb-btn.nb-btn{width:100%;padding-inline:4px;font-size:14px}}
 @container nb (max-width:340px){.nb-hd-menu:not(.nb-hd-menu-help) .nb-dropdown-face>.nb-icon{display:none}}
 
 /* A class student's home and a homework opened from its link (MainClass and HwLink boards). */
@@ -3282,7 +3291,8 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-hw-item>.nb-btn{flex:0 1 auto;min-height:48px;padding-inline:16px;font-size:16px}
 .nb-hd-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding-inline:6px;border-radius:999px;box-sizing:border-box;background:var(--nb-color-danger,var(--nb-color-red));color:var(--nb-color-action-ink);font-size:13px;line-height:1}
 .nb-hw-from{color:var(--nb-color-ink-muted);overflow-wrap:anywhere}
-.nb-hw-hero{margin-block-end:14px}
+.nb-hw-hero{position:relative;overflow:hidden;margin-block-end:14px}
+.nb-hw-hero::before{content:"";position:absolute;inset-inline:0;top:0;height:6px;background:linear-gradient(to right,var(--nb-color-blue) 0 25%,var(--nb-color-green) 25% 50%,var(--nb-color-red) 50% 75%,var(--nb-color-purple) 75%)}
 .nb-hw-hero .nb-hero-who{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .nb-hw-hero-title{margin:0;font-size:28px;font-weight:800;line-height:1.5}
 .nb-hw-arrived{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 20px;border-radius:24px;background:var(--nb-color-pill-lime-fill);text-align:start}
@@ -3756,6 +3766,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-join{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 18px;border:2px solid var(--nb-color-pill-pink-line);background:var(--nb-color-pill-pink-fill)}
 .nb-live-join h2{flex:1}
 .nb-live-pick .nb-live-classes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.nb-live-classes button:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-classes button{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;font:inherit;cursor:pointer;text-align:center}
 .nb-live-classes b{font-size:20px;color:var(--nb-color-purple-deep)}
 @media (max-width:1000px){.nb-live-main{grid-template-columns:minmax(0,1fr)}.nb-live-side{position:static}.nb-live-setup{grid-template-columns:minmax(0,1fr)}}
@@ -3822,11 +3833,12 @@ body:has(.nb-live-cert) *{visibility:hidden}
 /* Cards answer the pointer: they rise a little, and their clay picture hops once (components/book/clay). The separate
    translate, rotate and scale leave the transforms a card or a picture already has alone. */
 @media (hover:hover){
-:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal){transition:transform var(--nb-motion-fast),translate var(--nb-motion-fast),box-shadow var(--nb-motion-fast),border-color var(--nb-motion-fast)}
-:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:0 -4px;box-shadow:var(--nb-shadow-soft)}
+:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button){transition:transform var(--nb-motion-fast),translate var(--nb-motion-fast),box-shadow var(--nb-motion-fast),border-color var(--nb-motion-fast)}
+:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:0 -4px;box-shadow:var(--nb-shadow-soft)}
 }
 img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 @keyframes nb-clay-hop{0%{translate:0 0;scale:1;rotate:0deg}20%{scale:1.08 .9}45%{translate:0 -9px;scale:.97 1.06;rotate:-5deg}70%{translate:0 0;rotate:4deg}100%{translate:0 0;scale:1;rotate:0deg}}
-@media (prefers-reduced-motion:reduce){img[data-happy]{animation:none}:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:none}}
+@media (prefers-reduced-motion:reduce){img[data-happy]{animation:none}:is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}}
 :root[data-motion="less"] img[data-happy]{animation:none}
-:root[data-motion="less"] :is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal):hover{translate:none}
+:root[data-motion="less"] :is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}
+@media (max-width:370px){.nb-hd-pill .nb-hd-tab{padding-inline:2px;font-size:12px}}

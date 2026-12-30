@@ -115,6 +115,8 @@
     "profile.inAccount": "{name}’s progress is saved in your account by itself after every reading, and shows on any device you sign in on.",
     "profile.levelN": "Level {n}",
     "profile.add": "New reader",
+    "profile.all": "All readers ({n})",
+    "profile.fewer": "Show fewer",
     "profile.edit": "{name}'s profile",
     "profile.name": "Name",
     "profile.letter": "Your letter",

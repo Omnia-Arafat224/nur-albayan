@@ -4,7 +4,7 @@ import { useApp, useT } from "@/components/app/app-data";
 import { tokenVar } from "@/components/book/word";
 import { initialOf } from "@/lib/initial";
 import { Icon } from "@/components/book/icon";
-import { Tag, PageHead } from "@/components/book/parts";
+import { PageHead } from "@/components/book/parts";
 
 import credits from "../../../seed/credits.json";
 
@@ -89,9 +89,8 @@ export function Credits() {
                       {p.letter ?? initialOf(p.name)}
                     </span>
                     <span className="nb-credit-who">
-                      {team && <Tag palette="lime">{p.role}</Tag>}
                       <h3 className="nb-credit-name">{p.name}</h3>
-                      {!team && <span className="nb-credit-role">{p.affiliation ?? p.role}</span>}
+                      <span className="nb-credit-role">{p.role}</span>
                     </span>
                   </div>
                   {person.contacts && <Contacts of={person.contacts} name={p.name} />}
@@ -99,13 +98,25 @@ export function Credits() {
                     <summary lang={locale.code} dir={locale.dir}>
                       {t("credits.more")}
                     </summary>
+                    {p.affiliation && <p className="nb-credit-about">{p.affiliation}</p>}
                     <p className="nb-credit-about">{p.about}</p>
                   </details>
-                  {p.dua && <p className="nb-credit-dua">{p.dua}</p>}
                 </li>
               );
             })}
           </ul>
+          {(g.people as Person[]).map((person) => {
+            // Under the cards, signed, so the cards stay of one height.
+            const { dua, name } = say<Words>(person);
+            return dua ? (
+              <p key={name} className="nb-dua nb-credits-dua" {...words}>
+                {dua}
+                <span className="nb-dua-by">
+                  — <bdi>{name}</bdi>
+                </span>
+              </p>
+            ) : null;
+          })}
         </section>
       ))}
       <section id="nb-credits-method" className="nb-card nb-anim-rise nb-jump-to">

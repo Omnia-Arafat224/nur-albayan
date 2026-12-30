@@ -1,19 +1,20 @@
+import "server-only";
+
 import { inArray } from "drizzle-orm";
 
-import { SignIn } from "@/components/staff/sign-in";
 import { getDb } from "@/db/client";
 import * as s from "@/db/schema";
 import { supabaseConfigured } from "@/lib/supabase/server";
-import { safePath, socialProviders } from "@/modules/auth/redirect";
+import { socialProviders } from "@/modules/auth/redirect";
 import { studentSignInReady } from "@/modules/auth/student-session";
-import { classesAllowed } from "@/modules/classroom/service";
 import { localSignIn } from "@/modules/auth/viewer";
-import { titled } from "@/modules/i18n/title";
+import { classesAllowed } from "@/modules/classroom/service";
+import { anyOf, GREETERS, VERSES } from "@/modules/site/verses";
 
-export const generateMetadata = titled("signIn.title");
+import { Landing } from "./landing";
 
-export default async function Page({ searchParams }: PageProps<"/[locale]/sign-in">) {
-  const { denied, failed, as, next } = await searchParams;
+/** The front page as the server prepares it: the ways to sign in, and this visit's verse and animal. */
+export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landing>, "open" | "next" | "notice" | "stay">) {
   const local = localSignIn();
   const db = await getDb();
   const people = local
@@ -23,19 +24,17 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/sign-i
         .where(inArray(s.profiles.roleKey, ["admin", "teacher"]))
     : [];
   return (
-    <SignIn
-      local={local}
+    <Landing
+      {...props}
+      people={people}
       methods={{
         email: supabaseConfigured(),
         local,
         social: supabaseConfigured() ? socialProviders() : [],
         student: studentSignInReady() && (await classesAllowed(db)),
       }}
-      asStudent={as === "student"}
-      people={people}
-      denied={Boolean(denied)}
-      failed={Boolean(failed)}
-      next={safePath(typeof next === "string" ? next : undefined)}
+      verse={anyOf(VERSES)}
+      greeter={GREETERS[anyOf(GREETERS)]}
     />
   );
 }

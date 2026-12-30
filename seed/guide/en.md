@@ -6,7 +6,7 @@ A guide for the teacher, and for any parent who sits with the child as a teacher
 
 ## 1. Start in five minutes
 
-1. **Sign in:** with Google, with your email and a password, or with a sign-in link sent to your email. Every new account is a teacher's account.
+1. **Sign in:** with Google, with your email and a password, or with a sign-in link sent to your email. Press **"Sign in"** on the front page and choose **"Teacher"**, and your new account is a teacher's. An account made through the **"Student"** door is a student's.
 2. **Add your student:** type their name in the **"Pick a student"** box at the top of the page, then choose **"Add … as a new student"**. Or, on your **Teacher dashboard**, press **"+ Add student"** and type just their name.
 3. **Pick the student** in the same box before you read, so everything they read is saved to their record.
 4. **Open their page** from **"Cards"**, and start **"Card by card"**.

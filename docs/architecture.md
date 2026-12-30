@@ -9,7 +9,7 @@ file's git history.
 |---|---|
 | The whole book | The 95 printed pages are lessons made of structured data, not pictures or HTML |
 | The teacher is the judge | No speech recognition. The child reads aloud, and an adult marks "Correct" or "Try again" |
-| Teacher first | The interface is made for a teacher reading with a student. Every new account is a teacher's |
+| Teacher first | The interface is made for a teacher reading with a student. A new account is a teacher's, unless it is made through the student's door |
 | An account is optional in the code | Lessons, games and the rest open to visitors by default. The admin can close each to guests (`guests.*` settings); a visitor is then sent to sign in and back |
 | The book's rules stand | Its order, full tashkeel, Uthmani script and teaching colours (see [design-system.md](./design-system.md)) |
 | Two languages | Arabic (RTL) and English (LTR), under `/ar` and `/en` |
@@ -53,6 +53,7 @@ There is no client state library, animation library or i18n library: these are s
 
 ```
 src/app/[locale]/(learn)/   cards, lesson, games, words, review, badges, placement, profile, settings, guide …
+src/app/[locale]/(visitor)/ the front page, and /sign-in: the same page with its window open (`?as=student|teacher|save`)
 src/app/[locale]/(staff)/   teacher/ (students, classes, homework, login cards, notifications, settings) and admin/
 src/app/[locale]/hw/        a homework's page, opened from its link
 src/app/api/v1/             the API, one folder per address
@@ -101,7 +102,9 @@ The API in `src/app/api/v1`, by its first folder:
 Roles are `admin`, `teacher` and `student`; what each may do is in `role_permissions`. API routes check a permission with
 `guard("…")` in `src/lib/api.ts`.
 
-- **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). Every new account is a teacher's.
+- **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). A new account is a teacher's, unless it was
+  made through the student's door (`as=student`, read only when the account is made): then its role is `student`. A parent's is a
+  teacher's account for now; a role of its own comes with the parent's screens.
 - **Admin:** a confirmed email listed in `ADMIN_EMAILS`, when its account is first made. An account that already exists keeps
   its role until an admin changes it.
 - **Class student:** a class code, username and PIN, held in a signed cookie (`AUTH_SECRET`). Only while classes are on.

@@ -12,6 +12,10 @@ const input = z.object({
   password: z.string().min(8).max(72),
   locale: z.string().max(10),
   next: z.string().max(200).optional(),
+  /** The door a new account came in by (see `ensureAccount`). */
+  as: z.enum(["student", "teacher"]).optional(),
+  /** A new account's name. */
+  name: z.string().trim().max(80).optional(),
 });
 
 /**
@@ -23,7 +27,7 @@ export async function POST(req: Request) {
   if (!supabaseConfigured()) return problem(503, "Email sign-in is not set up yet");
   const b = await body(req, input);
   if (b.error) return b.error;
-  const { mode, email, password, locale, next } = b.data;
+  const { mode, email, password, locale, next, name, as } = b.data;
   const auth = (await supabaseServer()).auth;
 
   if (mode === "signIn") {
@@ -32,14 +36,14 @@ export async function POST(req: Request) {
       const reason = error.code === "email_not_confirmed" ? "unconfirmed" : "wrong";
       return problem(error.code === "email_not_confirmed" ? 403 : 401, error.message, { reason });
     }
-    await ensureAccount(await getDb(), data.user, locale);
+    await ensureAccount(await getDb(), data.user, locale, as);
     return privateJson({ ok: true, signedIn: true });
   }
 
   const { data, error } = await auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: callbackUrl(req, locale, next) },
+    options: { emailRedirectTo: callbackUrl(req, locale, next, as), data: name ? { full_name: name } : undefined },
   });
   if (error) {
     const reason = error.code === "weak_password" ? "weak" : error.code === "user_already_exists" ? "taken" : "failed";
@@ -48,7 +52,7 @@ export async function POST(req: Request) {
   // With confirmation on, an address that already has an account comes back with no identities.
   if (data.user && data.user.identities?.length === 0) return problem(409, "Already registered", { reason: "taken" });
   if (data.session && data.user) {
-    await ensureAccount(await getDb(), data.user, locale);
+    await ensureAccount(await getDb(), data.user, locale, as);
     return privateJson({ ok: true, signedIn: true });
   }
   return privateJson({ ok: true, signedIn: false });

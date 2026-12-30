@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { Clay } from "@/components/book/clay";
-import { PinInput } from "@/components/book/controls";
+import { Seg } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
 import { tokenVar } from "@/components/book/word";
 import { active, NO_READER } from "@/modules/progress/local";
@@ -96,8 +96,11 @@ export function useMe() {
   return { me, ready, reload: () => setTick((n) => n + 1) };
 }
 
+/** Which door someone came in by: a new account made at the student's is a student's, any other a teacher's. */
+export type As = "student" | "teacher";
+
 /** Email field that sends a one-time sign-in link (no password). */
-export function EmailSignIn({ next }: { next?: string }) {
+function EmailSignIn({ next, as }: { next?: string; as: As }) {
   const { locale } = useApp();
   const t = useT();
   const [email, setEmail] = useState("");
@@ -108,7 +111,7 @@ export function EmailSignIn({ next }: { next?: string }) {
     const r = await fetch("/api/v1/auth/email", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, locale: locale.code, next }),
+      body: JSON.stringify({ email, locale: locale.code, next, as }),
     });
     setState(r.ok ? "sent" : "failed");
   };
@@ -154,11 +157,21 @@ const REASON_KEY: Record<Reason, string> = {
   failed: "account.sendFailed",
 };
 
-/** Email and password, to sign in or to create an account. */
-function PasswordSignIn({ next, onSignedIn }: { next?: string; onSignedIn: () => void }) {
+/** Email and password, to sign in or (`mode`) to create an account, which also asks for a name. */
+function PasswordSignIn({
+  mode,
+  next,
+  as,
+  onSignedIn,
+}: {
+  mode: SignInMode;
+  next?: string;
+  as: As;
+  onSignedIn: () => void;
+}) {
   const { locale } = useApp();
   const t = useT();
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState<{ busy?: boolean; reason?: Reason; confirm?: boolean }>({});
@@ -168,7 +181,7 @@ function PasswordSignIn({ next, onSignedIn }: { next?: string; onSignedIn: () =>
     const r = await fetch("/api/v1/auth/password", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mode, email, password, locale: locale.code, next }),
+      body: JSON.stringify({ mode, email, password, name: mode === "signUp" ? name : undefined, locale: locale.code, next, as }),
     });
     const d = (await r.json().catch(() => ({}))) as { signedIn?: boolean; detail?: { reason?: Reason } };
     if (r.ok && d.signedIn) return onSignedIn();
@@ -182,6 +195,21 @@ function PasswordSignIn({ next, onSignedIn }: { next?: string; onSignedIn: () =>
     );
   return (
     <form className="nb-stack nb-email-form" onSubmit={send}>
+      {mode === "signUp" && (
+        <label className="nb-field">
+          <span className="nb-label">{t("entry.name")}</span>
+          <input
+            className="nb-input"
+            dir="auto"
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+      )}
       <label className="nb-field">
         <span className="nb-label">{t("account.email")}</span>
         <input
@@ -216,25 +244,26 @@ function PasswordSignIn({ next, onSignedIn }: { next?: string; onSignedIn: () =>
           {t(REASON_KEY[state.reason])}
         </p>
       )}
-      <button type="submit" className="nb-btn nb-btn-ok" disabled={state.busy}>
+      <button type="submit" className="nb-btn nb-btn-primary" disabled={state.busy}>
         {state.busy ? t("account.busy") : t(mode === "signIn" ? "account.signInAction" : "account.signUpAction")}
-      </button>
-      <button
-        type="button"
-        className="nb-btn nb-btn-quiet"
-        onClick={() => {
-          setMode(mode === "signIn" ? "signUp" : "signIn");
-          setState({});
-        }}
-      >
-        {t(mode === "signIn" ? "account.newAccount" : "account.haveAccount")}
       </button>
     </form>
   );
 }
 
 /** Buttons for providers such as Google; the provider's page opens in this tab and returns to /auth/callback. */
-function SocialSignIn({ providers, next }: { providers: string[]; next?: string }) {
+export function SocialSignIn({
+  providers,
+  next,
+  as,
+  label = (p) => `account.with.${p}`,
+}: {
+  providers: string[];
+  next?: string;
+  as: As;
+  /** The button's text, by provider. */
+  label?: (provider: string) => string;
+}) {
   const { locale } = useApp();
   const t = useT();
   const [busy, setBusy] = useState(false);
@@ -245,7 +274,7 @@ function SocialSignIn({ providers, next }: { providers: string[]; next?: string 
     const r = await fetch("/api/v1/auth/oauth", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider, locale: locale.code, next }),
+      body: JSON.stringify({ provider, locale: locale.code, next, as }),
     });
     const d = (await r.json().catch(() => ({}))) as { url?: string };
     if (r.ok && d.url) window.location.assign(d.url);
@@ -267,7 +296,7 @@ function SocialSignIn({ providers, next }: { providers: string[]; next?: string 
           {/* The provider's own mark, as its brand rules require; the only logo outside the book's icon set. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/brand/${p}-g.svg`} alt="" width={20} height={20} />
-          <span>{t(`account.with.${p}`)}</span>
+          <span>{t(label(p))}</span>
         </button>
       ))}
       {failed && (
@@ -279,103 +308,62 @@ function SocialSignIn({ providers, next }: { providers: string[]; next?: string 
   );
 }
 
-/** A class student: the class code from the teacher, their username and PIN. */
-export function StudentSignIn({ onSignedIn }: { onSignedIn: () => void }) {
-  const t = useT();
-  const [form, setForm] = useState({ joinCode: "", username: "", pin: "" });
-  const [state, setState] = useState<{ busy?: boolean; error?: "wrong" | "locked" }>({});
-  const field = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm({ ...form, [k]: e.target.value });
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setState({ busy: true });
-    const r = await fetch("/api/v1/auth/student", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    if (r.ok) return onSignedIn();
-    setState({ error: r.status === 429 ? "locked" : "wrong" });
-  };
-  return (
-    <form className="nb-stack nb-email-form" onSubmit={send}>
-      <p className="nb-muted nb-m0">{t("student.intro")}</p>
-      <label className="nb-field">
-        <span className="nb-label">{t("student.code")}</span>
-        <input
-          className="nb-input nb-input-code"
-          dir="ltr"
-          name="classCode"
-          autoComplete="off"
-          autoCapitalize="characters"
-          required
-          minLength={4}
-          maxLength={12}
-          value={form.joinCode}
-          onChange={field("joinCode")}
-        />
-      </label>
-      <label className="nb-field">
-        <span className="nb-label">{t("student.username")}</span>
-        <input
-          className="nb-input"
-          dir="auto"
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          required
-          maxLength={40}
-          value={form.username}
-          onChange={field("username")}
-        />
-      </label>
-      <label className="nb-field">
-        <span className="nb-label">{t("student.pin")}</span>
-        <PinInput
-          secret
-          name="pin"
-          autoComplete="current-password"
-          required
-          minLength={4}
-          value={form.pin}
-          onChange={(pin) => setForm({ ...form, pin })}
-        />
-      </label>
-      {state.error && (
-        <p className="nb-error nb-m0" role="alert">
-          {t(state.error === "locked" ? "student.locked" : "student.wrong")}
-        </p>
-      )}
-      <button type="submit" className="nb-btn nb-btn-ok" disabled={state.busy}>
-        {state.busy ? t("account.busy") : t("account.signInAction")}
-      </button>
-    </form>
-  );
-}
+export type SignInMode = "signIn" | "signUp";
 
-/** Every sign-in this site offers: providers first, then email with a password or with a one-time link. */
-export function SignInForm({ methods, next, onSignedIn }: { methods: Methods; next?: string; onSignedIn: () => void }) {
+/**
+ * Every sign-in this site offers, for one door: signing in or a new account (two tabs), the providers first, then an
+ * email with a password or, to sign in, with a one-time link.
+ */
+export function SignInForm({
+  methods,
+  mode,
+  onMode,
+  as,
+  next,
+  onSignedIn,
+}: {
+  methods: Methods;
+  mode: SignInMode;
+  onMode: (mode: SignInMode) => void;
+  as: As;
+  next?: string;
+  onSignedIn: () => void;
+}) {
   const t = useT();
   const [way, setWay] = useState<"password" | "link">("password");
   if (!methods.email) return null;
+  const link = mode === "signIn" && way === "link";
   return (
     <div className="nb-stack nb-sign-in-form">
+      <Seg
+        wide
+        label={t("entry.kind")}
+        value={mode}
+        onChange={onMode}
+        options={[
+          { value: "signIn", label: t("account.signInAction") },
+          { value: "signUp", label: t("entry.newAccount") },
+        ]}
+      />
       {methods.social.length > 0 && (
         <>
-          <SocialSignIn providers={methods.social} next={next} />
+          <SocialSignIn
+            providers={methods.social}
+            next={next}
+            as={as}
+            label={(p) => (mode === "signUp" ? `entry.newWith.${p}` : `account.with.${p}`)}
+          />
           <p className="nb-or nb-m0" aria-hidden="true">
             <span>{t("account.or")}</span>
           </p>
         </>
       )}
-      {way === "password" ? <PasswordSignIn next={next} onSignedIn={onSignedIn} /> : <EmailSignIn next={next} />}
-      <button
-        type="button"
-        className="nb-btn nb-btn-quiet"
-        onClick={() => setWay(way === "password" ? "link" : "password")}
-      >
-        {t(way === "password" ? "account.way.toLink" : "account.way.toPassword")}
-      </button>
+      {link ? <EmailSignIn next={next} as={as} /> : <PasswordSignIn mode={mode} next={next} as={as} onSignedIn={onSignedIn} />}
+      {mode === "signIn" && (
+        <button type="button" className="nb-entry-link" onClick={() => setWay(link ? "password" : "link")}>
+          {t(link ? "account.way.toPassword" : "account.way.toLink")}
+        </button>
+      )}
     </div>
   );
 }
@@ -396,11 +384,11 @@ export function SaveCard({ links }: { links?: { code: boolean; teacher: boolean 
           {t("home.saveTitle")}
         </h2>
         <span className="nb-muted nb-small">{t("home.saveText")}</span>
-        <Link href={t.href("/sign-in")} className="nb-btn nb-btn-soft nb-w-auto">
+        <Link href={t.href("/sign-in?as=save")} className="nb-btn nb-btn-soft nb-w-auto">
           {t("home.save")}
         </Link>
         {links?.code && <Link href={t.href("/sign-in?as=student")}>{t("student.link")}</Link>}
-        {links?.teacher && <Link href={t.href("/sign-in")}>{t("profile.teacher")}</Link>}
+        {links?.teacher && <Link href={t.href("/sign-in?as=teacher")}>{t("profile.teacher")}</Link>}
       </span>
     </section>
   );

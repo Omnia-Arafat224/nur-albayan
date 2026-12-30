@@ -1,6 +1,18 @@
 {
-  "note": "The team and review board page (/credits), first taken from the original site's credits.html. Each text has its English beside it under \"en\"; headings come from ui-messages (credits.*). A number opens WhatsApp (kind whatsapp, wa.me with the country code), an address opens a new mail.",
+  "note": "The team and review board page (/credits), first taken from the original site's credits.html. Each text has its English beside it under \"en\"; headings come from ui-messages (credits.*). A number opens WhatsApp (kind whatsapp, wa.me with the country code), an address opens a new mail. \"contact\" is what the foot of the site shows.",
   "duaBy": "الشيخ جهاد الصياد",
+  "contact": [
+    {
+      "kind": "whatsapp",
+      "label": "01144920632",
+      "href": "https://wa.me/201144920632"
+    },
+    {
+      "kind": "email",
+      "label": "omniaarafat224.a@gmail.com",
+      "href": "mailto:omniaarafat224.a@gmail.com"
+    }
+  ],
   "groups": [
     {
       "key": "team",
@@ -62,11 +74,11 @@
           ]
         },
         {
-          "role": "تطوير المنصة الجديدة وبرمجتها",
+          "role": "مهندسة برمجيات",
           "name": "أمنية عرفات",
           "about": "قامت بتحويل الموقع من نسخته القديمة إلى هذه المنصة الجديدة، وبذلت جهدًا كبيرًا في برمجتها وبناء أجزائها.",
           "en": {
-            "role": "Engineering and building the new platform",
+            "role": "Software Engineer",
             "name": "Omnia Arafat",
             "about": "Moved the site from its old version to this new platform, and put great effort into programming it and building its parts."
           },

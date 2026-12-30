@@ -1,21 +1,13 @@
 "use client";
 
 import { useApp, useT } from "@/components/app/app-data";
+import { CONTACT_ICON, type Contact } from "@/components/app/contacts";
 import { tokenVar } from "@/components/book/word";
 import { initialOf } from "@/lib/initial";
 import { Icon } from "@/components/book/icon";
 import { PageHead } from "@/components/book/parts";
 
 import credits from "../../../seed/credits.json";
-
-/** The icon of each way to reach someone; a number opens WhatsApp, an address opens a new mail. */
-const CONTACT_ICON: Record<string, string> = {
-  whatsapp: "whatsapp",
-  email: "mail",
-  telegram: "telegram",
-  github: "github",
-  linkedin: "linkedin",
-};
 
 /** The colours behind the first letters, in turn; white reads on each of them. */
 const COLOURS = ["color.danger", "color.blue", "color.teal.deep", "color.purple.deep"];
@@ -24,7 +16,6 @@ const COLOURS = ["color.danger", "color.blue", "color.teal.deep", "color.purple.
  * The team and review board (seed/credits.json). Each text is Arabic with its English beside it; a language with
  * neither shows the Arabic.
  */
-type Contact = { kind: string; label: string; href: string };
 type Words = { role: string; name: string; letter?: string; about: string; affiliation?: string; dua?: string };
 type Person = Words & { en: Words; contacts?: Contact[] };
 
@@ -110,9 +101,9 @@ export function Credits() {
             const { dua, name } = say<Words>(person);
             return dua ? (
               <p key={name} className="nb-dua nb-credits-dua" {...words}>
-                {dua}
+                {dua}{" "}
                 <span className="nb-dua-by">
-                  — <bdi>{name}</bdi>
+                  — {name}
                 </span>
               </p>
             ) : null;

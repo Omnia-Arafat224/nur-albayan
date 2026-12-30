@@ -5,7 +5,7 @@ import Link from "@/components/app/link";
 import { SaveCard } from "@/components/app/account";
 import { useT } from "@/components/app/app-data";
 import { Select } from "@/components/book/controls";
-import { Dua } from "@/components/book/dua";
+import { SiteFooter } from "@/components/app/site-footer";
 import { Icon } from "@/components/book/icon";
 import { useDevice, writeDevice } from "@/modules/progress/store";
 
@@ -67,7 +67,7 @@ export function LearnerHome({ home }: { home: Home }) {
       <ReviewBand home={home} />
 
       <Journey home={home} />
-      <Dua />
+      <SiteFooter />
     </main>
   );
 }

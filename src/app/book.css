@@ -3188,6 +3188,7 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 .nb-frame .nb-menu-bars i{background:var(--nb-color-purple-deep)}
 .nb-frame .nb-hd-name{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:18px}
 .nb-sidenav-extra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-start:6px;padding-block-start:8px;border-block-start:1px solid var(--nb-color-border)}
+.nb-frame .nb-sidenav-extra .nb-hd-menu-word{display:inline}
 }
 /* A tablet: the words beside the help and account pictures go first, then the title, so the row never breaks. */
 @container nb (max-width:980px){.nb-frame .nb-hd-menu-word{display:none}}

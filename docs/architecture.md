@@ -108,6 +108,8 @@ Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `ro
 
 - **Teacher:** Google, an email and password, or an emailed link (Supabase Auth). A new account is a teacher's, unless it was
   made through the student's or the parent's door (`as`, read only when the account is made): then its role is that one.
+  Google's own button and "Continue as …" window (`src/components/app/google-id.ts`) sign in from the site's address, so Google
+  names the site; the redirect through Supabase, which names Supabase's address, is kept for when Google's script cannot load.
 - **Parent:** the same ways to sign in. A parent marks the reading as a teacher does (`reports.view`), and has no classes and
   makes no homework. Their children are the readers kept in the account (`kept_by_profile_id`), so the screens in
   `src/components/parent` read them from the device, and the picked child is the reader of the whole site. A child in a teacher's

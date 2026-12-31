@@ -2147,6 +2147,8 @@
     "report.readHard": "صعبة",
     "report.twoWeeksAgo": "قبل أسبوعين",
     "homework.doneOn": "أُنجز في {date}",
+    "homework.audioEndsIn": "آخر يوم لسماع تسجيلاته: {date}، ثم تُحذف.",
+    "homework.audioGone": "حُذفت تسجيلاته بعد ١٥ يومًا؛ بقيت درجاته وتقييمك.",
     "homework.dueBy": "آخر يوم: {date}",
     "homework.newFrom": "واجب جديد من صفحة",
     "entry.back": "رجوع",

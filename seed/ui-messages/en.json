@@ -2099,6 +2099,8 @@
     "report.readHard": "Hard",
     "report.twoWeeksAgo": "Two weeks ago",
     "homework.doneOn": "Done on {date}",
+    "homework.audioEndsIn": "Last day to hear its recordings: {date}. They are deleted after it.",
+    "homework.audioGone": "Its recordings were deleted after 15 days; its marks and your review stay.",
     "homework.dueBy": "Due {date}",
     "homework.newFrom": "New homework from a page",
     "entry.back": "Back",

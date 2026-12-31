@@ -3897,3 +3897,5 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 :root[data-motion="less"] :is(img[data-happy],.nb-friend img,.nb-face img,.nb-farida img,.nb-companion){animation:none}
 :root[data-motion="less"] :is(.nb-side-card,.nb-level-figs li,.nb-practice-tab,.nb-due-card,.nb-link-card,.nb-page-tile,.nb-game-card,.nb-race-card,.nb-door,.nb-kid,.nb-land-card,.nb-medal,.nb-live-classes button):hover{translate:none}
 @media (max-width:370px){.nb-hd-pill .nb-hd-tab{padding-inline:2px;font-size:12px}}
+
+.nb-hw-audio-end{display:flex;align-items:center;gap:4px;color:var(--nb-color-ink);font-weight:700}

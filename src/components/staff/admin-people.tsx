@@ -88,6 +88,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
           tint="color.pill.yellow.fill"
         />
       </div>
+      <div className="nb-admin-filters">
       <div className="nb-admin-find">
         <SearchField
           label={t("admin.find")}
@@ -134,6 +135,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
           {t("admin.shown", { n: t.num(shown.length), total: t.num(data.people.length) })}
         </p>
       </div>
+      </div>
       {error && (
         <p className="nb-error nb-m0" role="alert">
           {error}
@@ -148,7 +150,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
                 <th>{t("admin.role")}</th>
                 <th>{t("teachers.classes")}</th>
                 <th>{t("teachers.students")}</th>
-                <th>{t("teachers.joined")}</th>
                 <th>{t("teachers.lastActive")}</th>
                 <th>{t("admin.changeRole")}</th>
               </tr>
@@ -161,7 +162,10 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
                       <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
                         <span className="nb-avatar-letter">{initialOf(p.name)}</span>
                       </span>
-                      <bdi>{p.name}</bdi>
+                      <span className="nb-admin-person">
+                        <bdi>{p.name}</bdi>
+                        <small className="nb-muted">{t("admin.joinedOn", { date: date.format(new Date(p.joinedAt)) })}</small>
+                      </span>
                     </span>
                   </th>
                   <td data-label={t("admin.role")}>
@@ -169,7 +173,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
                   </td>
                   <td data-label={t("teachers.classes")}>{own(p, p.classrooms)}</td>
                   <td data-label={t("teachers.students")}>{own(p, p.students)}</td>
-                  <td data-label={t("teachers.joined")}>{date.format(new Date(p.joinedAt))}</td>
                   <td data-label={t("teachers.lastActive")}>{p.lastActive ? ago(`${p.lastActive}T12:00:00Z`) : "–"}</td>
                   <td data-label={t("admin.changeRole")} className="nb-admin-people-do">
                     {p.id === me ? (

@@ -3928,3 +3928,5 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-frame .nb-leaders{gap:0}
 .nb-frame .nb-leader{min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--nb-color-border-soft);border-radius:0;background:none}
 .nb-frame .nb-leader:first-child{border-top:0}
+/* A class card's name stays on one line where it can, as on the Classes board. */
+.nb-class-top .nb-h2{font-size:18px;line-height:1.4}

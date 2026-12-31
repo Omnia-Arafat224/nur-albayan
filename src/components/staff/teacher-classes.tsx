@@ -68,7 +68,7 @@ export function TeacherClasses({ classes }: { classes: ClassCard[] }) {
             {shown.map((c) => (
               <li key={c.id} className="nb-class nb-anim-rise">
                 <div className={`nb-class-top nb-class-${TINT[c.picture]}`}>
-                  <Clay name={c.picture} width={74} />
+                  <Clay name={c.picture} width={56} />
                   <div>
                     <h2 className="nb-h2 nb-m0">{c.name}</h2>
                     <span>{t("teacher.nStudents", { n: t.num(c.students) })}</span>

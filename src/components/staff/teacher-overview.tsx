@@ -21,6 +21,7 @@ import { matchesSearch } from "@/modules/i18n/search";
 import { AddStudent } from "./add-student";
 import { ClassCode } from "./class-code";
 import { ClassPicker } from "./class-picker";
+import { StrayReaders } from "@/components/staff/stray-readers";
 import { StartHere } from "./start-here";
 
 /** The colour of an accuracy bar (a display threshold, not scoring): on track, needs watching, needs help. */
@@ -40,7 +41,10 @@ export function TeacherOverview({
   overview,
   leaders,
   leadersShared,
+  strays = [],
 }: {
+  /** Readers on the teacher's own device who read but are in no class (StrayReaders). */
+  strays?: { id: string; name: string }[];
   classes: { id: string; name: string; students: number; own?: boolean }[];
   overview: Overview | null;
   leaders: LeaderRow[] | null;
@@ -107,6 +111,7 @@ export function TeacherOverview({
           />
         </span>
       </div>
+      <StrayReaders key={strays.map((r) => r.id).join()} readers={strays} classes={classes.filter((c) => !c.own)} current={classroom.id} />
       <div data-tour="dash-kpis">
         <Kpis layout="four" look="plain" items={kpi.map((k) => ({ ...k, label: t(k.label) }))} />
       </div>

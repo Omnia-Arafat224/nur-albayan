@@ -4017,3 +4017,15 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-people-tabs .nb-seg::-webkit-scrollbar{display:none}
 .nb-people-tabs .nb-seg>*{flex:0 0 auto;white-space:nowrap}
 }
+/* A teacher's readers outside any class: the note and its two buttons, and the readers to pick in the window. */
+.nb-stray{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.nb-stray>.nb-info{flex:1 1 320px;margin:0}
+.nb-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* The dashboard body lines up with its top bar on any screen: the same 12px edge, no narrower box in the middle. */
+.nb-frame .nb-page.nb-staff-page{max-width:none;margin-inline:0;padding-inline:12px;box-sizing:border-box}
+@container nb (max-width: 640px){.nb-frame .nb-page.nb-staff-page{padding-inline:8px}}
+/* Hardest words: every word sits at the same edge (the page's start), one column, its count at the end. */
+.nb-hard>.nb-spread{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.nb-hard .nb-pill{display:block;width:100%}
+:dir(ltr).nb-hard .nb-pill,.nb-hard:dir(ltr) .nb-pill{text-align:left}
+.nb-hard:dir(rtl) .nb-pill{text-align:right}

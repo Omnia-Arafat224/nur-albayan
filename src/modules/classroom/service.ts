@@ -3,7 +3,7 @@ import "server-only";
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-import { and, asc, count, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, max, notExists, sql } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -399,4 +399,40 @@ export async function moveStudent(db: Db, fromId: string, toId: string, studentI
       .where(and(eq(s.classroomMembers.classroomId, fromId), eq(s.classroomMembers.studentId, studentId)));
     await tx.insert(s.classroomMembers).values({ classroomId: toId, studentId }).onConflictDoNothing();
   });
+}
+
+/**
+ * Readers kept on this teacher's own devices who have read but are in no class: a teacher with classes is asked
+ * whether to add them to one. A reader that never read (the teacher trying the cards) is not listed.
+ */
+export async function strayReaders(db: Db, teacherId: string) {
+  return db
+    .select({ id: s.students.id, name: s.students.displayName, lastActive: s.streaks.lastActiveDay })
+    .from(s.students)
+    .innerJoin(s.streaks, eq(s.streaks.studentId, s.students.id))
+    .where(
+      and(
+        eq(s.students.keptByProfileId, teacherId),
+        isNotNull(s.streaks.lastActiveDay),
+        notExists(db.select({ x: s.classroomMembers.studentId }).from(s.classroomMembers).where(eq(s.classroomMembers.studentId, s.students.id))),
+      ),
+    )
+    .orderBy(asc(s.students.displayName));
+}
+
+/**
+ * Adds readers kept in this teacher's account to one of their classes. It only adds: the reader stays kept in the
+ * account (the device goes on saving to the same record), and nothing of their reading moves or is lost.
+ */
+export async function addReadersToClass(db: Db, teacherId: string, classroomId: string, studentIds: string[]) {
+  const mine = await db
+    .select({ id: s.students.id })
+    .from(s.students)
+    .where(and(eq(s.students.keptByProfileId, teacherId), inArray(s.students.id, studentIds)));
+  if (!mine.length) return 0;
+  await db
+    .insert(s.classroomMembers)
+    .values(mine.map((m) => ({ classroomId, studentId: m.id })))
+    .onConflictDoNothing();
+  return mine.length;
 }

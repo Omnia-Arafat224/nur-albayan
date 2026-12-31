@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAgo } from "@/components/app/ago";
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { SearchField } from "@/components/book/controls";
-import { PageHead, ScrollBox } from "@/components/book/parts";
+import { PageHead, Pagination, ScrollBox, usePages } from "@/components/book/parts";
 import { Button, Note } from "@/components/book/ui";
 import { initialOf } from "@/lib/initial";
 import { matchesSearch } from "@/modules/i18n/search";
@@ -26,6 +26,7 @@ export function AdminTeachers({ teachers }: { teachers: TeacherFacts[] }) {
   const shown = [...teachers]
     .sort((a, b) => (b.lastActive ?? "").localeCompare(a.lastActive ?? ""))
     .filter((f) => matchesSearch(f.name, find.trim()));
+  const page = usePages(shown, find.trim());
   const list = (keys: string[], ns: string) => keys.map((k) => t(`${ns}.${k}`)).join(t("a11y.sep"));
   const figures = (f: TeacherFacts) => [
     ["teachers.classes", t.num(f.classes)],
@@ -62,7 +63,7 @@ export function AdminTeachers({ teachers }: { teachers: TeacherFacts[] }) {
       {shown.length ? (
         <ScrollBox label={t("teachers.title")}>
           <ul className="nb-plain nb-stack nb-teacher-cards">
-            {shown.map((f) => (
+            {page.rows.map((f) => (
               <li key={f.id} className="nb-card nb-teacher-card">
                 <div className="nb-teacher-card-head">
                   <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
@@ -112,6 +113,7 @@ export function AdminTeachers({ teachers }: { teachers: TeacherFacts[] }) {
       ) : (
         <p className="nb-muted nb-m0">{t(teachers.length ? "admin.noOne" : "teachers.none")}</p>
       )}
+      <Pagination {...page.pager} label={t("teachers.title")} />
       <Note>{t("teachers.note")}</Note>
     </div>
   );

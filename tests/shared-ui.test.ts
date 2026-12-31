@@ -59,6 +59,7 @@ const rules: { what: string; marker: string; owners: string[]; use: string }[] =
   { what: "a panel's title row", marker: "nb-panel-head", owners: ["components/book/ui.tsx"], use: "Panel" },
   { what: "a setting row", marker: 'className="nb-set-row"', owners: ["components/book/ui.tsx"], use: "SettingRow" },
   { what: "a toggle chip", marker: '"nb-chip ', owners: ["components/book/ui.tsx"], use: "Chip" },
+  { what: "page numbers under a list", marker: "nb-pages", owners: ["components/book/parts.tsx"], use: "Pagination and usePages" },
   { what: "an info note", marker: 'className="nb-info"', owners: ["components/book/ui.tsx"], use: "Note" },
   {
     what: "the practice band",

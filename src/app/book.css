@@ -4029,3 +4029,14 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-hard .nb-pill{display:block;width:100%}
 :dir(ltr).nb-hard .nb-pill,.nb-hard:dir(ltr) .nb-pill{text-align:left}
 .nb-hard:dir(rtl) .nb-pill{text-align:right}
+/* My students head, in two tidy lines: the title with its class menu, then the tools in one row. */
+.nb-my-head{align-items:center;row-gap:10px}
+.nb-my-head>.nb-no-print .nb-select-box>.nb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nb-my-head>.nb-no-print .nb-select{min-height:44px}
+.nb-my-head>.nb-my-tools{flex:1 1 100%;margin-inline-start:0;gap:8px 16px}
+.nb-my-tools>:last-child{margin-inline-start:auto}
+.nb-my-tools .nb-btn{min-height:40px;padding-inline:14px;font-size:14px}
+/* The readers notice: one box with its words and its two buttons. */
+.nb-stray{padding:10px 12px 10px 16px;border-radius:18px;background:var(--nb-color-note);border:1.5px solid var(--nb-color-border)}
+.nb-stray>.nb-info{padding:0;border:0;background:none;align-items:center}
+.nb-stray .nb-btn{min-height:40px;font-size:14px}

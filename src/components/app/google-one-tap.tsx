@@ -6,45 +6,12 @@ import { useEffect, useState } from "react";
 import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
 import { staffArea } from "@/components/app/staff-area";
+import { askGoogle, GOOGLE_CLIENT, loadGoogle } from "@/components/app/google-id";
 import { opening } from "@/components/app/opening";
+import { safePath } from "@/modules/auth/redirect";
 
-/** The site's Google client id (public). Without it, One Tap stays off and the "Sign in with Google" button is all. */
-const CLIENT = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-const SCRIPT = "https://accounts.google.com/gsi/client";
 /** The sign-in page: after a choice there the visitor goes on (to `next` or the dashboard); anywhere else they stay. */
 const SIGN_IN = /^\/sign-in\/?$/;
-
-type OneTap = {
-  initialize: (o: Record<string, unknown>) => void;
-  prompt: () => void;
-  cancel: () => void;
-};
-type WithGoogle = Window & { google?: { accounts?: { id?: OneTap } } };
-
-/** Google's script, loaded once for the whole visit. */
-let loading: Promise<OneTap | null> | null = null;
-const loadOneTap = () =>
-  (loading ??= new Promise((done) => {
-    const ready = () => done((window as WithGoogle).google?.accounts?.id ?? null);
-    if ((window as WithGoogle).google?.accounts?.id) return ready();
-    const s = document.createElement("script");
-    s.src = SCRIPT;
-    s.async = true;
-    s.onload = ready;
-    s.onerror = () => {
-      loading = null;
-      done(null);
-    };
-    document.head.appendChild(s);
-  }));
-
-/** A random nonce, and the SHA-256 (hex) of it that Google signs into the token. */
-async function makeNonce() {
-  const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-  const hex = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
-  return { raw, hex };
-}
 
 /**
  * "Continue as …" with Google (One Tap) for a visitor who is not signed in, on every page. Google decides whether its
@@ -58,7 +25,7 @@ export function GoogleOneTap() {
   const path = usePathname();
   const router = useRouter();
   const rest = path.replace(new RegExp(`^/${locale.code}`), "") || "/";
-  const here = Boolean(CLIENT);
+  const here = Boolean(GOOGLE_CLIENT);
   const onSignIn = SIGN_IN.test(rest);
   const [offer, setOffer] = useState(false);
 
@@ -75,52 +42,32 @@ export function GoogleOneTap() {
   }, [here, path]);
 
   useEffect(() => {
-    if (!here || !offer || !CLIENT) return;
+    if (!here || !offer) return;
     let gone = false;
-    let tap: OneTap | null = null;
-    void (async () => {
-      const [api, nonce] = await Promise.all([loadOneTap(), makeNonce()]);
+    let close: (() => void) | null = null;
+    void loadGoogle().then((api) => {
       if (gone || !api) return;
-      tap = api;
-      api.initialize({
-        client_id: CLIENT,
-        nonce: nonce.hex,
-        context: "signin",
+      close = () => api.cancel();
+      askGoogle({
         locale: locale.code,
-        cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: true,
-        itp_support: true,
-        callback: async ({ credential }: { credential?: string }) => {
-          if (!credential) return;
-          const r = await fetch("/api/v1/auth/google", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              credential,
-              nonce: nonce.raw,
-              locale: locale.code,
-              // The parent's or the student's door, when that is the one open: a new account is then theirs.
-              as: onSignIn ? new URLSearchParams(window.location.search).get("as") : null,
-            }),
-          }).catch(() => null);
-          const d = r?.ok ? ((await r.json()) as { roleKey: string | null }) : null;
+        // The parent's or the student's door, when that is the one open: a new account is then theirs.
+        as: onSignIn ? new URLSearchParams(window.location.search).get("as") : null,
+        done: (d) => {
           if (!d) return announce(t("account.googleFailed"));
           // On the sign-in page, go where the visitor was headed (a same-site path) or to the dashboard; elsewhere stay put.
-          const next = onSignIn ? new URLSearchParams(window.location.search).get("next") : null;
           if (onSignIn)
             router.push(
-              next?.startsWith("/") && !next.startsWith("//")
-                ? next
-                : t.href(!d.roleKey || d.roleKey === "student" ? "/profile" : staffArea(d.roleKey).path),
+              safePath(new URLSearchParams(window.location.search).get("next")) ??
+                t.href(!d.roleKey || d.roleKey === "student" ? "/profile" : staffArea(d.roleKey).path),
             );
           router.refresh();
         },
       });
       api.prompt();
-    })();
+    });
     return () => {
       gone = true;
-      tap?.cancel();
+      close?.();
     };
     // The texts and the router do not change what is offered.
     // eslint-disable-next-line react-hooks/exhaustive-deps

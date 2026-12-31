@@ -623,6 +623,8 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-social:hover{background:var(--nb-color-paper)}
 .nb-social:disabled{opacity:.6;cursor:default}
 .nb-social img{flex:none;display:block}
+/* The button Google draws itself (a frame, light in both themes). */
+.nb-google{min-height:44px;display:flex;justify-content:center;color-scheme:light}
 
 /* A break inside a lesson: the game sits in the lesson's card, without a second card frame. */
 .nb-break-embed .nb-break-card{box-shadow:none;border:0;padding:0;background:transparent}

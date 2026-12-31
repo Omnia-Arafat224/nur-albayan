@@ -2,8 +2,7 @@
 
 import { useAgo } from "@/components/app/ago";
 import { useApp, useT } from "@/components/app/app-data";
-import { ScrollBox } from "@/components/book/parts";
-import { Button } from "@/components/book/ui";
+import { Pagination, ScrollBox } from "@/components/book/parts";
 import { initialOf } from "@/lib/initial";
 import type { Learner, Person } from "@/modules/people/service";
 
@@ -14,21 +13,19 @@ import type { Learner, Person } from "@/modules/people/service";
 export function AdminStudents({
   learners,
   people,
-  limit,
-  more,
+  pager,
   date,
 }: {
   learners: Learner[];
   people: Person[];
-  limit: number;
-  more: () => void;
+  pager: Omit<React.ComponentProps<typeof Pagination>, "label">;
   date: Intl.DateTimeFormat;
 }) {
   const t = useT();
   const { ago } = useAgo();
   const list = new Intl.ListFormat(useApp().locale.code, { type: "unit" });
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? "–";
-  if (!learners.length) return <p className="nb-muted nb-m0">{t("admin.noOne")}</p>;
+  if (!pager.total) return <p className="nb-muted nb-m0">{t("admin.noOne")}</p>;
   return (
     <>
       <ScrollBox label={t("admin.studentsTab")}>
@@ -42,7 +39,7 @@ export function AdminStudents({
             </tr>
           </thead>
           <tbody>
-            {learners.slice(0, limit).map((l) => {
+            {learners.map((l) => {
               const teachers = [...new Set(l.classes.map((c) => c.teacherId))];
               return (
                 <tr key={l.id}>
@@ -82,11 +79,7 @@ export function AdminStudents({
           </tbody>
         </table>
       </ScrollBox>
-      {learners.length > limit && (
-        <Button className="nb-w-auto nb-self-center" onClick={more}>
-          {t("texts.more", { n: t.num(learners.length - limit) })}
-        </Button>
-      )}
+      <Pagination {...pager} label={t("admin.studentsTab")} />
     </>
   );
 }

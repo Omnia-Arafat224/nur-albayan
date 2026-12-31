@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import { Seg } from "@/components/book/controls";
-import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
+import { PageHead, Pagination, ScrollBox, Tag, usePages } from "@/components/book/parts";
 import type { MessageRow } from "@/modules/admin/service";
 import { placeholders } from "@/modules/i18n/placeholders";
 import { matchesSearch } from "@/modules/i18n/search";
@@ -14,15 +14,11 @@ import { ContentTabs } from "./admin-content";
 type LocaleView = { code: string; name: string; dir: "ltr" | "rtl"; isDefault: boolean };
 type Show = "all" | "missing" | "check";
 
-/** Rows shown at a time; "show more" adds another page. */
-const PAGE = 30;
-
 /** Every interface text in every language, with the missing and mismatched ones a filter away. */
 export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: LocaleView[] }) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [show, setShow] = useState<Show>("all");
-  const [limit, setLimit] = useState(PAGE);
   const [saved, setSaved] = useState<Record<string, string>>({});
   const source = locales.find((l) => l.isDefault) ?? locales[0];
 
@@ -45,6 +41,7 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, show, q],
   );
+  const page = usePages(shown, `${show} ${q}`);
 
   return (
     <div className="nb-stack-lg">
@@ -59,7 +56,6 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setLimit(PAGE);
               }}
             />
           </label>
@@ -69,7 +65,6 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
             value={show}
             onChange={(v) => {
               setShow(v);
-              setLimit(PAGE);
             }}
             options={[
               { value: "all", label: t("texts.all", { n: t.num(rows.length) }) },
@@ -82,7 +77,7 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
       {shown.length ? (
         <ScrollBox label={t("texts.title")}>
           <ul className="nb-plain nb-texts">
-            {shown.slice(0, limit).map((r) => (
+            {page.rows.map((r) => (
               <TextRow
                 key={`${r.namespace}.${r.key}`}
                 row={r}
@@ -97,15 +92,7 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
       ) : (
         <p className="nb-card nb-muted nb-m0">{t("texts.none")}</p>
       )}
-      {shown.length > limit && (
-        <button
-          type="button"
-          className="nb-btn nb-btn-soft nb-self-center nb-w-auto"
-          onClick={() => setLimit(limit + PAGE)}
-        >
-          {t("texts.more", { n: t.num(shown.length - limit) })}
-        </button>
-      )}
+      <Pagination {...page.pager} label={t("staff.texts")} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import Link from "@/components/app/link";
@@ -364,5 +364,95 @@ export function PrintButton({
       />{" "}
       {label}
     </button>
+  );
+}
+
+/** Rows on one page of a long list. */
+export const PAGE_SIZE = 20;
+
+/**
+ * One page of a long list: the rows to show and what Pagination needs. `key` is what the list is filtered or ordered
+ * by: when it changes the list starts again at its first page.
+ */
+export function usePages<T>(items: T[], key: string, size = PAGE_SIZE) {
+  const [at, setAt] = useState({ key, page: 0 });
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const page = at.key === key ? Math.min(at.page, pages - 1) : 0;
+  return {
+    rows: items.slice(page * size, page * size + size),
+    pager: { page, pages, size, total: items.length, go: (p: number) => setAt({ key, page: p }) },
+  };
+}
+
+/** The page numbers to draw: the first, the last, and two on each side of the current page, with gaps between. */
+function numbers(page: number, pages: number) {
+  const out: (number | "gap")[] = [];
+  for (let p = 0; p < pages; p++) {
+    if (p === 0 || p === pages - 1 || Math.abs(p - page) <= 1) out.push(p);
+    else if (out.at(-1) !== "gap") out.push("gap");
+  }
+  return out;
+}
+
+/**
+ * Page numbers under a long list, the same everywhere: previous, the numbers, next, and which rows are shown. Nothing
+ * is drawn for a list that fits on one page. Moving to a page brings the list's top back into view.
+ */
+export function Pagination({
+  page,
+  pages,
+  size,
+  total,
+  go,
+  label,
+}: {
+  page: number;
+  pages: number;
+  size: number;
+  total: number;
+  go: (page: number) => void;
+  /** What the list is, for the navigation's name ("Pages of People and roles"). */
+  label: string;
+}) {
+  const t = useT();
+  const box = useRef<HTMLElement>(null);
+  if (pages <= 1) return null;
+  const to = (p: number) => {
+    go(p);
+    const list = box.current?.previousElementSibling;
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
+  };
+  return (
+    <nav className="nb-pages nb-no-print" aria-label={t("pages.label", { list: label })} ref={box}>
+      <span className="nb-pages-shown nb-muted">
+        {t("pages.shown", { from: t.num(page * size + 1), to: t.num(Math.min(total, page * size + size)), total: t.num(total) })}
+      </span>
+      <span className="nb-pages-nums">
+        <button type="button" className="nb-pages-btn nb-tr-state" disabled={page === 0} onClick={() => to(page - 1)} aria-label={t("pages.prev")}>
+          <Icon name="back" size={18} colours={{ fill: "color.purple.deep", line: "color.purple.deep" }} />
+        </button>
+        {numbers(page, pages).map((p, i) =>
+          p === "gap" ? (
+            <span key={`gap${i}`} className="nb-pages-gap" aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <button
+              key={p}
+              type="button"
+              className="nb-pages-btn nb-tr-state"
+              aria-current={p === page ? "page" : undefined}
+              aria-label={t("pages.page", { n: t.num(p + 1) })}
+              onClick={() => to(p)}
+            >
+              {t.num(p + 1)}
+            </button>
+          ),
+        )}
+        <button type="button" className="nb-pages-btn nb-tr-state" disabled={page === pages - 1} onClick={() => to(page + 1)} aria-label={t("pages.next")}>
+          <Icon name="forward" size={18} colours={{ fill: "color.purple.deep", line: "color.purple.deep" }} />
+        </button>
+      </span>
+    </nav>
   );
 }

@@ -278,6 +278,9 @@ colour has a `.fill` and a `.line`.
 - Tables (`.nb-table`) are one white box with a soft head row and thin lines between rows, as on the dashboard
   boards; on a phone (`.nb-table-stack`) each row becomes its own card. Lists beside a table (hardest words, the
   leaderboard in the dashboards) are plain rows with thin lines, not boxes.
+- A list that can grow long (people, students, teacher cards, texts, reports) shows 20 rows at a time with
+  `Pagination` and `usePages` (`components/book/parts.tsx`) under it: which rows show, previous, the page numbers and
+  next. Filtering or searching starts again at page 1. Never a "show more" button.
 
 ## 13. The live lesson
 

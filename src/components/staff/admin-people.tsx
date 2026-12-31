@@ -8,7 +8,7 @@ import { announce } from "@/components/app/announce";
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { Dropdown, SearchField, Seg, Select } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
-import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
+import { PageHead, Pagination, ScrollBox, Tag, usePages } from "@/components/book/parts";
 import { Button, LinkCard } from "@/components/book/ui";
 import { AdminStudents } from "@/components/staff/admin-students";
 import { initialOf } from "@/lib/initial";
@@ -16,8 +16,6 @@ import { matchesSearch } from "@/modules/i18n/search";
 import { ACTIVE_DAYS, GROUPS, type Group, inGroup, JOINED_DAYS, type Order, ORDERS, ordered } from "@/modules/people/order";
 import type { Learner, People, Person } from "@/modules/people/service";
 
-/** Rows shown at a time; "show more" adds another page. */
-const PAGE = 50;
 const TONE: Record<string, string> = { teacher: "lime", admin: "lavender", parent: "yellow", student: "sky" };
 
 type Change = { roleKey?: string; status?: "active" | "disabled" };
@@ -36,7 +34,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
   /** On the Students tab: whose classes to show ("all", "none" for students in no class, or a teacher's id). */
   const [teacher, setTeacher] = useState("all");
   const [order, setOrder] = useState<Order>("newest");
-  const [limit, setLimit] = useState(PAGE);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<{ person: Person; roleKey: string } | null>(null);
   const label = (key: string) => data.roles.find((r) => r.key === key)?.label ?? key;
@@ -77,6 +74,9 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
     .sort(learnerOrder[order]);
   const teachersWithClasses = data.people.filter((p) => data.learners.some((l) => l.classes.some((c) => c.teacherId === p.id)));
   const onStudents = role === "students";
+  const listKey = `${role} ${group} ${order} ${teacher} ${find.trim()}`;
+  const people = usePages(shown, listKey);
+  const studentsPage = usePages(learners, listKey);
   const count = (key: string) => t.num(data.people.filter((p) => p.roleKey === key).length);
   const used = data.roles.filter((r) => data.people.some((p) => p.roleKey === r.key));
   return (
@@ -108,7 +108,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
             value={find}
             onChange={(v) => {
               setFind(v);
-              setLimit(PAGE);
             }}
           />
           <Select
@@ -123,7 +122,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
               value={teacher}
               onChange={(v) => {
                 setTeacher(v);
-                setLimit(PAGE);
               }}
               options={[
                 { value: "all", label: t("admin.allTeachers") },
@@ -136,7 +134,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
               value={group}
               onChange={(v) => {
                 setGroup(v);
-                setLimit(PAGE);
               }}
               options={GROUPS.map((g) => ({
                 value: g,
@@ -151,7 +148,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
             value={role}
             onChange={(v) => {
               setRole(v);
-              setLimit(PAGE);
             }}
             options={[
               { value: "all", label: t("admin.allRoles") },
@@ -173,10 +169,9 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
       {onStudents ? (
         <AdminStudents
           key={`${teacher} ${order}`}
-          learners={learners}
+          learners={studentsPage.rows}
           people={data.people}
-          limit={limit}
-          more={() => setLimit(limit + PAGE)}
+          pager={studentsPage.pager}
           date={date}
         />
       ) : shown.length ? (
@@ -196,7 +191,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
               </tr>
             </thead>
             <tbody>
-              {shown.slice(0, limit).map((p) => (
+              {people.rows.map((p) => (
                 <tr key={p.id} data-off={p.status === "active" ? undefined : ""}>
                   <th scope="row">
                     <span className="nb-row nb-center-y nb-nowrap">
@@ -268,11 +263,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
       ) : (
         <p className="nb-muted nb-m0">{t("admin.noOne")}</p>
       )}
-      {!onStudents && shown.length > limit && (
-        <Button className="nb-w-auto nb-self-center" onClick={() => setLimit(limit + PAGE)}>
-          {t("texts.more", { n: t.num(shown.length - limit) })}
-        </Button>
-      )}
+      {!onStudents && <Pagination {...people.pager} label={t("admin.peopleTitle")} />}
       {asking && (
         <Dialog
           title={t("admin.roleAsk")}

@@ -2336,6 +2336,7 @@
     "admin.group.never": "Teachers who never used the site",
     "admin.group.off": "Switched-off accounts",
     "admin.allRoles": "All",
+    "admin.joinedOn": "Joined {date}",
     "admin.name": "Name",
     "admin.changeRole": "Change role",
     "admin.roleOf": "{name}'s role",

@@ -12,6 +12,7 @@ const NAV: NavEntry[] = [
   { path: "/words?part=practice", label: "parent.navWords", icon: "box" },
   { path: "/badges", label: "parent.navBadges", icon: "crown" },
   { path: "/profile?part=settings", label: "parent.navSettings", icon: "settings" },
+  { path: "/parent?add", label: "parent.add", icon: "heart" },
   { line: true },
   { path: "/guide", label: "parent.guide", icon: "question" },
 ];

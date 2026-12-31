@@ -9,6 +9,10 @@ export const generateMetadata = titled("parent.title");
 export default async function Page({ searchParams }: PageProps<"/[locale]/parent">) {
   const { add } = await searchParams;
   return (
-    <ParentHome startAdding={add !== undefined} canLink={studentSignInReady() && (await classesAllowed(await getDb()))} />
+    <ParentHome
+      key={add === undefined ? "home" : "add"}
+      startAdding={add !== undefined}
+      canLink={studentSignInReady() && (await classesAllowed(await getDb()))}
+    />
   );
 }

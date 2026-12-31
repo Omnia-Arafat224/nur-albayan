@@ -138,6 +138,8 @@ function BookHeader({
   const inDashboard = /^\/(teacher|admin|parent)(\/|$)/.test(rest);
   // In a dashboard the header is the dashboard's own: its name, the notifications and the way back to the cards.
   const board = staff && inDashboard;
+  const boardTitle =
+    staff?.roleKey === "parent" ? "parent.title" : /^\/admin(\/|$)/.test(rest) ? "nav.adminBoard" : "nav.dashboard";
 
   useEffect(() => {
     strip.current?.querySelector('[aria-current="page"]')?.scrollIntoView({
@@ -150,7 +152,7 @@ function BookHeader({
   return (
     <header className="nb-header nb-hd" role="banner" ref={bar}>
       <Brand tag={area ? t(area.tag) : undefined} />
-      {board && <b className="nb-hd-title">{t(staff.roleKey === "parent" ? "parent.title" : "nav.dashboard")}</b>}
+      {board && <b className="nb-hd-title">{t(boardTitle)}</b>}
       {!board && (
         <nav className="nb-hd-nav nb-hd-pill" aria-label={t("nav.label")} ref={strip}>
           <Link

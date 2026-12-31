@@ -275,6 +275,9 @@ colour has a `.fill` and a `.line`.
 - Respect less motion: use the named motions, not new ones. Effects and ribbons are hidden with it; a picture still
   changes its face, and the phrase is still written.
 - Leave room for tall Arabic marks above and below a line.
+- Tables (`.nb-table`) are one white box with a soft head row and thin lines between rows, as on the dashboard
+  boards; on a phone (`.nb-table-stack`) each row becomes its own card. Lists beside a table (hardest words, the
+  leaderboard in the dashboards) are plain rows with thin lines, not boxes.
 
 ## 13. The live lesson
 

@@ -59,6 +59,9 @@ export function Credits() {
           ))}
         </nav>
       </PageHead>
+      <p className="nb-band nb-m0 nb-credits-free">
+        <Icon name="heart" size={26} /> <b>{t("site.free")}</b>
+      </p>
       {credits.groups.map((g) => (
         <section key={g.key} id={`nb-credits-${g.key}`} className="nb-card nb-anim-rise nb-jump-to">
           <h2 className="nb-h2">{t(`credits.group.${g.key}`)}</h2>

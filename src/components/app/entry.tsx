@@ -33,6 +33,8 @@ export type SamplePerson = { id: string; name: string; roleKey: string };
 export type EntryProps = {
   methods: Methods;
   people: SamplePerson[];
+  /** Whether the lessons are open without an account (guests.lessons); closed, every way in ends in signing in. */
+  guests: boolean;
   /** Where the visitor was going when a closed section sent them here; they go on to it afterwards. */
   next?: string;
   /** Why they were sent here: the section needs an account, the account may not open it, or signing in failed. */
@@ -42,14 +44,15 @@ export type EntryProps = {
 /**
  * The way into the site, all in small windows over the front page (the Landing board): "Who are you?" has three
  * doors. A student joins their class (code, username, PIN) or reads on their own (a name and an avatar, then where to
- * keep the progress); a teacher and a parent sign in or make an account. Looking around without any of it is always
- * offered.
+ * keep the progress); a teacher and a parent sign in or make an account. Looking around without any of it is
+ * offered while the administrator leaves the lessons open to visitors.
  */
 export function Entry({
   step,
   go,
   methods,
   people,
+  guests,
   next,
   notice,
 }: EntryProps & { step: EntryStep; go: (step: EntryStep | null) => void }) {
@@ -80,9 +83,11 @@ export function Entry({
           <Door pic="who-teacher" tone="mint" name="teacher" onClick={() => go("teacher")} />
           <Door pic="who-parents" tone="pink" name="parent" onClick={() => go("parent")} />
         </div>
-        <Link href={t.href("/cards")} className="nb-entry-link">
-          {t("entry.skip")} <Icon name="forward" size={18} colours={ARROW} />
-        </Link>
+        {guests && (
+          <Link href={t.href("/cards")} className="nb-entry-link">
+            {t("entry.skip")} <Icon name="forward" size={18} colours={ARROW} />
+          </Link>
+        )}
       </Dialog>
     );
 
@@ -103,18 +108,20 @@ export function Entry({
           <Clay name="rocket" width={56} />
           <span className="nb-way-text">
             <b>{t("entry.alone")}</b>
-            <span>{t("entry.aloneText")}</span>
+            <span>{t(guests ? "entry.aloneText" : "entry.aloneSignIn")}</span>
           </span>
           <div className="nb-way-do">
-            <Button
-              kind="yellow"
-              onClick={() => {
-                setForChild(false);
-                go("name");
-              }}
-            >
-              {t("entry.noAccount")}
-            </Button>
+            {guests && (
+              <Button
+                kind="yellow"
+                onClick={() => {
+                  setForChild(false);
+                  go("name");
+                }}
+              >
+                {t("entry.noAccount")}
+              </Button>
+            )}
             {methods.social.length > 0 && (
               <SocialSignIn
                 providers={methods.social}
@@ -122,6 +129,11 @@ export function Entry({
                 next={next ?? t.href("/cards")}
                 label={(p) => `entry.with.${p}`}
               />
+            )}
+            {!guests && methods.email && (
+              <Button kind="soft" onClick={() => go("email")}>
+                {t("entry.byEmail")}
+              </Button>
             )}
           </div>
         </div>
@@ -178,6 +190,7 @@ export function Entry({
             </div>
           </div>
         )}
+        {guests && (
         <button type="button" className="nb-way nb-tr-press" onClick={() => (mine ? enter("/cards") : go("name"))}>
           <Clay name="house" width={56} />
           <span className="nb-way-text">
@@ -186,11 +199,12 @@ export function Entry({
           </span>
           <Icon name="forward" size={22} colours={ARROW} />
         </button>
+        )}
       </Dialog>
     );
   }
 
-  if (step === "level") return <LevelStep onClose={close} />;
+  if (step === "level") return <LevelStep skip={guests} onClose={close} />;
 
   return (
     <SignInStep
@@ -200,11 +214,11 @@ export function Entry({
       people={people.filter((p) => (step === "teacher" ? p.roleKey !== "parent" : step === p.roleKey))}
       next={next}
       notice={said}
-      back={() => go(step === "email" ? "save" : "who")}
+      back={() => go(step === "email" ? (guests ? "save" : "how") : "who")}
       onClose={close}
       onSignedIn={(roleKey) => enter(step === "email" ? "/cards" : staffArea(roleKey ?? step).path)}
       onTry={
-        step === "parent"
+        step === "parent" && guests
           ? () => {
               setForChild(true);
               go("name");
@@ -564,7 +578,7 @@ function SignInStep({
 }
 
 /** What the placement test is, before it opens on a screen of its own. */
-function LevelStep({ onClose }: { onClose: () => void }) {
+function LevelStep({ skip, onClose }: { skip: boolean; onClose: () => void }) {
   const t = useT();
   return (
     <Dialog
@@ -597,9 +611,11 @@ function LevelStep({ onClose }: { onClose: () => void }) {
         <li>{t("entry.levelTime", { n: t.num(5) })}</li>
         <li>{t("entry.levelCalm")}</li>
       </ul>
-      <Link href={t.href("/cards")} className="nb-entry-link">
-        {t("entry.levelSkip")}
-      </Link>
+      {skip && (
+        <Link href={t.href("/cards")} className="nb-entry-link">
+          {t("entry.levelSkip")}
+        </Link>
+      )}
     </Dialog>
   );
 }

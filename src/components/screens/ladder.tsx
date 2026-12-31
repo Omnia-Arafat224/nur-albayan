@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { announce } from "@/components/app/announce";
+import { useReact } from "@/components/app/reaction";
 import { useApp, useT } from "@/components/app/app-data";
 import { useGradeKeys, GradeButtons } from "@/components/app/keys";
 import { Avatar } from "@/components/app/header";
@@ -40,6 +41,7 @@ export function Ladder({ from }: { from: string }) {
   if (run.key !== key) setRun(fresh());
   const { queue, climbed, points, tries } = run.key === key ? run : fresh();
   const rules = useScoring();
+  const react = useReact();
   const atPeak = words.length > 0 && climbed.length === words.length;
   useHomeworkDone(atPeak);
   const me = active(device);
@@ -66,6 +68,7 @@ export function Ladder({ from }: { from: string }) {
   const grade = (result: "correct" | "wrong") => {
     if (!rules || !queue.length) return;
     const reachedPeak = result === "correct" && climbed.length + 1 === words.length;
+    react(result === "correct", { page: queue[0].bookPage, cue: reachedPeak ? "win" : undefined });
     const gained = pointsFor(rules, { surface: "ladder", cardTypeKey: queue[0].cardType, result, reachedPeak });
     const [head, ...rest] = queue;
     const nextQueue = result === "wrong" ? [...rest, head] : rest;

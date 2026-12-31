@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 
 import { announce } from "@/components/app/announce";
+import { useReact } from "@/components/app/reaction";
 import { useApp, useT } from "@/components/app/app-data";
 import { GradeButtons, useGradeKeys } from "@/components/app/keys";
 import { ensureProfile } from "@/components/app/profiles";
@@ -51,6 +52,7 @@ export function ChaseGame({ from }: { from: string }) {
   const latest = useRef<typeof now | null>(null);
   const { queue, cop, robber, points, right, tries } = now;
   const rules = useScoring();
+  const react = useReact();
   const caught = cop >= robber;
   const escaped = robber >= road;
   const over = caught || escaped;
@@ -61,6 +63,7 @@ export function ChaseGame({ from }: { from: string }) {
     const { queue, cop, robber, points, right, tries } =
       ahead && ahead.key === now.key && ahead.tries > now.tries ? ahead : now;
     if (!rules || !queue.length || cop >= robber || robber >= road) return;
+    react(result === "correct", { page: queue[0].bookPage });
     const gained = pointsFor(rules, { surface: "wordwall", cardTypeKey: queue[0].cardType, result });
     const [head, ...rest] = queue;
     // A word read wrong comes back later; once every word is read right, the round's words go round again.

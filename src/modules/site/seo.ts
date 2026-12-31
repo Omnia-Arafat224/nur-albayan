@@ -77,12 +77,12 @@ export async function openPages(base: string) {
   const [locales, settings] = await Promise.all([cachedLocales(), cachedPlatformSettings()]);
   const closed = (part: string) => settings.find((r) => r.key === `guests.${part}`)?.value === false;
   const main = locales.find((l) => l.isDefault) ?? locales[0];
-  const paths = ["", ...learnPaths(), "/cards", "/guide", "/credits"];
+  const paths = ["", ...learnPaths(), "/guide", "/credits"];
   if (!closed("games")) {
     const { games } = await cachedCatalog(main.code);
     paths.push("/games", ...games.filter((g) => PLAYABLE.has(g.key)).map((g) => `/games/${g.key}`));
   }
-  if (!closed("lessons")) paths.push(...(await cachedLessons(main.code)).map((l) => `/cards/${l.bookPage}`));
+  if (!closed("lessons")) paths.push("/cards", ...(await cachedLessons(main.code)).map((l) => `/cards/${l.bookPage}`));
   return paths.flatMap((path) =>
     locales.map((l) => ({ url: `${base}/${l.code}${path}`, alternates: { languages: twins(locales, path, base) } })),
   );
@@ -111,6 +111,7 @@ export async function siteFacts(locale: string) {
         inLanguage: locale,
         image: `${base}${shareImage(locale)}`,
         isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         audience: { "@type": "EducationalAudience", educationalRole: ["student", "teacher", "parent"] },
       },
     ],

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
@@ -35,15 +36,26 @@ export function ParentHome({ startAdding, canLink }: { startAdding: boolean; can
   const { me } = home;
   const linked = useLinkedChild(me);
   const [adding, setAdding] = useState<"new" | "class" | null>(startAdding ? "new" : null);
+  const router = useRouter();
+  // Opened by the menu's "add a child" (?add): the address goes back too, so the menu can open it again.
+  const close = () => {
+    setAdding(null);
+    if (startAdding) router.replace(t.href("/parent"));
+  };
   const page = home.next ?? home.lessons[0];
   const hard = me ? openMistakes(me).length : 0;
   return (
     <div className="nb-stack-lg">
-      <div className="nb-parent-head">
+      <div className="nb-parent-head nb-row">
         <div>
           <h1 className="nb-h1 nb-m0">{t("parent.title")}</h1>
           <p className="nb-muted nb-m0">{t(profiles.length ? "parent.intro" : "parent.first")}</p>
         </div>
+        {profiles.length > 0 && (
+          <Button kind="soft" onClick={() => setAdding("new")} className="nb-w-auto">
+            <span aria-hidden="true">+</span> {t("parent.add")}
+          </Button>
+        )}
       </div>
       <ScrollBox label={t("parent.title")}>
         <ul className="nb-plain nb-kids" aria-label={t("parent.pick")}>
@@ -127,7 +139,7 @@ export function ParentHome({ startAdding, canLink }: { startAdding: boolean; can
       <Note icon="check">{t("parent.saved")}</Note>
       {/* A window is drawn in the browser only, and "?add" asks for it from the start. */}
       {adding && inBrowser && (
-        <AddChild canLink={canLink} startLinking={adding === "class"} onClose={() => setAdding(null)} />
+        <AddChild canLink={canLink} startLinking={adding === "class"} onClose={close} />
       )}
     </div>
   );

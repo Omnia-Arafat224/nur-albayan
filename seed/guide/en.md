@@ -224,7 +224,7 @@ For a new student who can already read a little: thirty cards from the whole boo
 
 ## 11. The teacher dashboard
 
-At the top are the **notifications bell** and **"Open the cards"**, back to the book. The side menu has My students, Homework and Settings, with Classes and Login cards if you work with classes. On a phone, the menu opens from its button at the top.
+At the top are the **notifications bell** and **"Open the cards"**, back to the book. The side menu has My students, Homework, Notifications and Settings, with Classes and Login cards if you work with classes. On a phone, the menu opens from its button at the top.
 
 ### My students
 The first page of your dashboard:

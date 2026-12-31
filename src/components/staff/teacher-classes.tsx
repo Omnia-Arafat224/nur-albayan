@@ -11,6 +11,7 @@ import { SearchField } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
 import { Icon } from "@/components/book/icon";
 import { Button } from "@/components/book/ui";
+import { ScrollBox } from "@/components/book/parts";
 import type { ClassCard } from "@/modules/classroom/cards";
 import { CLASS_PICTURES, type ClassPicture } from "@/modules/classroom/pictures";
 import { matchesSearch } from "@/modules/i18n/search";
@@ -62,58 +63,60 @@ export function TeacherClasses({ classes }: { classes: ClassCard[] }) {
       {!classes.length ? (
         <p className="nb-note">{t("teacher.noClass")}</p>
       ) : shown.length ? (
-        <ul className="nb-plain nb-classes">
-          {shown.map((c) => (
-            <li key={c.id} className="nb-class nb-anim-rise">
-              <div className={`nb-class-top nb-class-${TINT[c.picture]}`}>
-                <Clay name={c.picture} width={74} />
-                <div>
-                  <h2 className="nb-h2 nb-m0">{c.name}</h2>
-                  <span>{t("teacher.nStudents", { n: t.num(c.students) })}</span>
-                </div>
-                <button
-                  type="button"
-                  className="nb-class-edit nb-tr-press"
-                  aria-label={t("classes.editFor", { name: c.name })}
-                  title={t("classes.edit")}
-                  onClick={() => setEditing(c)}
-                >
-                  <Icon name="settings" size={22} />
-                </button>
-              </div>
-              <div className="nb-class-body">
-                <ClassCode code={c.joinCode} boxes />
-                <dl className="nb-class-stats">
+        <ScrollBox label={t("staff.classes")}>
+          <ul className="nb-plain nb-classes">
+            {shown.map((c) => (
+              <li key={c.id} className="nb-class nb-anim-rise">
+                <div className={`nb-class-top nb-class-${TINT[c.picture]}`}>
+                  <Clay name={c.picture} width={74} />
                   <div>
-                    <dt>{t("classes.readToday")}</dt>
-                    <dd>{t.num(c.readToday)}</dd>
+                    <h2 className="nb-h2 nb-m0">{c.name}</h2>
+                    <span>{t("teacher.nStudents", { n: t.num(c.students) })}</span>
                   </div>
-                  <div>
-                    <dt>{t("classes.hardWords")}</dt>
-                    <dd>{t.num(c.hardWords)}</dd>
-                  </div>
-                  <div data-waiting={c.toHear > 0 || undefined}>
-                    <dt>{t("classes.toHear")}</dt>
-                    <dd>{t.num(c.toHear)}</dd>
-                  </div>
-                </dl>
-                <div className="nb-class-go">
-                  <Link href={`${t.href("/teacher")}?class=${c.id}`} className="nb-btn nb-btn-primary">
-                    {t("classes.open")}
-                    <span className="nb-sr-only">{c.name}</span>
-                  </Link>
-                  <Link
-                    href={`${t.href("/teacher/login-cards")}?class=${c.id}`}
-                    className="nb-btn nb-btn-soft nb-w-auto"
-                    aria-label={`${t("logins.title")}: ${c.name}`}
+                  <button
+                    type="button"
+                    className="nb-class-edit nb-tr-press"
+                    aria-label={t("classes.editFor", { name: c.name })}
+                    title={t("classes.edit")}
+                    onClick={() => setEditing(c)}
                   >
-                    <Icon name="print" size={20} /> {t("classes.cards")}
-                  </Link>
+                    <Icon name="settings" size={22} />
+                  </button>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div className="nb-class-body">
+                  <ClassCode code={c.joinCode} boxes />
+                  <dl className="nb-class-stats">
+                    <div>
+                      <dt>{t("classes.readToday")}</dt>
+                      <dd>{t.num(c.readToday)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("classes.hardWords")}</dt>
+                      <dd>{t.num(c.hardWords)}</dd>
+                    </div>
+                    <div data-waiting={c.toHear > 0 || undefined}>
+                      <dt>{t("classes.toHear")}</dt>
+                      <dd>{t.num(c.toHear)}</dd>
+                    </div>
+                  </dl>
+                  <div className="nb-class-go">
+                    <Link href={`${t.href("/teacher")}?class=${c.id}`} className="nb-btn nb-btn-primary">
+                      {t("classes.open")}
+                      <span className="nb-sr-only">{c.name}</span>
+                    </Link>
+                    <Link
+                      href={`${t.href("/teacher/login-cards")}?class=${c.id}`}
+                      className="nb-btn nb-btn-soft nb-w-auto"
+                      aria-label={`${t("logins.title")}: ${c.name}`}
+                    >
+                      <Icon name="print" size={20} /> {t("classes.cards")}
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ScrollBox>
       ) : (
         <p className="nb-muted nb-m0" role="status">
           {t("classes.noMatch", { query: query.trim() })}

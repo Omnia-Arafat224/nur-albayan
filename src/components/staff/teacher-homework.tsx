@@ -1,7 +1,7 @@
 "use client";
 
 import { HomeworkTour } from "@/components/app/tours";
-import { PageHead } from "@/components/book/parts";
+import { PageHead, ScrollBox } from "@/components/book/parts";
 import Link from "@/components/app/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
@@ -86,62 +86,64 @@ export function HomeworkGroups({
               <Icon name={MARK[status].icon} size={26} tone={MARK[status].tone} /> {title}
             </H>
             {/* The heading names the list, so the screen reader does not say it twice. */}
-            <ul className="nb-plain nb-hw-items" aria-labelledby={`${id}-${status}`}>
-              {group.map((h) => {
-                const about = { name: h.studentName, page: t.num(h.bookPage) };
-                return (
-                  <li key={h.token} className="nb-hw-item">
-                    <Link
-                      href={t.href(`/cards/${h.bookPage}`)}
-                      className="nb-hw-page"
-                      aria-label={t("cards.pageName", { page: t.num(h.bookPage) })}
-                    >
-                      <small aria-hidden="true">{t("homework.colPage")}</small>
-                      <b aria-hidden="true">{t.num(h.bookPage)}</b>
-                    </Link>
-                    <span className="nb-hw-what">
-                      <b>{student ? kindName(h) : h.studentName}</b>
-                      <small>
-                        {!student && `${kindName(h)} · `}
-                        {status === "done" && h.doneAt
-                          ? t("homework.doneOn", { date: time.format(new Date(h.doneAt)) })
-                          : t("homework.dueBy", { date: dayName(h.dueOn) })}
-                      </small>
-                    </span>
-                    {status === "review" ? (
-                      <button
-                        type="button"
-                        className="nb-btn nb-btn-primary nb-w-auto"
-                        aria-label={t("homework.hearFor", about)}
-                        onClick={() => setHearing(h)}
+            <ScrollBox label={title}>
+              <ul className="nb-plain nb-hw-items" aria-labelledby={`${id}-${status}`}>
+                {group.map((h) => {
+                  const about = { name: h.studentName, page: t.num(h.bookPage) };
+                  return (
+                    <li key={h.token} className="nb-hw-item">
+                      <Link
+                        href={t.href(`/cards/${h.bookPage}`)}
+                        className="nb-hw-page"
+                        aria-label={t("cards.pageName", { page: t.num(h.bookPage) })}
                       >
-                        {t("homework.hear")}
-                      </button>
-                    ) : status === "done" ? (
-                      h.audioMode !== "none" && (
+                        <small aria-hidden="true">{t("homework.colPage")}</small>
+                        <b aria-hidden="true">{t.num(h.bookPage)}</b>
+                      </Link>
+                      <span className="nb-hw-what">
+                        <b>{student ? kindName(h) : h.studentName}</b>
+                        <small>
+                          {!student && `${kindName(h)} · `}
+                          {status === "done" && h.doneAt
+                            ? t("homework.doneOn", { date: time.format(new Date(h.doneAt)) })
+                            : t("homework.dueBy", { date: dayName(h.dueOn) })}
+                        </small>
+                      </span>
+                      {status === "review" ? (
                         <button
                           type="button"
-                          className="nb-btn nb-btn-soft nb-w-auto"
+                          className="nb-btn nb-btn-primary nb-w-auto"
                           aria-label={t("homework.hearFor", about)}
                           onClick={() => setHearing(h)}
                         >
-                          {t("homework.result")}
+                          {t("homework.hear")}
                         </button>
-                      )
-                    ) : (
-                      <button
-                        type="button"
-                        className="nb-btn nb-btn-soft nb-w-auto"
-                        aria-label={t("homework.copyFor", about)}
-                        onClick={() => void copy(h)}
-                      >
-                        {t("homework.copy")}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      ) : status === "done" ? (
+                        h.audioMode !== "none" && (
+                          <button
+                            type="button"
+                            className="nb-btn nb-btn-soft nb-w-auto"
+                            aria-label={t("homework.hearFor", about)}
+                            onClick={() => setHearing(h)}
+                          >
+                            {t("homework.result")}
+                          </button>
+                        )
+                      ) : (
+                        <button
+                          type="button"
+                          className="nb-btn nb-btn-soft nb-w-auto"
+                          aria-label={t("homework.copyFor", about)}
+                          onClick={() => void copy(h)}
+                        >
+                          {t("homework.copy")}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </ScrollBox>
           </div>
         );
       })}

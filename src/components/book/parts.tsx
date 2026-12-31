@@ -217,6 +217,15 @@ export function Kpis({
  * page starts with it, so a page's title and intro look the same everywhere. `level` 2 is for a page shown inside
  * another page, under that page's own heading.
  */
+/** A long list in a box that scrolls by itself, so the page stays about a screen tall. `label` says what is in it. */
+export function ScrollBox({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="nb-scroll-y" role="region" aria-label={label} tabIndex={0}>
+      {children}
+    </div>
+  );
+}
+
 export function PageHead({
   title,
   intro,

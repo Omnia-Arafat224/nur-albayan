@@ -8,7 +8,7 @@ import { useApp, useT } from "@/components/app/app-data";
 import Link from "@/components/app/link";
 import { useFloating } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
-import { PageHead } from "@/components/book/parts";
+import { PageHead, ScrollBox } from "@/components/book/parts";
 import { Button } from "@/components/book/ui";
 import { pillVars } from "@/components/book/word";
 import type { HomeworkRow } from "@/modules/homework/shared";
@@ -280,13 +280,15 @@ export function TeacherAlerts() {
           <h2 className="nb-h3 nb-m0" id={`nb-alerts-${g.key}`}>
             {t(`alerts.${g.key}`)}
           </h2>
-          <ul className="nb-plain nb-alerts nb-alerts-page">
-            {g.rows.map((a) => (
-              <li key={a.key}>
-                <AlertRow alert={a} full />
-              </li>
-            ))}
-          </ul>
+          <ScrollBox label={t(`alerts.${g.key}`)}>
+            <ul className="nb-plain nb-alerts nb-alerts-page">
+              {g.rows.map((a) => (
+                <li key={a.key}>
+                  <AlertRow alert={a} full />
+                </li>
+              ))}
+            </ul>
+          </ScrollBox>
         </section>
       ))}
       {!groups.length && (

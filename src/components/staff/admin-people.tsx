@@ -85,12 +85,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
         bare
         title={t("admin.peopleTitle")}
         intro={t("admin.peopleIntro")}
-        side={
-          <span className="nb-row">
-            <Tag palette="lavender">{t("admin.accountsTotal", { n: t.num(data.people.length) })}</Tag>
-            <Tag palette="sky">{t("admin.studentsTotal", { n: t.num(data.studentCount) })}</Tag>
-          </span>
-        }
       />
       <div className="nb-admin-links">
         <LinkCard

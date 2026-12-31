@@ -12,7 +12,7 @@ import { DashboardTour } from "@/components/app/tours";
 import { track } from "@/components/app/usage";
 import { SearchField } from "@/components/book/controls";
 import { Icon } from "@/components/book/icon";
-import { Kpis, Meter, PageHead, PrintButton } from "@/components/book/parts";
+import { Kpis, Meter, PageHead, PrintButton, ScrollBox } from "@/components/book/parts";
 import { Pill } from "@/components/book/word";
 import type { LeaderRow } from "@/modules/classroom/leaderboard";
 import type { Overview } from "@/modules/classroom/service";
@@ -135,58 +135,60 @@ export function TeacherOverview({
             />
           </div>
           {shown.length ? (
-            <table className="nb-table nb-table-stack nb-my-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t("teacher.colStudent")}</th>
-                  <th scope="col">{t("teacher.colReached")}</th>
-                  <th scope="col">{t("teacher.colAccuracy")}</th>
-                  <th scope="col">{t("teacher.colBank")}</th>
-                  <th scope="col">{t("teacher.colLast")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((st) => (
-                  <tr key={st.id}>
-                    <th scope="row">
-                      <span className="nb-row nb-nowrap nb-center-y">
-                        <Avatar profile={{ avatar: st.avatar, colorTokenKey: st.colorTokenKey }} />
-                        <Link
-                          href={t.href(`/teacher/students/${st.id}?class=${classroom.id}`)}
-                          className="nb-link-strong"
-                          aria-label={t("report.open", { name: st.name })}
-                        >
-                          {st.name}
-                        </Link>
-                      </span>
-                    </th>
-                    <td data-label={t("teacher.colReached")}>
-                      {st.reachedPage ? t("lesson.pageTag", { page: st.reachedPage }) : t("teacher.noReading")}
-                    </td>
-                    <td data-label={t("teacher.colAccuracy")}>
-                      {st.accuracy == null ? (
-                        "–"
-                      ) : (
-                        <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
-                          <Meter
-                            value={st.accuracy}
-                            palette={barOf(st.accuracy)}
-                            label={t("teacher.colAccuracy")}
-                          />
-                          {t.pct(st.accuracy)}
-                        </span>
-                      )}
-                    </td>
-                    <td data-label={t("teacher.colBank")}>
-                      <span className={st.bankCount > MANY_WORDS ? "nb-many" : undefined}>{t.num(st.bankCount)}</span>
-                    </td>
-                    <td data-label={t("teacher.colLast")} className="nb-muted">
-                      {st.lastReadAt ? ago(st.lastReadAt) : "–"}
-                    </td>
+            <ScrollBox label={t("staff.students")}>
+              <table className="nb-table nb-table-stack nb-my-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("teacher.colStudent")}</th>
+                    <th scope="col">{t("teacher.colReached")}</th>
+                    <th scope="col">{t("teacher.colAccuracy")}</th>
+                    <th scope="col">{t("teacher.colBank")}</th>
+                    <th scope="col">{t("teacher.colLast")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {shown.map((st) => (
+                    <tr key={st.id}>
+                      <th scope="row">
+                        <span className="nb-row nb-nowrap nb-center-y">
+                          <Avatar profile={{ avatar: st.avatar, colorTokenKey: st.colorTokenKey }} />
+                          <Link
+                            href={t.href(`/teacher/students/${st.id}?class=${classroom.id}`)}
+                            className="nb-link-strong"
+                            aria-label={t("report.open", { name: st.name })}
+                          >
+                            {st.name}
+                          </Link>
+                        </span>
+                      </th>
+                      <td data-label={t("teacher.colReached")}>
+                        {st.reachedPage ? t("lesson.pageTag", { page: st.reachedPage }) : t("teacher.noReading")}
+                      </td>
+                      <td data-label={t("teacher.colAccuracy")}>
+                        {st.accuracy == null ? (
+                          "–"
+                        ) : (
+                          <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
+                            <Meter
+                              value={st.accuracy}
+                              palette={barOf(st.accuracy)}
+                              label={t("teacher.colAccuracy")}
+                            />
+                            {t.pct(st.accuracy)}
+                          </span>
+                        )}
+                      </td>
+                      <td data-label={t("teacher.colBank")}>
+                        <span className={st.bankCount > MANY_WORDS ? "nb-many" : undefined}>{t.num(st.bankCount)}</span>
+                      </td>
+                      <td data-label={t("teacher.colLast")} className="nb-muted">
+                        {st.lastReadAt ? ago(st.lastReadAt) : "–"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollBox>
           ) : (
             // No student yet: the form above is open, and this says what it is for.
             <p className="nb-note" role={query ? "status" : undefined}>

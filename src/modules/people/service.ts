@@ -15,6 +15,8 @@ export type Person = {
   students: number;
   /** The last day a teacher used the site (YYYY-MM-DD), if any; the site counts days for teachers only. */
   lastActive: string | null;
+  /** When the account was made (ISO). */
+  joinedAt: string;
 };
 export type People = { roles: { key: string; label: string }[]; studentCount: number; people: Person[] };
 
@@ -58,6 +60,7 @@ export async function listPeople(db: Db, locale: string): Promise<People> {
       classrooms: classes.find((c) => c.teacherId === p.id)?.n ?? 0,
       students: members.find((c) => c.teacherId === p.id)?.n ?? 0,
       lastActive: days.find((d) => d.profileId === p.id)?.last ?? null,
+      joinedAt: p.createdAt.toISOString(),
     })),
   };
 }

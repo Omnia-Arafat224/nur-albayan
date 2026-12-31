@@ -4,7 +4,7 @@ import Link from "@/components/app/link";
 import { useT } from "@/components/app/app-data";
 import { homeworkLeft } from "@/components/app/my-class";
 import { Icon } from "@/components/book/icon";
-import { Tag } from "@/components/book/parts";
+import { ScrollBox, Tag } from "@/components/book/parts";
 import { Panel } from "@/components/book/ui";
 import { Pill } from "@/components/book/word";
 import { HomeworkItems } from "@/components/screens/class-home";
@@ -87,21 +87,23 @@ export function FromTeacher({
           {notes.length === 0 ? (
             full && <p className="nb-muted nb-m0">{t("parent.notesNone")}</p>
           ) : (
-            <ul className="nb-plain nb-parent-notes">
-              {(full ? notes : notes.slice(0, 1)).map((n) => (
-                <li key={n.bookPage}>
-                  <b>{t("notes.page", { page: t.num(n.bookPage) })}</b>
-                  {n.rating !== null && (
-                    <span className="nb-row nb-nowrap" role="img" aria-label={t("notes.stars", { n: t.num(n.rating) })}>
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <Icon key={i} name="star" size={18} tone={i <= n.rating! ? undefined : "gray"} />
-                      ))}
-                    </span>
-                  )}
-                  {n.body && <p dir="auto">{n.body}</p>}
-                </li>
-              ))}
-            </ul>
+            <ScrollBox label={t("parent.notes")}>
+              <ul className="nb-plain nb-parent-notes">
+                {(full ? notes : notes.slice(0, 1)).map((n) => (
+                  <li key={n.bookPage}>
+                    <b>{t("notes.page", { page: t.num(n.bookPage) })}</b>
+                    {n.rating !== null && (
+                      <span className="nb-row nb-nowrap" role="img" aria-label={t("notes.stars", { n: t.num(n.rating) })}>
+                        {[1, 2, 3, 4, 5].map((i) => (
+                          <Icon key={i} name="star" size={18} tone={i <= n.rating! ? undefined : "gray"} />
+                        ))}
+                      </span>
+                    )}
+                    {n.body && <p dir="auto">{n.body}</p>}
+                  </li>
+                ))}
+              </ul>
+            </ScrollBox>
           )}
         </>
       )}

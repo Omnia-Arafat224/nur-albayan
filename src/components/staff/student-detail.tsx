@@ -11,7 +11,7 @@ import { duration } from "@/components/app/effort";
 import { Avatar } from "@/components/app/header";
 import { Clay } from "@/components/book/clay";
 import { Icon } from "@/components/book/icon";
-import { Meter, Tag, Kpis, PrintButton } from "@/components/book/parts";
+import { Kpis, Meter, PrintButton, ScrollBox, Tag } from "@/components/book/parts";
 import { arrowIn, LinkCard } from "@/components/book/ui";
 import { Pill, pillVars } from "@/components/book/word";
 import type { StudentReport } from "@/modules/classroom/report";
@@ -254,87 +254,89 @@ export function StudentDetail({
       <section className="nb-card nb-anim-rise">
         <h2 className="nb-h2">{t("report.lessons")}</h2>
         {report.lessons.length ? (
-          <table className="nb-table nb-table-wide nb-table-stack">
-            <thead>
-              <tr>
-                <th>{t("report.colPage")}</th>
-                <th>{t("report.colStars")}</th>
-                <th>{t("report.accuracy")}</th>
-                <th>{t("report.colTimes")}</th>
-                <th>{t("report.colLast")}</th>
-                <th className="nb-no-print">
-                  <span className="nb-sr">{t("report.reset")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.lessons.map((l) => (
-                <tr key={l.lessonId}>
-                  <td>
-                    <span className="nb-report-page">
-                      <b>{t("lesson.pageTag", { page: l.bookPage })}</b>
-                      {l.title && <span className="nb-muted nb-small">{l.title}</span>}
-                    </span>
-                  </td>
-                  <td data-label={t("report.colStars")}>
-                    <span
-                      className="nb-row nb-nowrap"
-                      role="img"
-                      aria-label={`${t.num(l.stars)} / ${t.num(maxStars)}`}
-                    >
-                      {Array.from({ length: maxStars }, (_, i) => (
-                        <Icon key={i} name="star" size={18} tone={i < l.stars ? undefined : "gray"} />
-                      ))}
-                    </span>
-                  </td>
-                  <td data-label={t("report.accuracy")}>
-                    <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
-                      <Meter
-                        value={l.accuracy}
-                        palette={l.accuracy >= ON_TRACK ? "lime" : "salmon"}
-                        label={t("report.accuracy")}
-                      />
-                      {t.pct(l.accuracy)}
-                    </span>
-                  </td>
-                  <td data-label={t("report.colTimes")}>{t.num(l.completedCount)}</td>
-                  <td data-label={t("report.colLast")}>
-                    {l.lastStudiedAt ? date.format(new Date(l.lastStudiedAt)) : "–"}
-                  </td>
-                  <td className="nb-no-print nb-report-act">
-                    {confirm === l.lessonId ? (
-                      <span className="nb-report-confirm">
-                        <span className="nb-small">
-                          {t("report.confirmReset", { page: l.bookPage, name: student.name })}
-                        </span>
-                        <span className="nb-row nb-nowrap">
-                          <button
-                            type="button"
-                            className="nb-btn nb-btn-again nb-w-auto"
-                            disabled={busy}
-                            onClick={() => act(`${base}/lessons/${l.lessonId}`, { method: "DELETE" })}
-                          >
-                            {t("report.yes")}
-                          </button>
-                          <button type="button" className="nb-btn nb-btn-quiet" onClick={() => setConfirm(null)}>
-                            {t("teacher.cancel")}
-                          </button>
-                        </span>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="nb-btn nb-btn-quiet nb-btn-risk"
-                        onClick={() => setConfirm(l.lessonId)}
-                      >
-                        {t("report.reset")}
-                      </button>
-                    )}
-                  </td>
+          <ScrollBox label={t("report.lessons")}>
+            <table className="nb-table nb-table-wide nb-table-stack">
+              <thead>
+                <tr>
+                  <th>{t("report.colPage")}</th>
+                  <th>{t("report.colStars")}</th>
+                  <th>{t("report.accuracy")}</th>
+                  <th>{t("report.colTimes")}</th>
+                  <th>{t("report.colLast")}</th>
+                  <th className="nb-no-print">
+                    <span className="nb-sr">{t("report.reset")}</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {report.lessons.map((l) => (
+                  <tr key={l.lessonId}>
+                    <td>
+                      <span className="nb-report-page">
+                        <b>{t("lesson.pageTag", { page: l.bookPage })}</b>
+                        {l.title && <span className="nb-muted nb-small">{l.title}</span>}
+                      </span>
+                    </td>
+                    <td data-label={t("report.colStars")}>
+                      <span
+                        className="nb-row nb-nowrap"
+                        role="img"
+                        aria-label={`${t.num(l.stars)} / ${t.num(maxStars)}`}
+                      >
+                        {Array.from({ length: maxStars }, (_, i) => (
+                          <Icon key={i} name="star" size={18} tone={i < l.stars ? undefined : "gray"} />
+                        ))}
+                      </span>
+                    </td>
+                    <td data-label={t("report.accuracy")}>
+                      <span className="nb-row nb-nowrap nb-center-y nb-meter-cell">
+                        <Meter
+                          value={l.accuracy}
+                          palette={l.accuracy >= ON_TRACK ? "lime" : "salmon"}
+                          label={t("report.accuracy")}
+                        />
+                        {t.pct(l.accuracy)}
+                      </span>
+                    </td>
+                    <td data-label={t("report.colTimes")}>{t.num(l.completedCount)}</td>
+                    <td data-label={t("report.colLast")}>
+                      {l.lastStudiedAt ? date.format(new Date(l.lastStudiedAt)) : "–"}
+                    </td>
+                    <td className="nb-no-print nb-report-act">
+                      {confirm === l.lessonId ? (
+                        <span className="nb-report-confirm">
+                          <span className="nb-small">
+                            {t("report.confirmReset", { page: l.bookPage, name: student.name })}
+                          </span>
+                          <span className="nb-row nb-nowrap">
+                            <button
+                              type="button"
+                              className="nb-btn nb-btn-again nb-w-auto"
+                              disabled={busy}
+                              onClick={() => act(`${base}/lessons/${l.lessonId}`, { method: "DELETE" })}
+                            >
+                              {t("report.yes")}
+                            </button>
+                            <button type="button" className="nb-btn nb-btn-quiet" onClick={() => setConfirm(null)}>
+                              {t("teacher.cancel")}
+                            </button>
+                          </span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="nb-btn nb-btn-quiet nb-btn-risk"
+                          onClick={() => setConfirm(l.lessonId)}
+                        >
+                          {t("report.reset")}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollBox>
         ) : (
           <p className="nb-muted nb-m0">{t("report.noLessons")}</p>
         )}

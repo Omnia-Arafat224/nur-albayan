@@ -8,6 +8,7 @@ import { useInBrowser } from "@/components/app/in-browser";
 import { Avatar } from "@/components/app/header";
 import { Icon } from "@/components/book/icon";
 import { Button, LinkCard, Panel, Note } from "@/components/book/ui";
+import { ScrollBox } from "@/components/book/parts";
 import { useHome } from "@/components/screens/home-parts";
 import { isDone } from "@/components/screens/journey";
 import { effortTotals, type LocalProfile, openMistakes } from "@/modules/progress/local";
@@ -44,22 +45,24 @@ export function ParentHome({ startAdding, canLink }: { startAdding: boolean; can
           <p className="nb-muted nb-m0">{t(profiles.length ? "parent.intro" : "parent.first")}</p>
         </div>
       </div>
-      <ul className="nb-plain nb-kids" aria-label={t("parent.pick")}>
-        {profiles.map((p) => (
-          <li key={p.id}>
-            <Kid child={p} picked={p.id === me?.id} />
+      <ScrollBox label={t("parent.title")}>
+        <ul className="nb-plain nb-kids" aria-label={t("parent.pick")}>
+          {profiles.map((p) => (
+            <li key={p.id}>
+              <Kid child={p} picked={p.id === me?.id} />
+            </li>
+          ))}
+          <li>
+            <button type="button" className="nb-kid nb-kid-add nb-tr-press" onClick={() => setAdding("new")}>
+              <span className="nb-kid-plus" aria-hidden="true">
+                +
+              </span>
+              <b>{t("parent.add")}</b>
+              <span className="nb-muted nb-small">{t("parent.addText")}</span>
+            </button>
           </li>
-        ))}
-        <li>
-          <button type="button" className="nb-kid nb-kid-add nb-tr-press" onClick={() => setAdding("new")}>
-            <span className="nb-kid-plus" aria-hidden="true">
-              +
-            </span>
-            <b>{t("parent.add")}</b>
-            <span className="nb-muted nb-small">{t("parent.addText")}</span>
-          </button>
-        </li>
-      </ul>
+        </ul>
+      </ScrollBox>
       {me && (
         <>
           <div className="nb-parent-two">

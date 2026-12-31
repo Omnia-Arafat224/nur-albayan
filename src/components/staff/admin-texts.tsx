@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useT } from "@/components/app/app-data";
 import { Seg } from "@/components/book/controls";
-import { PageHead, Tag } from "@/components/book/parts";
+import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
 import type { MessageRow } from "@/modules/admin/service";
 import { placeholders } from "@/modules/i18n/placeholders";
 import { matchesSearch } from "@/modules/i18n/search";
@@ -80,18 +80,20 @@ export function AdminTexts({ rows, locales }: { rows: MessageRow[]; locales: Loc
         </div>
       </section>
       {shown.length ? (
-        <ul className="nb-plain nb-texts">
-          {shown.slice(0, limit).map((r) => (
-            <TextRow
-              key={`${r.namespace}.${r.key}`}
-              row={r}
-              locales={locales}
-              source={source.code}
-              valueOf={(code) => valueOf(r, code)}
-              onSaved={(code, value) => setSaved((m) => ({ ...m, [`${r.namespace}.${r.key}.${code}`]: value }))}
-            />
-          ))}
-        </ul>
+        <ScrollBox label={t("texts.title")}>
+          <ul className="nb-plain nb-texts">
+            {shown.slice(0, limit).map((r) => (
+              <TextRow
+                key={`${r.namespace}.${r.key}`}
+                row={r}
+                locales={locales}
+                source={source.code}
+                valueOf={(code) => valueOf(r, code)}
+                onSaved={(code, value) => setSaved((m) => ({ ...m, [`${r.namespace}.${r.key}.${code}`]: value }))}
+              />
+            ))}
+          </ul>
+        </ScrollBox>
       ) : (
         <p className="nb-card nb-muted nb-m0">{t("texts.none")}</p>
       )}

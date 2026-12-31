@@ -124,6 +124,10 @@ a{color:var(--nb-color-purple-deep)}a:hover{color:var(--nb-color-purple-night)}
 textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
 .nb-table-wide{min-width:560px}
 .nb-scroll-x{overflow-x:auto}
+/* A long list scrolls in its own box (ScrollBox), about a screen tall; on paper it is whole. The padding keeps the cards' edges and focus rings unclipped. */
+.nb-scroll-y{position:relative;overflow:auto;max-height:max(340px,calc(100dvh - var(--nb-header-h,0px) - 200px));margin:-6px;padding:6px;scrollbar-width:thin;scrollbar-color:var(--nb-color-pill-lavender-line) transparent}
+.nb-scroll-y:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:-3px;border-radius:16px}
+@media print{.nb-scroll-y{max-height:none;overflow:visible}}
 /* side navigation for dashboards (custom, scrolls on its own) */
 .nb-sidenav{flex:0 0 240px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--nb-color-surface);border:2px solid var(--nb-color-border);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
 .nb-sidenav a{display:flex;align-items:center;gap:10px;min-height:48px;padding-inline:10px;border-radius:14px;text-decoration:none;color:var(--nb-color-ink-muted);font-weight:800;font-size:15px}
@@ -3452,10 +3456,14 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-table tr[data-rare]>*{background:color-mix(in srgb,var(--nb-color-pill-pink-fill) 30%,var(--nb-color-surface))}
 /* A table in a box that scrolls sideways: a sticky heading would stop over its first row. */
 .nb-frame .nb-scroll-x .nb-table thead th{position:static}
+.nb-frame .nb-scroll-y .nb-table thead th{top:-6px;z-index:2}
+.nb-admin-sort{justify-content:flex-start}
+.nb-admin-sort>.nb-select-box{flex:0 1 260px}
+.nb-admin-sort>p{margin-inline-start:auto;align-self:center;font-weight:800}
 .nb-setting .nb-row-btns{margin-block-start:8px}
 .nb-issue-filters.nb-stack{margin-block-start:14px}
 .nb-issues{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
-.nb-issue-list{gap:10px}
+.nb-issue-list.nb-stack{gap:10px;max-height:max(340px,calc(100dvh - var(--nb-header-h,0px) - 200px));overflow-y:auto;padding:2px}
 .nb-issue-pick{font:inherit;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;box-sizing:border-box;border-radius:18px;border:2px solid var(--nb-color-border);background:var(--nb-color-surface);color:var(--nb-color-ink);text-align:start;cursor:pointer}
 .nb-issue-pick:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-issue-pick[aria-current]{border-color:var(--nb-color-purple-deep);box-shadow:0 0 0 1px var(--nb-color-purple-deep)}
@@ -3478,14 +3486,15 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 }
 @container nb (max-width:860px){
 .nb-issues{grid-template-columns:minmax(0,1fr)}
-.nb-issue-list{max-height:380px;overflow-y:auto;padding:2px}
+.nb-issue-list.nb-stack{max-height:380px}
 }
 @container nb (max-width:640px){
 .nb-frame nav.nb-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .nb-tabs a{justify-content:center;text-align:center}
 .nb-admin-links{grid-template-columns:minmax(0,1fr)}
 .nb-admin-find{flex-direction:column;align-items:stretch}
-.nb-admin-find>.nb-search{flex:none}
+.nb-admin-find>.nb-search,.nb-admin-sort>.nb-select-box{flex:none}
+.nb-admin-sort>p{margin-inline-start:0;align-self:flex-start}
 .nb-admin-find>.nb-tag{align-self:flex-start}
 .nb-facts-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nb-admin-people-do{grid-column:1/-1}

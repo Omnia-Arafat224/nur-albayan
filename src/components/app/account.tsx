@@ -10,7 +10,9 @@ import { Icon } from "@/components/book/icon";
 import { tokenVar } from "@/components/book/word";
 import { active, NO_READER } from "@/modules/progress/local";
 import { readDevice, useDevice, writeDevice } from "@/modules/progress/store";
+import { askGoogle, GOOGLE_CLIENT, loadGoogle } from "@/components/app/google-id";
 import { opening } from "@/components/app/opening";
+import { safePath } from "@/modules/auth/redirect";
 import { staffArea } from "./staff-area";
 import { forgetTeachView } from "@/components/app/teach-view";
 import { forgetClassStudents } from "@/components/screens/class-reading";
@@ -264,23 +266,93 @@ function PasswordSignIn({
   );
 }
 
-/** Buttons for providers such as Google; the provider's page opens in this tab and returns to /auth/callback. */
+/** How long Google's own button may take to come before the site's button, which needs no script, takes its place. */
+const GOOGLE_WAIT = 4000;
+
+/**
+ * Google's own button: its window opens over the page and names this site. `onMissing` when it cannot be shown.
+ * Google draws it, so its text is one of Google's own, in the page's language.
+ */
+function GoogleButton({
+  text,
+  next,
+  as,
+  onFailed,
+  onMissing,
+}: {
+  text: "signin_with" | "signup_with" | "continue_with";
+  next?: string;
+  as: As;
+  onFailed: () => void;
+  onMissing: () => void;
+}) {
+  const { locale } = useApp();
+  const box = useRef<HTMLDivElement>(null);
+  // What to do with an answer, as it is when the button is pressed.
+  const press = useRef(() => {});
+  const missing = useRef(onMissing);
+  useEffect(() => {
+    missing.current = onMissing;
+    press.current = () =>
+      askGoogle({
+        locale: locale.code,
+        as,
+        // A full load, as when a provider sends people back: the whole page then knows who is here.
+        done: (d) => (d ? window.location.assign(safePath(next) ?? `/${locale.code}/cards`) : onFailed()),
+      });
+  });
+  useEffect(() => {
+    let gone = false;
+    const late = setTimeout(() => missing.current(), GOOGLE_WAIT);
+    void loadGoogle().then((api) => {
+      if (gone) return;
+      clearTimeout(late);
+      if (!api || !box.current) return missing.current();
+      box.current.replaceChildren();
+      api.renderButton(box.current, {
+        type: "standard",
+        shape: "pill",
+        size: "large",
+        theme: "outline",
+        text,
+        locale: locale.code,
+        // Google draws it 200 to 400 wide.
+        width: Math.max(200, Math.min(400, Math.floor(box.current.clientWidth))),
+        click_listener: () => press.current(),
+      });
+    });
+    return () => {
+      gone = true;
+      clearTimeout(late);
+    };
+  }, [text, locale.code]);
+  return <div ref={box} className="nb-google" />;
+}
+
+/**
+ * Buttons for providers such as Google. Google's own button signs in without leaving the page; without its script or a
+ * client id, the site's button opens the provider's page in this tab, which returns to /auth/callback.
+ */
 export function SocialSignIn({
   providers,
   next,
   as,
   label = (p) => `account.with.${p}`,
+  text = "continue_with",
 }: {
   providers: string[];
   next?: string;
   as: As;
   /** The button's text, by provider. */
   label?: (provider: string) => string;
+  /** The same for Google's own button. */
+  text?: "signin_with" | "signup_with" | "continue_with";
 }) {
   const { locale } = useApp();
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [own, setOwn] = useState(Boolean(GOOGLE_CLIENT));
   const go = async (provider: string) => {
     setBusy(true);
     setFailed(false);
@@ -298,7 +370,20 @@ export function SocialSignIn({
   };
   return (
     <div className="nb-stack">
-      {providers.map((p) => (
+      {own && providers.includes("google") && (
+        <GoogleButton
+          text={text}
+          next={next}
+          as={as}
+          onFailed={() => {
+            // Say so, and offer the other way in.
+            setFailed(true);
+            setOwn(false);
+          }}
+          onMissing={() => setOwn(false)}
+        />
+      )}
+      {providers.filter((p) => !(own && p === "google")).map((p) => (
         <button
           key={p}
           type="button"
@@ -364,6 +449,7 @@ export function SignInForm({
             providers={methods.social}
             next={next}
             as={as}
+            text={mode === "signUp" ? "signup_with" : "signin_with"}
             label={(p) => (mode === "signUp" ? `entry.newWith.${p}` : `account.with.${p}`)}
           />
           <p className="nb-or nb-m0" aria-hidden="true">

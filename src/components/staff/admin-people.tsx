@@ -72,7 +72,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
       (l) =>
         matchesSearch(l.name, find.trim()) &&
         (teacher === "all" ||
-          (teacher === "none" ? !l.classes.length : l.classes.some((c) => c.teacherId === teacher))),
+          l.classes.some((c) => c.teacherId === teacher)),
     )
     .sort(learnerOrder[order]);
   const teachersWithClasses = data.people.filter((p) => data.learners.some((l) => l.classes.some((c) => c.teacherId === p.id)));
@@ -128,7 +128,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
               options={[
                 { value: "all", label: t("admin.allTeachers") },
                 ...teachersWithClasses.map((p) => ({ value: p.id, label: p.name })),
-                { value: "none", label: t("admin.noClass") },
               ]}
             />
           ) : (

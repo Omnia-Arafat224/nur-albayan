@@ -9,7 +9,7 @@ import type { Learner, Person } from "@/modules/people/service";
 
 /**
  * The Students tab of the admin's people page: every student, the classes they are in and whose classes those are,
- * or the account whose device keeps them, with the last day they read. Students have no role to change here.
+ * with the last day they read. Students have no role to change here.
  */
 export function AdminStudents({
   learners,
@@ -69,10 +69,6 @@ export function AdminStudents({
                   <td data-label={t("admin.studentTeacher")}>
                     {teachers.length ? (
                       <bdi>{list.format(teachers.map(nameOf))}</bdi>
-                    ) : l.keptBy ? (
-                      <span>
-                        <span className="nb-muted">{t("admin.keptOn")}</span> <bdi>{nameOf(l.keptBy)}</bdi>
-                      </span>
                     ) : (
                       "–"
                     )}

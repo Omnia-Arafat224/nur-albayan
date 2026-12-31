@@ -4040,3 +4040,16 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-stray{padding:10px 12px 10px 16px;border-radius:18px;background:var(--nb-color-note);border:1.5px solid var(--nb-color-border)}
 .nb-stray>.nb-info{padding:0;border:0;background:none;align-items:center}
 .nb-stray .nb-btn{min-height:40px;font-size:14px}
+/* Page numbers under a long list (Pagination): which rows show, then previous, the numbers and next. */
+.nb-pages{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.nb-pages-shown{font-size:13px;font-weight:700}
+.nb-pages-nums{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nb-pages-btn{font:inherit;font-weight:800;font-size:14px;min-width:38px;height:38px;padding:0 8px;display:inline-grid;place-items:center;border-radius:12px;border:1.5px solid transparent;background:transparent;color:var(--nb-color-ink);cursor:pointer}
+.nb-pages-btn:hover:not(:disabled){background:var(--nb-color-page);border-color:var(--nb-color-border)}
+.nb-pages-btn[aria-current="page"]{background:var(--nb-color-purple-deep);border-color:var(--nb-color-purple-deep);color:var(--nb-color-action-ink)}
+.nb-pages-btn:disabled{opacity:.35;cursor:default}
+.nb-pages-gap{min-width:20px;text-align:center;color:var(--nb-color-ink-muted);font-weight:800}
+@container nb (max-width: 640px){.nb-pages{justify-content:center}.nb-pages-btn{min-width:34px;height:34px}}
+/* Classmates' faces in the live lesson bar: a fixed square with the letter in its middle. */
+.nb-live-mates .nb-live-faces .nb-avatar{width:32px;height:32px;min-width:32px;flex:none;display:inline-grid;place-items:center;padding:0;line-height:1}
+.nb-live-mates .nb-live-faces .nb-avatar-letter{font-size:16px;line-height:1;padding:0 0 3px}

@@ -7,7 +7,7 @@ import { useAgo } from "@/components/app/ago";
 import { announce } from "@/components/app/announce";
 import { useApp, useT } from "@/components/app/app-data";
 import { Seg } from "@/components/book/controls";
-import { PageHead, Tag } from "@/components/book/parts";
+import { PageHead, Pagination, Tag, usePages } from "@/components/book/parts";
 import { Button, Note } from "@/components/book/ui";
 import type { IssueRow } from "@/modules/issues/service";
 import { ISSUE_KINDS, ISSUE_STATUSES, type IssueStatus, REPLY_MAX } from "@/modules/issues/shared";
@@ -38,6 +38,7 @@ export function AdminIssues({ rows }: { rows: IssueRow[] }) {
   const shown = rows.filter(
     (r) => r === open || ((show === "all" || statusOf(r) === show) && (kind === "all" || r.kind === kind)),
   );
+  const page = usePages(shown, `${show} ${kind}`);
   const current = open ?? shown[0];
   const filter = (act: () => void) => {
     setPicked(null);
@@ -83,8 +84,9 @@ export function AdminIssues({ rows }: { rows: IssueRow[] }) {
       </PageHead>
       {current ? (
         <div className="nb-issues">
+          <div className="nb-stack">
           <ul className="nb-plain nb-stack nb-issue-list">
-            {shown.map((r) => (
+            {page.rows.map((r) => (
               <li key={r.id}>
                 <button
                   type="button"
@@ -106,6 +108,8 @@ export function AdminIssues({ rows }: { rows: IssueRow[] }) {
               </li>
             ))}
           </ul>
+          <Pagination {...page.pager} label={t("staff.issues")} />
+          </div>
           <div ref={detail} tabIndex={-1} className="nb-issue-detail">
             <Issue
               key={current.id}

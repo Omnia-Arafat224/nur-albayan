@@ -251,11 +251,14 @@ function RaceQuestion({ ctx, r }: { ctx: StageCtx; r: Race }) {
   const s = view.state;
   const q = r.q!;
   const now = useClock(link, q.held === null);
-  const left = Math.max(0, Math.ceil((r.secs * 1000 - elapsed(q, now)) / 1000));
+  // Just asked on the teacher's screen, the question has no start time (at 0) until the server's reply starts its
+  // clock: until then its whole time is left, so it does not end the moment it begins.
+  const started = q.at > 0;
+  const left = started ? Math.max(0, Math.ceil((r.secs * 1000 - elapsed(q, now)) / 1000)) : r.secs;
   const racers = racersOf(r, view.people).filter((p) => p.online);
   const answered = racers.filter((p) => p.answered).length;
   // Time up on the teacher's screen: the result shows by itself.
-  const timeUp = teacher && left === 0 && q.held === null;
+  const timeUp = teacher && started && left === 0 && q.held === null;
   useEffect(() => {
     if (timeUp) write(showResult(s));
   });

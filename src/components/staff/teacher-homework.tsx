@@ -11,7 +11,14 @@ import { copyText } from "@/components/app/clipboard";
 import { Icon } from "@/components/book/icon";
 import { Button } from "@/components/book/ui";
 import { HomeworkReview } from "@/components/staff/homework-review";
-import { homeworkPath, localDay, statusOf, type HomeworkRow, type HomeworkStatus } from "@/modules/homework/shared";
+import {
+  audioEndsAt,
+  homeworkPath,
+  localDay,
+  statusOf,
+  type HomeworkRow,
+  type HomeworkStatus,
+} from "@/modules/homework/shared";
 
 /**
  * Recordings waiting to be heard first, for they wait on the teacher; then late, then still waiting, then done.
@@ -25,6 +32,11 @@ const MARK: Record<HomeworkStatus, { icon: string; tone: string }> = {
   done: { icon: "check", tone: "lime" },
 };
 const noop = () => () => {};
+/** How many days before its recordings are deleted a recorded homework starts to warn the teacher. */
+const WARN_DAYS = 3;
+/** Whole days from one calendar day (YYYY-MM-DD) to another. */
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 
 /**
  * Homework links grouped by state, each group under its own heading with a count: late first, then waiting, then
@@ -67,6 +79,16 @@ export function HomeworkGroups({
   const state = (h: HomeworkRow): HomeworkStatus =>
     // Before the teacher's day is known nothing is late yet.
     statusOf(h, today ?? "");
+  /** Recorded homework: a warning when its recordings are deleted soon, or a note once they are gone. */
+  const daysLeft = (h: HomeworkRow) =>
+    h.audioMode === "none" || !today ? null : daysBetween(today, localDay(audioEndsAt(h.createdAt)));
+  const audioNote = (h: HomeworkRow) => {
+    const left = daysLeft(h);
+    if (left === null) return null;
+    const end = localDay(audioEndsAt(h.createdAt));
+    if (left <= 0) return t("homework.audioGone");
+    return left <= WARN_DAYS ? t("homework.audioEndsIn", { date: dayName(end) }) : null;
+  };
   const H = level === 2 ? "h2" : "h3";
   const id = useId();
 
@@ -108,6 +130,11 @@ export function HomeworkGroups({
                             ? t("homework.doneOn", { date: time.format(new Date(h.doneAt)) })
                             : t("homework.dueBy", { date: dayName(h.dueOn) })}
                         </small>
+                        {audioNote(h) && (
+                          <small className="nb-hw-audio-end">
+                            <Icon name="warning" size={16} tone="salmon" /> {audioNote(h)}
+                          </small>
+                        )}
                       </span>
                       {status === "review" ? (
                         <button
@@ -129,7 +156,7 @@ export function HomeworkGroups({
                             {t("homework.result")}
                           </button>
                         )
-                      ) : (
+                      ) : (daysLeft(h) ?? 1) <= 0 ? null : (
                         <button
                           type="button"
                           className="nb-btn nb-btn-soft nb-w-auto"

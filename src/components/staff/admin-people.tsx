@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAgo } from "@/components/app/ago";
 import { announce } from "@/components/app/announce";
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
-import { SearchField, Seg, Select, Switch } from "@/components/book/controls";
+import { Dropdown, SearchField, Seg, Select } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
 import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
 import { Button, LinkCard } from "@/components/book/ui";
@@ -59,7 +59,6 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
   );
   const count = (key: string) => t.num(data.people.filter((p) => p.roleKey === key).length);
   const used = data.roles.filter((r) => data.people.some((p) => p.roleKey === r.key));
-  const own = (p: Person, n: number) => (p.roleKey === "teacher" || p.roleKey === "admin" ? t.num(n) : "–");
   return (
     <div className="nb-stack-lg">
       <PageHead
@@ -88,51 +87,51 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
           tint="color.pill.yellow.fill"
         />
       </div>
-      <div className="nb-admin-find">
-        <SearchField
-          label={t("admin.find")}
-          clearLabel={t("notices.clearFind")}
-          value={find}
-          onChange={(v) => {
-            setFind(v);
-            setLimit(PAGE);
-          }}
-        />
-        <Seg
-          label={t("admin.role")}
-          value={role}
-          onChange={(v) => {
-            setRole(v);
-            setLimit(PAGE);
-          }}
-          options={[
-            { value: "all", label: t("admin.allRoles") },
-            ...used.map((r) => ({ value: r.key, label: t("admin.roleCount", { role: r.label, n: count(r.key) }) })),
-          ]}
-        />
+      <div className="nb-people-bar">
+          <SearchField
+            label={t("admin.find")}
+            clearLabel={t("notices.clearFind")}
+            value={find}
+            onChange={(v) => {
+              setFind(v);
+              setLimit(PAGE);
+            }}
+          />
+          <Select
+            label={t("admin.order")}
+            value={order}
+            onChange={setOrder}
+            options={ORDERS.map((o) => ({ value: o, label: t(`admin.order.${o}`) }))}
+          />
+          <Select
+            label={t("admin.group")}
+            value={group}
+            onChange={(v) => {
+              setGroup(v);
+              setLimit(PAGE);
+            }}
+            options={GROUPS.map((g) => ({
+              value: g,
+              label: t(`admin.group.${g}`, { days: t.num(g === "joined" ? JOINED_DAYS : ACTIVE_DAYS) }),
+            }))}
+          />
       </div>
-      <div className="nb-admin-find nb-admin-sort">
-        <Select
-          label={t("admin.order")}
-          value={order}
-          onChange={setOrder}
-          options={ORDERS.map((o) => ({ value: o, label: t(`admin.order.${o}`) }))}
-        />
-        <Select
-          label={t("admin.group")}
-          value={group}
-          onChange={(v) => {
-            setGroup(v);
-            setLimit(PAGE);
-          }}
-          options={GROUPS.map((g) => ({
-            value: g,
-            label: t(`admin.group.${g}`, { days: t.num(g === "joined" ? JOINED_DAYS : ACTIVE_DAYS) }),
-          }))}
-        />
-        <p className="nb-muted nb-m0" role="status">
-          {t("admin.shown", { n: t.num(shown.length), total: t.num(data.people.length) })}
-        </p>
+      <div className="nb-people-tabs">
+          <Seg
+            label={t("admin.role")}
+            value={role}
+            onChange={(v) => {
+              setRole(v);
+              setLimit(PAGE);
+            }}
+            options={[
+              { value: "all", label: t("admin.allRoles") },
+              ...used.map((r) => ({ value: r.key, label: t("admin.roleCount", { role: r.label, n: count(r.key) }) })),
+            ]}
+          />
+          <p className="nb-muted nb-m0" role="status">
+            {t("admin.shown", { n: t.num(shown.length), total: t.num(data.people.length) })}
+          </p>
       </div>
       {error && (
         <p className="nb-error nb-m0" role="alert">
@@ -146,11 +145,13 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
               <tr>
                 <th>{t("admin.name")}</th>
                 <th>{t("admin.role")}</th>
-                <th>{t("teachers.classes")}</th>
-                <th>{t("teachers.students")}</th>
-                <th>{t("teachers.joined")}</th>
+                <th>
+                  {t("teachers.classes")} · {t("teachers.students")}
+                </th>
                 <th>{t("teachers.lastActive")}</th>
-                <th>{t("admin.changeRole")}</th>
+                <th>
+                  <span className="nb-sr-only">{t("admin.account")}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -161,33 +162,61 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
                       <span className="nb-avatar nb-staff-avatar" aria-hidden="true">
                         <span className="nb-avatar-letter">{initialOf(p.name)}</span>
                       </span>
-                      <bdi>{p.name}</bdi>
+                      <span className="nb-admin-person">
+                        <bdi>{p.name}</bdi>
+                        <small className="nb-muted">{t("admin.joinedOn", { date: date.format(new Date(p.joinedAt)) })}</small>
+                      </span>
                     </span>
                   </th>
                   <td data-label={t("admin.role")}>
-                    <Tag palette={TONE[p.roleKey] ?? "gray"}>{label(p.roleKey)}</Tag>
+                    <span className="nb-row nb-center-y nb-nowrap">
+                      <Tag palette={TONE[p.roleKey] ?? "gray"}>{label(p.roleKey)}</Tag>
+                      {p.status !== "active" && <Tag palette="gray">{t("admin.closed")}</Tag>}
+                    </span>
                   </td>
-                  <td data-label={t("teachers.classes")}>{own(p, p.classrooms)}</td>
-                  <td data-label={t("teachers.students")}>{own(p, p.students)}</td>
-                  <td data-label={t("teachers.joined")}>{date.format(new Date(p.joinedAt))}</td>
+                  <td data-label={`${t("teachers.classes")} · ${t("teachers.students")}`}>
+                    {p.roleKey === "teacher" || p.roleKey === "admin" ? `${t.num(p.classrooms)} · ${t.num(p.students)}` : "–"}
+                  </td>
                   <td data-label={t("teachers.lastActive")}>{p.lastActive ? ago(`${p.lastActive}T12:00:00Z`) : "–"}</td>
-                  <td data-label={t("admin.changeRole")} className="nb-admin-people-do">
+                  <td className="nb-admin-people-do">
                     {p.id === me ? (
                       <span className="nb-muted">{t("admin.you")}</span>
                     ) : (
-                      <span className="nb-admin-people-tools">
-                        <Select
-                          label={t("admin.roleOf", { name: p.name })}
-                          value={p.roleKey}
-                          options={data.roles.map((r) => ({ value: r.key, label: r.label }))}
-                          onChange={(roleKey) => roleKey !== p.roleKey && setAsking({ person: p, roleKey })}
-                        />
-                        <Switch
-                          label={t("admin.active")}
-                          checked={p.status === "active"}
-                          onChange={(on) => void change(p.id, { status: on ? "active" : "disabled" })}
-                        />
-                      </span>
+                      <Dropdown
+                        className="nb-more"
+                        compact
+                        label={t("admin.actionsFor", { name: p.name })}
+                        title={t("admin.actionsFor", { name: p.name })}
+                        trigger={
+                          <span className="nb-more-dots" aria-hidden="true">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        }
+                        groups={[
+                          {
+                            title: t("admin.changeRole"),
+                            items: data.roles.map((r) => ({
+                              key: r.key,
+                              label: r.label,
+                              current: r.key === p.roleKey,
+                              onSelect: () => r.key !== p.roleKey && setAsking({ person: p, roleKey: r.key }),
+                            })),
+                          },
+                          {
+                            title: t("admin.account"),
+                            items: [
+                              {
+                                key: "status",
+                                label: t(p.status === "active" ? "admin.closeAccount" : "admin.openAccount"),
+                                onSelect: () =>
+                                  void change(p.id, { status: p.status === "active" ? "disabled" : "active" }),
+                              },
+                            ],
+                          },
+                        ]}
+                      />
                     )}
                   </td>
                 </tr>

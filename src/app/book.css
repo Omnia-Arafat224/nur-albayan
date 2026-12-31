@@ -3932,10 +3932,88 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-class-top .nb-h2{font-size:18px;line-height:1.4}
 /* The people page, clearer: the filters in one soft box, each person on one short row, the joined date under the name. */
 .nb-admin-filters{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--nb-color-border);border-radius:20px;background:var(--nb-color-page)}
-.nb-admin-filters .nb-admin-sort>.nb-select-box{flex:0 1 220px}
+@container nb (min-width: 641px){.nb-admin-filters .nb-admin-sort>.nb-select-box{flex:0 1 220px}}
 .nb-admin-person{display:flex;flex-direction:column;gap:2px;min-width:0}
 .nb-admin-person small{font-size:12px;font-weight:600}
 .nb-admin-people td,.nb-admin-people thead th{white-space:nowrap}
 .nb-admin-people-tools .nb-switch .nb-label{font-size:14px}
 /* The dashboard's floating top bar keeps a band of page colour above it, so scrolled content never shows through the gap. */
 .nb-frame>.nb-header.nb-hd::before{content:"";position:absolute;inset-inline:-14px;bottom:100%;height:16px;background:var(--nb-color-page);pointer-events:none}
+/* People table: columns sized by their content so rows line up and nothing spills; the account switch has its own column. */
+@container nb (min-width: 641px){
+.nb-admin-people th,.nb-admin-people td{text-align:start;vertical-align:middle}
+.nb-admin-people th[scope="row"]{min-width:0;width:100%}
+.nb-admin-people th[scope="row"]>.nb-row{gap:12px}
+.nb-admin-person{align-items:flex-start}
+.nb-admin-person small{white-space:nowrap}
+.nb-admin-people .nb-avatar{width:36px;height:36px;border-radius:999px}
+.nb-admin-people-tools .nb-select-box{flex:none;width:130px;min-width:0}
+.nb-admin-people-tools .nb-select{min-height:38px;padding-inline:12px 8px;border-radius:12px;font-size:14px}
+.nb-admin-people-on .nb-switch .nb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* The people page's filters, lighter: small boxes on one line where they fit. */
+@container nb (min-width: 641px){
+.nb-admin-filters{padding:12px 14px;gap:10px}
+.nb-admin-filters .nb-select{min-height:40px;border-radius:12px;font-size:14px}
+.nb-admin-filters .nb-search input{min-height:44px}
+.nb-admin-filters .nb-admin-sort>.nb-select-box{flex:0 1 200px}
+.nb-admin-people td,.nb-admin-people thead th{padding-inline:14px}
+}
+/* Staff letters in the dashboards: the interface font, centred in the circle (the book font sits low and to one side). */
+.nb-frame .nb-staff-avatar{display:inline-grid;place-items:center}
+.nb-frame .nb-staff-avatar .nb-avatar-letter{font-family:var(--nb-font-ui,inherit);font-weight:800;font-size:16px;line-height:1;padding:0;display:block;text-align:center}
+/* The row's three-dots menu (role and account), at the end of the people table. */
+.nb-admin-people-do{width:1%;text-align:end}
+.nb-more .nb-dropdown-btn{min-height:40px;width:40px;padding:0;justify-content:center;border-radius:12px}
+.nb-more .nb-dropdown-btn .chev{display:none}
+.nb-more-dots{display:inline-flex;gap:3px;align-items:center}
+.nb-more-dots i{width:5px;height:5px;border-radius:999px;background:currentColor}
+/* A small menu (compact): short rows, small titles, the chosen item only tinted, no box around it. */
+.nb-dropdown-compact{padding:6px}
+.nb-dropdown-compact .nb-dropdown-item{min-height:36px;padding:4px 10px;border:0;border-radius:10px;font-size:14px}
+.nb-dropdown-compact .nb-dropdown-item b{font-weight:700}
+.nb-dropdown-compact .nb-dropdown-item[aria-checked="true"]{border:0}
+.nb-dropdown-compact .nb-dropdown-item:focus{outline:none}
+.nb-dropdown-compact .nb-dropdown-item:focus-visible{outline:2px solid var(--nb-color-action);outline-offset:-2px}
+.nb-dropdown-compact .nb-dropdown-title{font-size:12px;padding:4px 10px 2px}
+/* People page, restructured: one tool line (search, order, accounts), then the role tabs and the count, then a light table. */
+.nb-people-bar{display:flex;align-items:flex-end;gap:10px}
+.nb-people-bar .nb-search{flex:1 1 auto;min-width:0}
+.nb-people-bar .nb-select-box{flex:0 0 190px}
+.nb-people-bar .nb-select-box>.nb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nb-people-bar .nb-select{min-height:48px}
+.nb-people-tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nb-people-tabs p{font-size:13px}
+@container nb (max-width: 640px){.nb-people-bar{flex-wrap:wrap}.nb-people-bar .nb-search{flex-basis:100%}.nb-people-bar .nb-select-box{flex:1 1 0;min-width:0}}
+@container nb (min-width: 641px){
+.nb-admin-people th[scope="row"]{width:auto}
+.nb-admin-people thead th:first-child{width:38%}
+.nb-admin-people .nb-avatar{width:34px;height:34px}
+}
+.nb-more .nb-dropdown-btn{min-height:34px;width:34px;border-color:transparent;background:transparent;box-shadow:none}
+.nb-more .nb-dropdown-btn:hover,.nb-more .nb-dropdown-btn[aria-expanded="true"]{background:var(--nb-color-page);border-color:var(--nb-color-border)}
+.nb-more-dots{gap:3px}
+.nb-more-dots i{width:4px;height:4px}
+/* Phone cards, compact: any stacked table keeps the card's own spacing; the people card puts its three dots beside the name and its facts on one line. */
+@container nb (max-width: 640px){
+.nb-table.nb-table-stack td,.nb-table.nb-table-stack tbody th{padding:0;border-top:0}
+.nb-admin-people.nb-table-stack tr{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 12px;padding:12px 14px;border-width:1px;border-radius:18px}
+.nb-admin-people.nb-table-stack tbody th{grid-column:1 / 4;grid-row:1}
+.nb-admin-people.nb-table-stack .nb-admin-people-do{grid-column:4;grid-row:1;align-self:center;width:auto}
+.nb-admin-people.nb-table-stack td:not(.nb-admin-people-do){grid-row:2;min-width:0}
+.nb-admin-people.nb-table-stack td[data-label]::before{font-size:11px;margin-bottom:2px}
+.nb-admin-people.nb-table-stack .nb-avatar{width:34px;height:34px;border-radius:999px}
+}
+/* Menus: hidden for the one frame before they have a place; a small menu grows out of its button's corner. */
+.nb-menu-wait{opacity:0}
+.nb-dropdown-compact{transform-origin:top right}
+.nb-dropdown-compact:dir(rtl){transform-origin:top left}
+.nb-dropdown-compact[style*="bottom"]{transform-origin:bottom right}
+.nb-dropdown-compact[style*="bottom"]:dir(rtl){transform-origin:bottom left}
+/* The role tabs on a phone: one line that slides sideways, never two rows. */
+@container nb (max-width: 640px){
+.nb-people-tabs{flex-direction:column;align-items:stretch;gap:8px}
+.nb-people-tabs .nb-seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.nb-people-tabs .nb-seg::-webkit-scrollbar{display:none}
+.nb-people-tabs .nb-seg>*{flex:0 0 auto;white-space:nowrap}
+}

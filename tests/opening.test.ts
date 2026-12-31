@@ -44,6 +44,19 @@ describe("the page's opening request", () => {
     expect(fetch.mock.calls.map((c) => c[0])).toEqual(["/api/v1/me/boot", "/api/v1/me/timer"]);
   });
 
+  it("asks once for parts that mount together on another page, and again later", async () => {
+    const fetch = vi.fn((url: string) => reply(url.endsWith("/boot") ? { me: { viewer: null } } : { viewer: { name: "a" } }));
+    vi.stubGlobal("fetch", fetch);
+    const { opening } = await import("@/components/app/opening");
+    await opening("me", "/api/v1/me");
+    vi.advanceTimersByTime(6000);
+    const ask = () => opening("me", "/api/v1/me");
+    expect(await Promise.all([ask(), ask(), ask()])).toEqual(Array(3).fill({ viewer: { name: "a" } }));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await ask();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it("gives null when nothing answers", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
     const { opening } = await import("@/components/app/opening");

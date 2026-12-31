@@ -19,7 +19,8 @@ import { BookLists, GoToPage, ReviewBand, type Home } from "./home-parts";
  */
 export function TeacherHome({ home, rulePages }: { home: Home; rulePages: number[] }) {
   const t = useT();
-  const { me, of, next, lessons } = home;
+  const { me, of, next, nextCard, lessons } = home;
+  const page = (next ?? lessons[0])?.bookPage ?? 1;
   const child = useParentViewer() ? "Child" : "";
   return (
     <main className="nb-page nb-cards-home nb-home">
@@ -31,17 +32,19 @@ export function TeacherHome({ home, rulePages }: { home: Home; rulePages: number
               <b className="nb-with-name">{t("home.readingWith", { name: of })}</b>
               <span className="nb-muted nb-small">
                 {next
-                  ? t("home.nextPage", { page: t.num(next.bookPage), title: next.title })
+                  ? t(nextCard ? "home.halfPage" : "home.nextPage", { page: t.num(next.bookPage), title: next.title })
                   : t("home.notStarted")}
               </span>
             </span>
             <Button
               kind="yellow"
               icon="forward"
-              href={t.href(`/cards/${(next ?? lessons[0])?.bookPage ?? 1}`)}
+              href={t.href(home.pagePath(page))}
               className="nb-w-auto"
             >
-              {t("home.goOnAt", { page: t.num((next ?? lessons[0])?.bookPage ?? 1) })}
+              {nextCard
+                ? t("home.goOnCard", { page: t.num(page), n: t.num(nextCard) })
+                : t("home.goOnAt", { page: t.num(page) })}
             </Button>
             {/* A student who has not read yet can take the placement test first, as before. */}
             {!home.started && (

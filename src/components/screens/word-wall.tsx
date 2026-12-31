@@ -14,7 +14,7 @@ import { Pill, pillVars, spoken } from "@/components/book/word";
 import type { WallGame } from "@/modules/games/screens";
 
 import { HomeworkDoneNote, useHomework, useHomeworkDone } from "./homework-context";
-import { GameShell, NoWords, paletteOf, shuffled, useGameWords, useGradeWord, type Word } from "./word-game";
+import { GameShell, NoWords, paletteOf, shuffled, useGameWords, useGradeWord, useRoundSeed, type Word } from "./word-game";
 import { RoundEnd } from "./stage";
 
 /**
@@ -41,7 +41,8 @@ export function WordWall({ game, from }: { game: WallGame; from: string }) {
     ? words.length
     : ((meta?.defaultConfig as { boardSize?: number } | undefined)?.boardSize ?? words.length);
   const [round, setRound] = useState(1);
-  const board = shuffled(words, round).slice(0, size);
+  const seed = useRoundSeed(round);
+  const board = shuffled(words, seed).slice(0, size);
   const key = `${round}:${board.map((w) => w.id).join(",")}`;
   const fresh = () => ({
     key,

@@ -5,6 +5,7 @@ import { Icon } from "@/components/book/icon";
 import { TEACH_LESSON_KEYS, type TeachToolsView } from "@/modules/teach/tools";
 
 import { SettingControl } from "./setting-control";
+import { SettingFold } from "./setting-fold";
 
 const control = (s: TeachToolsView["mine"][number]) => ({ ...s, options: null, min: null, max: null, step: null });
 
@@ -36,19 +37,16 @@ export function TeachToolsSettings({ view }: { view: TeachToolsView }) {
 }
 
 /** What a teacher sees on their own lesson screen: the top bar's buttons and the lesson menu's guidance. */
-export function LessonScreenSettings({ view }: { view: TeachToolsView }) {
+export function LessonScreenSettings({ view, one }: { view: TeachToolsView; one: string }) {
   const t = useT();
   const rows = view.mine.filter((s) => TEACH_LESSON_KEYS.includes(s.key));
   if (!rows.length) return null;
   return (
-    <section className="nb-card nb-anim-rise nb-stack" id="lesson-screen" aria-labelledby="nb-lesson-screen">
-      <h2 id="nb-lesson-screen" className="nb-h2 nb-m0">
-        <Icon name="book" size={26} /> {t("teach.lessonTitle")}
-      </h2>
+    <SettingFold row id="lesson-screen" one={one} icon="bulb" title={t("teach.lessonTitle")}>
       <p className="nb-muted nb-m0">{t("teach.lessonIntro")}</p>
       {rows.map((s) => (
-        <SettingControl key={s.key} setting={control(s)} endpoint="/api/v1/me/teach-tools" />
+        <SettingControl key={s.key} setting={control(s)} endpoint="/api/v1/me/teach-tools" nested />
       ))}
-    </section>
+    </SettingFold>
   );
 }

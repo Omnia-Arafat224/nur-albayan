@@ -16,6 +16,7 @@ import type { TeachToolsView } from "@/modules/teach/tools";
 
 import { ClassPicker } from "./class-picker";
 import { byGroup, GROUP_ICON, SettingControl, type SettingView } from "./setting-control";
+import { SettingFold } from "./setting-fold";
 import { LessonScreenSettings, TeachToolsSettings } from "./teach-tools-settings";
 import { TAB_GROUPS, tabsFor, type Tab } from "./settings-tabs";
 import { TimerSettings } from "./timer-settings";
@@ -115,19 +116,23 @@ export function TeacherSettings({
                 <b>{t("teacher.myDefaults")}</b> {t("teacher.myDefaultsIntro")}
               </span>
             </p>
-            <div className="nb-stack-lg">
-              {mine.map(({ group, items }) => (
-                <div key={group} className="nb-set-list">
-                  {mine.length > 1 && <h3 className="nb-h3 nb-m0">{t(`setting.group.${group}`)}</h3>}
-                  {items.map((s) => (
-                    <SettingControl key={s.key} setting={s} endpoint="/api/v1/me/defaults" nested={mine.length > 1} />
-                  ))}
-                </div>
-              ))}
-            </div>
+            {mine.map(({ group, items }, i) => (
+              <SettingFold
+                key={group}
+                row
+                one="nb-my-set"
+                open={i === 0}
+                icon={GROUP_ICON[group] ?? TAB_ICON[tab]}
+                title={t(`setting.group.${group}`)}
+              >
+                {items.map((s) => (
+                  <SettingControl key={s.key} setting={s} endpoint="/api/v1/me/defaults" nested />
+                ))}
+              </SettingFold>
+            ))}
+            {tab === "lesson" && <LessonScreenSettings view={tools} one="nb-my-set" />}
           </section>
         )}
-        {tab === "lesson" && <LessonScreenSettings view={tools} />}
         {tab === "tools" && (
           <div className="nb-settings-grid">
             <TeachToolsSettings view={tools} />
@@ -162,15 +167,13 @@ export function TeacherSettings({
                   )}
                 </div>
                 {byGroup(settings).map(({ group, items }) => (
-                  <details key={group} className="nb-unfold nb-unfold-row">
-                    <summary>
-                      <span className="nb-panel-icon" aria-hidden="true">
-                        <Icon name={GROUP_ICON[group] ?? "settings"} size={24} />
-                      </span>
-                      <h3 className="nb-h3 nb-m0">{t(`setting.group.${group}`)}</h3>
-                      <span className="nb-start-chev" aria-hidden="true" />
-                    </summary>
-                    <div className="nb-set-list">
+                  <SettingFold
+                    key={group}
+                    row
+                    one="nb-class-set"
+                    icon={GROUP_ICON[group] ?? "settings"}
+                    title={t(`setting.group.${group}`)}
+                  >
                       {items.map((s) => (
                         <SettingControl
                           key={`${current.id}:${s.key}`}
@@ -179,8 +182,7 @@ export function TeacherSettings({
                           nested
                         />
                       ))}
-                    </div>
-                  </details>
+                  </SettingFold>
                 ))}
               </section>
             ) : (

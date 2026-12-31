@@ -8,6 +8,7 @@ import { PageHead } from "@/components/book/parts";
 
 import { ManageStudent } from "./manage-student";
 import { byGroup, GROUP_ICON, SettingControl, type SettingView } from "./setting-control";
+import { SettingFold } from "./setting-fold";
 
 export type StudentSettingView = SettingView & { fromClass: unknown; own: boolean };
 
@@ -117,15 +118,13 @@ export function StudentSettings({
         </p>
       </section>
       {byGroup(list).map(({ group, items: here }, i) => (
-        <details key={group} className="nb-card nb-unfold" open={i === 0}>
-          <summary>
-            <span className="nb-panel-icon" aria-hidden="true">
-              <Icon name={GROUP_ICON[group] ?? "settings"} size={24} />
-            </span>
-            <h2 className="nb-h2 nb-m0">{t(`setting.group.${group}`)}</h2>
-            <span className="nb-start-chev" aria-hidden="true" />
-          </summary>
-          <div className="nb-set-list">
+        <SettingFold
+          key={group}
+          one="nb-student-set"
+          open={i === 0}
+          icon={GROUP_ICON[group] ?? "settings"}
+          title={t(`setting.group.${group}`)}
+        >
             {here.map((s) => (
               <SettingControl
                 key={`${s.key}:${drawn[s.key] ?? 0}`}
@@ -135,8 +134,7 @@ export function StudentSettings({
                 onSaved={(v) => change(s.key, (x) => ({ ...x, own: true, value: v }))}
               />
             ))}
-          </div>
-        </details>
+        </SettingFold>
       ))}
       {!ownGroup && <ManageStudent classroomId={classroomId} student={student} others={others} />}
     </div>

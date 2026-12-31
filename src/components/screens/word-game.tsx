@@ -4,7 +4,7 @@ import { markStart } from "@/components/app/tour";
 import { useToolUse } from "@/components/app/usage";
 import Link from "@/components/app/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useScoring, useSound } from "@/components/app/sound";
 import { useApp, useT } from "@/components/app/app-data";
@@ -37,7 +37,21 @@ export type Word = {
   kind?: string;
 };
 
-/** A shuffle that stays the same for one round (seeded by the round number). */
+const noSubscribe = () => () => {};
+/**
+ * The seed of a game's round: another one each time the game is opened, so its order is never the last visit's, and the
+ * same for the whole round. The server's page has the plain round (it cannot know the browser's draw).
+ */
+export function useRoundSeed(round: number) {
+  const [visit] = useState(() => Math.floor(Math.random() * 1e6) * 100);
+  return useSyncExternalStore(
+    noSubscribe,
+    () => visit + round,
+    () => round,
+  );
+}
+
+/** A shuffle that stays the same for one round (seeded by `useRoundSeed`). */
 export const shuffled = seededShuffle;
 
 /** Ids of the words of a page that are still in the learner's mistake bank. */

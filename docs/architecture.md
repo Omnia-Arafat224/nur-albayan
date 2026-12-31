@@ -103,6 +103,7 @@ The API in `src/app/api/v1`, by its first folder:
 
 **Long lists** (people, texts, students, homework, classes) go in `ScrollBox` (`src/components/book/parts.tsx`): the list scrolls in its own
 box, about a screen tall, and the page stays short. Not inside a window (`Dialog`), which scrolls already.
+**Groups of settings** go in `SettingFold` (`src/components/staff/setting-fold.tsx`): a title that opens to its settings, one open at a time.
 
 ## 4. People and access
 
@@ -140,6 +141,8 @@ Supabase's public keys open none of them.
 3. **Merging keeps the better value,** so sending the same device twice loses and doubles nothing. The
    exceptions: settings, picture and half-read challenges take the newest copy, and what a teacher cleared is cleared on the
    device too.
+   `leftOff` (`local.ts`) is where the reader stopped: the newest half-read challenge, unless a challenge was finished
+   after it. The homes' "go on" buttons open that page on its card (`/cards/<page>?view=card`).
 4. **Sessions a teacher marks for a class student** are stored read by read (`sessions`, `attempts`) and scored on the
    server with the same engine.
 5. **Signing out** saves the teacher's students to the account, then removes them from the device. One whose saving

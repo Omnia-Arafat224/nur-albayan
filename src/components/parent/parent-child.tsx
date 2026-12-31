@@ -84,7 +84,7 @@ function Child({ me }: { me: LocalProfile }) {
         <Button
           kind="yellow"
           icon="play"
-          href={t.href(`/cards/${page?.bookPage ?? 1}`)}
+          href={t.href(home.pagePath(page?.bookPage ?? 1))}
           className="nb-w-auto nb-parent-read"
         >
           {t("parent.readNow")}
@@ -138,7 +138,7 @@ function Child({ me }: { me: LocalProfile }) {
       </Panel>
       {page && (
         <LinkCard
-          href={t.href(`/cards/${page.bookPage}`)}
+          href={t.href(home.pagePath(page.bookPage))}
           icon="book"
           title={t("parent.lesson", { page: t.num(page.bookPage) })}
           hint={t("parent.lessonText", { title: page.title })}

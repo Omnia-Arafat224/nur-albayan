@@ -104,9 +104,10 @@ export function QuickSettings() {
 
 /**
  * The reader's settings, as on the SSettings board: the look, reading, the lesson and its review, sound, the
- * language and this device, for the active reader. One step `back` from their own page.
+ * language and this device, for the active reader. One step `back` from their own page; `inside` a parent's area
+ * (the PSettings board) they are a page of its menu.
  */
-export function LearnerSettings({ back }: { back: { href: string; label: string } }) {
+export function LearnerSettings({ back, inside = false }: { back?: { href: string; label: string }; inside?: boolean }) {
   const t = useT();
   const { locale, locales } = useApp();
   const { me, edit, set: put } = useReaderEdit();
@@ -190,10 +191,12 @@ export function LearnerSettings({ back }: { back: { href: string; label: string 
     );
   const opts = (values: string[]) => values.map((v) => ({ value: v, label: t(`option.${v}`) }));
 
+  // The area's frame has the page's <main> already.
+  const Tag = inside ? "div" : "main";
   const seconds = [...new Set([...SPEED_SECONDS, speedSeconds])].sort((a, b) => a - b);
   const volumes = [...new Set([...VOLUMES, volume])].sort((a, b) => a - b);
   return (
-    <main className="nb-page">
+    <Tag className={inside ? "nb-stack-lg" : "nb-page"}>
       <PageHead
         bare
         back={back}
@@ -306,7 +309,7 @@ export function LearnerSettings({ back }: { back: { href: string; label: string 
             options={locales.map((l) => ({ value: l.code, label: l.name }))}
             onChange={(code) => {
               keepLanguage(code);
-              router.push(`/${code}/profile?part=settings`);
+              router.push(inside ? `/${code}/parent/settings` : `/${code}/profile?part=settings`);
             }}
           />
           <SaveBook inside />
@@ -346,6 +349,6 @@ export function LearnerSettings({ back }: { back: { href: string; label: string 
           {done ? t("settings.resetDone") : ""}
         </p>
       </section>
-    </main>
+    </Tag>
   );
 }

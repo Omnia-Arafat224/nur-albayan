@@ -1468,7 +1468,7 @@
     "games.playMissed": "Play the words you missed ({n})",
     "setting.group.guests": "Visitors who are not signed in",
     "setting.guests.games": "Visitors who are not signed in can play the games",
-    "setting.guests.lessons": "Visitors who are not signed in can open the book's pages, lessons, review, practice box and placement test. When off, everyone signs in and "Start without an account" goes away",
+    "setting.guests.lessons": "Visitors who are not signed in can open the book's pages, lessons, review, practice box and placement test. When off, everyone signs in and “Start without an account” goes away",
     "setting.guests.other": "Visitors who are not signed in can open the other screens: my words album, badges, settings and the board",
     "signIn.needed": "Sign in first to open this page. You will be taken back to it after signing in.",
     "keys.praise": "Reward (praise) menu",

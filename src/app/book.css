@@ -804,10 +804,10 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-foot{border-block-start:1px solid var(--nb-color-border);padding:12px 20px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
 .nb-page>.nb-foot{margin-block-start:28px}
 .nb-foot>*+*{display:flex;align-items:center}
-.nb-foot>*+*::before{content:"";width:5px;height:5px;margin-inline-end:14px;border-radius:50%;background:var(--nb-color-pill-lavender-line)}
+.nb-foot>*+*:not(.nb-foot-free+*)::before{content:"";width:5px;height:5px;margin-inline-end:14px;border-radius:50%;background:var(--nb-color-pill-lavender-line)}
 .nb-foot ul{gap:8px}
-.nb-foot-free{margin:0;font-weight:800;color:var(--nb-color-purple-deep)}
-.nb-credits-free{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.nb-foot-free{flex:1 1 100%;justify-content:center;text-align:center;margin:0;font-weight:800;color:var(--nb-color-purple-deep)}
+.nb-page>.nb-credits-free{flex-direction:row;padding:14px 18px;align-items:center;justify-content:center;gap:10px;text-align:center}
 .nb-foot ul::before{margin-inline-end:6px}
 .nb-foot-team{min-height:44px;color:var(--nb-color-purple-deep);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .nb-foot li a{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--nb-color-action-soft)}
@@ -4081,7 +4081,7 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-page.nb-game-stage{max-width:min(1760px,100%);padding-inline:24px}
 :root:has(.nb-teach) .nb-page.nb-game-stage{padding-inline:104px}
 .nb-game-stage .nb-cards-card-menu{max-width:none}
-.nb-game-stage :is(.nb-wall-boxes,.nb-wall-curtain){flex:1 1 auto;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));grid-auto-rows:minmax(150px,260px);gap:16px}
+.nb-game-stage :is(.nb-wall-boxes,.nb-wall-curtain){flex:1 1 auto;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(150px,min(300px,33svh));gap:16px}
 .nb-game-stage :is(.nb-wall-boxes,.nb-wall-curtain) .nb-wall-cell{height:auto}
 .nb-game-stage :is(.nb-wall-boxes,.nb-wall-curtain) .nb-wall-no{font-size:64px}
 .nb-game-stage :is(.nb-wall-boxes,.nb-wall-curtain) .nb-wall-open{font-size:17px;padding:4px 20px}

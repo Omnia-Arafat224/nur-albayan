@@ -11,25 +11,33 @@ import { Icon } from "@/components/book/icon";
 import { PageHead, ScrollBox } from "@/components/book/parts";
 import { Button } from "@/components/book/ui";
 import { pillVars } from "@/components/book/word";
+import type { QuietGroup } from "@/modules/classroom/quiet";
 import type { HomeworkRow } from "@/modules/homework/shared";
 import { statusOf } from "@/modules/homework/shared";
 import type { TeacherNotice } from "@/modules/teachers/shared";
 
 import { markNotice, NoticeButton } from "./teacher-notices";
 
-/** What waits on the teacher: a learner's recording to hear, or a message from the site's administrator. */
+/**
+ * What waits on the teacher: a learner's recording to hear, a message from the site's administrator, or students who
+ * have not read for a week.
+ */
 type Alert = { key: string; at: string; unread: boolean } & (
   | { kind: "hear"; name: string; page: number }
   | { kind: "notice"; notice: TeacherNotice }
+  | { kind: "quiet"; group: QuietGroup; showClass: boolean }
 );
 
 const LOOK = {
   hear: { icon: "mic", pal: "pink" },
   notice: { icon: "bulb", pal: "yellow" },
+  quiet: { icon: "timer", pal: "peach" },
 } as const;
 
 /** How many the bell's list shows before "all notifications". */
 const SHOWN = 5;
+/** How many quiet students a notification names before "and n more". */
+const NAMED = 3;
 /** The moment up to which this device's recordings were marked read (a message's reading is kept by the account). */
 const READ_KEY = "nur-albayan.alerts.read";
 const CHANGED = "nb-alerts";
@@ -62,7 +70,8 @@ function useAlerts() {
     void Promise.all([
       get<TeacherNotice[]>(`/api/v1/me/notices?locale=${locale.code}`),
       get<{ homework: HomeworkRow[] }>("/api/v1/homework"),
-    ]).then(([notices, homework]) => {
+      get<QuietGroup[]>("/api/v1/me/quiet"),
+    ]).then(([notices, homework, quiet]) => {
       if (!live) return;
       const upTo = readUpTo();
       const list: Alert[] = [
@@ -83,6 +92,14 @@ function useAlerts() {
             name: h.studentName,
             page: h.bookPage,
           })),
+        ...(quiet ?? []).map((group) => ({
+          kind: "quiet" as const,
+          key: `quiet-${group.classroom.id}`,
+          at: group.at,
+          unread: group.at > upTo,
+          group,
+          showClass: (quiet ?? []).length > 1,
+        })),
       ];
       setAll(list.sort((a, b) => b.at.localeCompare(a.at)));
     });
@@ -105,14 +122,35 @@ function useAlerts() {
   return { all, unread: (all ?? []).filter((a) => a.unread).length, readAll };
 }
 
+/** Where a notification leads: the quiet student's own page, or their class when they are several. */
+function alertPath(alert: Alert) {
+  if (alert.kind === "hear") return "/teacher/homework";
+  if (alert.kind === "notice") return "/teacher/messages";
+  const { classroom, students } = alert.group;
+  const from = `?class=${classroom.id}`;
+  return students.length === 1 ? `/teacher/students/${students[0].id}${from}` : `/teacher${from}`;
+}
+
 /** One notification: what kind it is, what happened and when; a dot and a word say it is new. */
 function AlertRow({ alert, full = false, onGo }: { alert: Alert; full?: boolean; onGo?: () => void }) {
   const t = useT();
+  const { locale } = useApp();
   const { ago } = useAgo();
   const look = LOOK[alert.kind];
+  const quietNames = ({ students }: QuietGroup) => {
+    // One more than the limit is named too: "and 1 more" would be no shorter than the name.
+    const named = students.length > NAMED + 1 ? students.slice(0, NAMED) : students;
+    const more = students.length - named.length;
+    return new Intl.ListFormat(locale.code).format([
+      ...named.map((x) => x.name),
+      ...(more ? [t("alerts.quietMore", { n: t.num(more) })] : []),
+    ]);
+  };
   const text =
     alert.kind === "hear" ? (
       t("alerts.hear", { name: alert.name, page: t.num(alert.page) })
+    ) : alert.kind === "quiet" ? (
+      t("alerts.quiet", { names: quietNames(alert.group) })
     ) : (
       <span dir="auto">{alert.notice.body}</span>
     );
@@ -125,6 +163,7 @@ function AlertRow({ alert, full = false, onGo }: { alert: Alert; full?: boolean;
         <b>{text}</b>
         <small>
           {alert.kind === "notice" && `${t("notices.fromAdmin")} · `}
+          {alert.kind === "quiet" && alert.showClass && `${alert.group.classroom.name} · `}
           {ago(alert.at, true)}
         </small>
       </span>
@@ -145,7 +184,7 @@ function AlertRow({ alert, full = false, onGo }: { alert: Alert; full?: boolean;
     );
   return (
     <Link
-      href={t.href(alert.kind === "hear" ? "/teacher/homework" : "/teacher/messages")}
+      href={t.href(alertPath(alert))}
       className="nb-alert nb-tr-state"
       data-new={alert.unread || undefined}
       onClick={onGo}

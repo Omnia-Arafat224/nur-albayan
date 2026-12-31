@@ -237,7 +237,7 @@ The first page of your dashboard:
 - **Most missed words:** what most of your students missed, to review.
 
 ### Notifications
-The bell at the top gathers homework recordings waiting for you to hear and the admin's messages to you, with how many are new. **"All notifications"** opens them on a page of their own.
+The bell at the top gathers homework recordings waiting for you to hear, students who have not finished a page for a week, and the admin's messages to you, with how many are new. **"All notifications"** opens them on a page of their own.
 
 ### Classes and login cards
 If you work with classes, each has a card with its picture and code, who read today, the hard words, and homework waiting for your review.

@@ -94,7 +94,7 @@ The API in `src/app/api/v1`, by its first folder:
 |---|---|
 | `lessons`, `words`, `catalog`, `theme`, `messages`, `locales` | What everyone sees alike: the book, words, registries, colours and texts |
 | `auth` | Signing in and out, for accounts and class students |
-| `me` | The signed-in person: `boot`, progress, readers, linked children, defaults, tools, notices |
+| `me` | The signed-in person: `boot`, progress, readers, linked children, defaults, tools, notices, students who paused reading (`quiet`: 7 to 30 days) |
 | `classrooms` | A teacher's classes and students: grading sessions, notes, settings, progress |
 | `homework` | Making homework; and, under a homework's token, recording, sending and review |
 | `admin` | The admin's screens ([admin.md](./admin.md)) |

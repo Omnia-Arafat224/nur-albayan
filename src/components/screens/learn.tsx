@@ -76,7 +76,7 @@ export function LearnIndex({
           </details>
         ))}
       </section>
-      <SiteFooter />
+      <SiteFooter visitor />
     </main>
   );
 }
@@ -135,7 +135,7 @@ export function LearnUnitPage({
       )}
       <h2 className="nb-h2">{t("learn.more")}</h2>
       <Units units={others} label={t("learn.more")} />
-      <SiteFooter />
+      <SiteFooter visitor />
     </main>
   );
 }

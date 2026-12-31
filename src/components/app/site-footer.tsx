@@ -11,9 +11,9 @@ import { CONTACT_ICON, type Contact } from "./contacts";
  * The foot of the front page and of the book's index, one quiet line under a thin rule: the dedication, the team, and
  * how to reach us (`contact` in seed/credits.json). The dedication (ui_messages book.dua, editable in the admin texts)
  * is signed by the sheikh who first built the interactive pages; it is the same Arabic line in every language, and an
- * empty text hides it.
+ * empty text hides it. A visitor also finds the games to try on the front page here.
  */
-export function SiteFooter() {
+export function SiteFooter({ visitor = false }: { visitor?: boolean }) {
   const t = useT();
   const dua = t.has("book.dua") ? t("book.dua").trim() : "";
   return (
@@ -24,9 +24,11 @@ export function SiteFooter() {
           {dua} <span className="nb-dua-by">— {credits.duaBy}</span>
         </p>
       )}
-      <Link href={t.href("/learn")} className="nb-foot-team">
-        {t("learn.link")}
-      </Link>
+      {visitor && (
+        <Link href={t.href("#try")} className="nb-foot-team">
+          {t("try.link")}
+        </Link>
+      )}
       <Link href={t.href("/credits")} className="nb-foot-team">
         {t("credits.title")}
       </Link>

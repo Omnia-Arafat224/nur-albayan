@@ -2631,6 +2631,8 @@
     "live.race.ahead": "Ahead",
     "live.race.pts": "{n} points",
     "live.race.pts.one": "1 point",
+    "live.race.pts.two": "2 points",
+    "live.race.pts.few": "{n} points",
     "live.race.gained": "Up {n} this question",
     "live.race.fastest": "Fastest",
     "live.race.streak": "{n} right in a row",

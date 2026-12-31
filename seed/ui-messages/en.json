@@ -2630,6 +2630,7 @@
     "live.race.gotIt": "{n} of {total} got it",
     "live.race.ahead": "Ahead",
     "live.race.pts": "{n} points",
+    "live.race.pts.one": "1 point",
     "live.race.gained": "Up {n} this question",
     "live.race.fastest": "Fastest",
     "live.race.streak": "{n} right in a row",

@@ -14,7 +14,7 @@ import { earnedBadges, gameRead } from "@/modules/progress/local";
 import { updateProfile, useDevice } from "@/modules/progress/store";
 import { pointsFor } from "@/modules/scoring/engine";
 
-import { GameShell, NoWords, shuffled, useGameWords, type Word } from "./word-game";
+import { GameShell, NoWords, shuffled, useGameWords, useRoundSeed, type Word } from "./word-game";
 import { RoundEnd } from "./stage";
 
 /** Steps of road behind the robber's start that it must cross to get away. */
@@ -34,13 +34,14 @@ export function ChaseGame({ from }: { from: string }) {
   const cfg = (game?.defaultConfig ?? {}) as { gapOptions?: number[]; defaultGap?: number };
   const [gap, setGap] = useState(cfg.defaultGap ?? 5);
   const [round, setRound] = useState(1);
+  const seed = useRoundSeed(round);
   const { words: pool, ready } = useGameWords(from);
   const road = gap + ESCAPE_ROOM;
   // A new round or a new distance starts a new chase with the words as they are then: words leaving the bank while
   // the class plays do not restart it (state reset during render, not in an effect).
-  const key = `${round}:${gap}`;
+  const key = `${seed}:${gap}`;
   const [deal, setDeal] = useState({ key: "", words: [] as Word[] });
-  if (ready && pool.length && deal.key !== key) setDeal({ key, words: shuffled(pool, round) });
+  if (ready && pool.length && deal.key !== key) setDeal({ key, words: shuffled(pool, seed) });
   const words = deal.key === key ? deal.words : [];
   const fresh = () => ({ key, queue: words, cop: 0, robber: gap, points: 0, right: 0, tries: 0 });
   const [run, setRun] = useState(fresh);

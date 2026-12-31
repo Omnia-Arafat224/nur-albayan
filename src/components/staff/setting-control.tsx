@@ -367,9 +367,11 @@ export function GameSwitches({
   const list = (
     <>
       {intro && <p className="nb-muted nb-small nb-m0">{intro}</p>}
-      {games.map((g) => (
-        <Switch key={g.key} label={g.name} checked={pending[g.key] ?? isOn(g.key)} onChange={(v) => flip(g.key, v)} />
-      ))}
+      <div className="nb-switch-grid">
+        {games.map((g) => (
+          <Switch key={g.key} label={g.name} checked={pending[g.key] ?? isOn(g.key)} onChange={(v) => flip(g.key, v)} />
+        ))}
+      </div>
       {error && (
         <p className="nb-error nb-m0" role="alert">
           {error}

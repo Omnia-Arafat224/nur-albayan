@@ -224,7 +224,13 @@ export function useCardSession(
       ).score
     : 0;
 
-  const toCard = (n: number) => !wait.current && setI(Math.min(Math.max(n, 0), cards.length - 1));
+  const toCard = (n: number) => {
+    if (wait.current) return;
+    const to = Math.min(Math.max(n, 0), cards.length - 1);
+    setI(to);
+    // Turning the cards without grading them moves the place too.
+    if (leaveMode === "resume" && !result && to !== i) keepDraft(reads, to);
+  };
 
   const grade = (res: "correct" | "wrong") => {
     if (!card || !rules || wait.current) return;

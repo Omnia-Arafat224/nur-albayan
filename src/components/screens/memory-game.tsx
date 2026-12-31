@@ -33,7 +33,7 @@ import {
   toSetup,
   useBreak,
 } from "./break-games";
-import { NoWords, shuffled, useGameWords } from "./word-game";
+import { NoWords, shuffled, useGameWords, useRoundSeed } from "./word-game";
 
 /**
  * Pairs face down; find the two of each. The cards show a picture theme (fruits, vehicles, sea animals...) or the
@@ -220,18 +220,19 @@ function MemoryBoard({
   const sound = useSound();
   const duel = b.mode === "teacher";
   const [round, setRound] = useState(1);
+  const seed = useRoundSeed(round);
   const items: Item[] =
     theme === WORDS_THEME
       ? words.map((w) => ({ id: w.id, name: spoken(w.segments), word: w }))
       : (THEMES[theme]?.items ?? []).map((i) => toItem(i, locale.code));
-  const chosen = shuffled(items, round).slice(0, Number(b.size) || 6);
+  const chosen = shuffled(items, seed).slice(0, Number(b.size) || 6);
   const bestKey = `${theme}:${b.size}`;
   const deck = shuffled(
     chosen.flatMap((w) => [
       { w, k: `${w.id}:a` },
       { w, k: `${w.id}:b` },
     ]),
-    round + 1,
+    seed + 1,
   );
   const key = `${round}:${deck.map((d) => d.k).join(",")}`;
   const fresh = () => ({

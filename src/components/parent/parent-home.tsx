@@ -72,7 +72,7 @@ export function ParentHome({ startAdding, canLink }: { startAdding: boolean; can
               </h2>
               <p className="nb-m0">{t("parent.teachText")}</p>
               <div className="nb-row nb-wrap">
-                <Button kind="yellow" icon="play" href={t.href(`/cards/${page?.bookPage ?? 1}`)} className="nb-w-auto">
+                <Button kind="yellow" icon="play" href={t.href(home.pagePath(page?.bookPage ?? 1))} className="nb-w-auto">
                   {t("parent.startAt", { page: t.num(page?.bookPage ?? 1) })}
                 </Button>
                 <Button kind="soft" href={t.href("/cards")} className="nb-w-auto nb-hero-go-alt">

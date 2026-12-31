@@ -16,7 +16,7 @@ import { updateProfile, useDevice } from "@/modules/progress/store";
 import { pointsFor } from "@/modules/scoring/engine";
 
 import { HomeworkDoneNote, useHomework, useHomeworkDone } from "./homework-context";
-import { GameShell, NoWords, shuffled, useGameWords, type Word } from "./word-game";
+import { GameShell, NoWords, shuffled, useGameWords, useRoundSeed, type Word } from "./word-game";
 import { RoundEnd } from "./stage";
 
 export function Ladder({ from }: { from: string }) {
@@ -27,11 +27,12 @@ export function Ladder({ from }: { from: string }) {
   const cfg = (game?.defaultConfig ?? {}) as { rungOptions?: number[]; defaultRungs?: number };
   const [rungs, setRungs] = useState(cfg.defaultRungs ?? 5);
   const [round, setRound] = useState(1);
+  const seed = useRoundSeed(round);
   const { words: pool, ready } = useGameWords(from);
   // A homework climbs every word of its page.
   const homework = useHomework();
   const height = homework ? pool.length : rungs;
-  const words = useMemo(() => shuffled(pool, round).slice(0, height), [pool, round, height]);
+  const words = useMemo(() => shuffled(pool, seed).slice(0, height), [pool, seed, height]);
   // A new set of words starts a new climb (state reset during render, not in an effect).
   const key = `${height}:${words.map((w) => w.id).join(",")}`;
   const fresh = () => ({ key, queue: words, climbed: [] as Word[], points: 0, tries: 0 });

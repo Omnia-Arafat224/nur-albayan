@@ -60,6 +60,7 @@ export default async function Page(props: PageProps<"/[locale]/cards/[page]">) {
         lesson={lesson}
         slides={ruleSlides(lesson.bookPage, locale)}
         startOnPage={view === "page"}
+        startOnCard={view === "card"}
         cardAudio={cardAudioFor(lesson)}
         prev={at > 0 ? pages[at - 1] : null}
         next={at >= 0 ? (pages[at + 1] ?? null) : null}

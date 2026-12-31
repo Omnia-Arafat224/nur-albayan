@@ -366,7 +366,7 @@ function Board({ ctx, r }: { ctx: StageCtx; r: Race }) {
             : t("live.race.mineMiss")}
         </p>
       )}
-      {b && r.mode === "team" ? (
+      {r.mode === "team" ? (
         <div className="nb-live-teams">
           {[0, 1].map((team) => (
             <section key={team} className="nb-live-team" data-team={team} data-lead={lead === team ? "" : undefined}>
@@ -374,12 +374,12 @@ function Board({ ctx, r }: { ctx: StageCtx; r: Race }) {
               <h3>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
                 <img src={TEAM_PICTURE[team]} alt="" /> {t(`live.race.team${team}`)}
-                <b>{t("live.race.pts", { n: b.teams[team].points })}</b>
+                <b>{b ? t("live.race.pts", { n: b.teams[team].points }) : "…"}</b>
               </h3>
               <span className="nb-live-meter" aria-hidden="true">
-                <i style={{ inlineSize: `${(b.teams[team].points / most) * 100}%` }} />
+                <i style={{ inlineSize: `${((b?.teams[team].points ?? 0) / most) * 100}%` }} />
               </span>
-              <span className="nb-muted">{t("live.race.gained", { n: t.num(b.teams[team].gained) })}</span>
+              <span className="nb-muted">{b ? t("live.race.gained", { n: t.num(b.teams[team].gained) }) : "\u00a0"}</span>
             </section>
           ))}
         </div>
@@ -458,7 +458,7 @@ function Podium({ ctx, r }: { ctx: StageCtx; r: Race }) {
       <h2 className="nb-live-title nb-live-big">
         {r.mode === "team"
           ? lead === null
-            ? t("live.race.tie")
+            ? b && t("live.race.tie")
             : t("live.race.won", { team: t(`live.race.team${lead}`) })
           : t("live.race.champs")}
       </h2>

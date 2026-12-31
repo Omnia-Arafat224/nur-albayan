@@ -3197,13 +3197,14 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 @container nb (max-width:760px){.nb-hd-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 
 /* ---- The front page and the windows of the way in (the Landing board) ---- */
-.nb-visit{min-height:100dvh;display:flex;flex-direction:column}
+.nb-visit{overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
 .nb-visit-head{background:var(--nb-color-surface);border-block-end:1px solid var(--nb-color-border-soft)}
 .nb-visit-strip{display:flex;height:8px}
 .nb-visit-strip i{flex:1}
 .nb-visit-bar{max-width:1180px;margin-inline:auto;box-sizing:border-box;padding:10px 20px;display:flex;align-items:center;gap:8px;min-height:64px}
 .nb-visit-bar>:first-child{margin-inline-end:auto;min-width:0}
 .nb-visit-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px;border-radius:12px;color:var(--nb-color-purple-deep);font-weight:800;font-size:16px;text-decoration:none;white-space:nowrap}
+.nb-try-join.nb-btn{width:auto;min-height:60px;padding-inline:36px;font-size:20px}
 .nb-visit-link:hover{background:var(--nb-color-pill-lavender-fill)}
 .nb-btn.nb-visit-in{width:auto;flex:none;min-height:44px;border-radius:999px;padding-inline:22px;font-size:16px;white-space:nowrap}
 .nb-land{flex:1;width:100%;max-width:1180px;gap:28px;padding-block-start:20px}
@@ -3249,6 +3250,7 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 @container nb (max-width:600px){
 .nb-visit-bar{padding:8px 12px;gap:2px;min-height:56px}
 .nb-visit-link{padding-inline:8px;font-size:15px}
+@media (max-width:365px){.nb-visit-guide{display:none}}
 .nb-btn.nb-visit-in{padding-inline:16px;font-size:15px}
 .nb-land{gap:16px;padding-block-start:12px}
 .nb-land-art{max-width:min(300px,82%)}

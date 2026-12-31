@@ -11,6 +11,7 @@ import { VisitHead } from "@/components/app/visit-head";
 import Link from "@/components/app/link";
 import { Clay, type ClayName } from "@/components/book/clay";
 import { SiteFooter } from "@/components/app/site-footer";
+import { TryGame } from "@/components/try-game/try-game";
 import { Button } from "@/components/book/ui";
 import { tokenVar } from "@/components/book/word";
 import { active } from "@/modules/progress/local";
@@ -74,9 +75,16 @@ export function Landing({
       {VERSE_FONT.url && <link rel="stylesheet" href={VERSE_FONT.url} precedence="default" />}
       <VisitHead
         start={
-          <Link href={t.href("/guide")} className="nb-visit-link">
-            {t("entry.guide")}
-          </Link>
+          <>
+            {!signedIn && (
+              <a href="#try" className="nb-visit-link">
+                {t("try.link")}
+              </a>
+            )}
+            <Link href={t.href("/guide")} className="nb-visit-link nb-visit-guide">
+              {t("entry.guide")}
+            </Link>
+          </>
         }
       >
         {!signedIn && (
@@ -147,8 +155,17 @@ export function Landing({
             </span>
           </div>
         </section>
+        {!signedIn && (
+          <TryGame
+            join={
+              <Button kind="yellow" className="nb-try-join" onClick={(e) => start("who", e)}>
+                {t("try.join")}
+              </Button>
+            }
+          />
+        )}
       </main>
-      <SiteFooter />
+      <SiteFooter visitor={!signedIn} />
       {here && step && <Entry {...entry} step={step} go={go} />}
     </div>
   );

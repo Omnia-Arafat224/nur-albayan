@@ -13,7 +13,7 @@ import { seededRandom } from "@/lib/random";
 import { gridStep } from "@/modules/keyboard/grid";
 
 import { type Break, Frame, Setup, StopButton, EndButtons, toSetup, useBreak } from "./break-games";
-import { NoWords, shuffled, useGameWords } from "./word-game";
+import { NoWords, shuffled, useGameWords, useRoundSeed } from "./word-game";
 
 /**
  * Word search: the page's words hidden in a square of letters, across or down. Drag from a word's first letter
@@ -85,20 +85,21 @@ function SearchBoard({ b, words }: { b: Break; words: Hidden[] }) {
   const sound = useSound();
   const n = Number(b.size) || 6;
   const [round, setRound] = useState(1);
+  const seed = useRoundSeed(round);
   const grid = useMemo(() => {
     const chosen = shuffled(
       words.filter((h) => h.letters.length <= n),
-      round,
+      seed,
     ).slice(0, n - 1);
     return {
       search: buildSearch(
         chosen.map((h) => ({ id: h.w.id, letters: h.letters })),
         n,
-        seededRandom(round),
+        seededRandom(seed),
       ),
       byId: new Map(chosen.map((h) => [h.w.id, h.w])),
     };
-  }, [words, n, round]);
+  }, [words, n, seed]);
   const { search, byId } = grid;
   const [found, setFound] = useState<string[]>([]);
   const [pick, setPick] = useState<number | null>(null);

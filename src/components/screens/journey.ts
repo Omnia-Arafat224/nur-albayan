@@ -1,5 +1,5 @@
 import type { LessonListItem } from "@/modules/content/service";
-import type { LocalProfile } from "@/modules/progress/local";
+import { leftOff, type LocalProfile } from "@/modules/progress/local";
 
 export type Unit = { key: string; title: string; position: number; pages: LessonListItem[] };
 export type Stage = { position: number; title: string; tagToken: string | null; units: Unit[] };
@@ -23,8 +23,11 @@ export function bookMap(lessons: LessonListItem[]): Stage[] {
 
 export const isDone = (p: LocalProfile | null, page: number) => (p?.records[String(page)]?.completedCount ?? 0) > 0;
 
-/** The page to continue from: the first unread page after the furthest page read. */
+/** The page to continue from: the one left half read, else the first unread page after the furthest page read. */
 export function currentPage(lessons: LessonListItem[], p: LocalProfile | null): LessonListItem | null {
+  const left = leftOff(p)?.page;
+  const half = lessons.find((l) => l.bookPage === left);
+  if (half) return half;
   const done = lessons.filter((l) => isDone(p, l.bookPage)).map((l) => l.bookPage);
   const furthest = done.length ? Math.max(...done) : -Infinity;
   return (

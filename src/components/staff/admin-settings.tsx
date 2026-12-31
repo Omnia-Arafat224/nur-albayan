@@ -15,7 +15,8 @@ import { TIMER_PRESETS } from "@/modules/teach/timer";
 import { TEACH_HIDDEN } from "@/modules/teach/tools";
 
 import { ADMIN_TABS, type AdminTab as Tab, adminTabOf as tabOf } from "./settings-tabs";
-import { byGroup, GameSwitches, SettingControl, type SettingView } from "./setting-control";
+import { byGroup, GameSwitches, GROUP_ICON, SettingControl, type SettingView } from "./setting-control";
+import { SettingFold } from "./setting-fold";
 
 const TAB_ICON: Record<Tab, string> = {
   site: "bell",
@@ -27,7 +28,7 @@ const TAB_ICON: Record<Tab, string> = {
 };
 
 /**
- * The platform's defaults in short tabs (the AdminSettings board), one card per group in GROUP_ORDER. The site's games sit in the games card with the
+ * The platform's defaults in short tabs (the AdminSettings board), one card per group in GROUP_ORDER, one open at a time. The site's games sit in the games card with the
  * game break, so everything about games is in one place.
  */
 export function AdminSettings({
@@ -84,15 +85,14 @@ export function AdminSettings({
         )}
       />
       <div className="nb-stack-lg" role="tabpanel" id="nb-settings-panel" aria-labelledby={`nb-tab-${tab}`}>
-        {groups.map(({ group, items }) => (
-          <section
+        {groups.map(({ group, items }, i) => (
+          <SettingFold
             key={group}
-            className="nb-card nb-anim-rise nb-overflow-visible"
-            aria-labelledby={`nb-admin-set-${group}`}
+            one="nb-admin-set"
+            open={i === 0}
+            icon={GROUP_ICON[group] ?? TAB_ICON[tab]}
+            title={t(`setting.group.${group}`)}
           >
-            <h2 className="nb-h2" id={`nb-admin-set-${group}`}>
-              {t(`setting.group.${group}`)}
-            </h2>
             {group === "season" && (
               <>
                 <p className="nb-muted nb-m0">{t("admin.seasonIntro")}</p>
@@ -129,7 +129,7 @@ export function AdminSettings({
                 save={saveGame}
               />
             )}
-          </section>
+          </SettingFold>
         ))}
       </div>
     </div>

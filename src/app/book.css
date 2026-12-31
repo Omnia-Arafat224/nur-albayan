@@ -3107,6 +3107,11 @@ body:has(.nb-cert) :is(.nb-app,.nb-page,main){min-height:0;max-width:none;paddin
 .nb-unfold>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 .nb-unfold>summary::-webkit-details-marker{display:none}
 .nb-unfold>summary:focus-visible{outline:3px solid var(--nb-color-purple-deep);outline-offset:4px;border-radius:12px}
+.nb-unfold>summary>.nb-start-chev{margin-inline-start:auto}
+.nb-unfold>.nb-scroll-y{margin-block-start:6px;max-height:max(320px,56dvh)}
+.nb-switch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 24px}
+.nb-reward-badge{align-self:start}
+.nb-reward-badge>.nb-details>summary>.nb-muted{margin-inline-start:8px;font-weight:700}
 .nb-unfold-row{padding-block:12px;border-block-start:1px solid var(--nb-color-border-soft)}
 /* A phone: the student's three buttons share one row, the figures stand two by two, the settings tabs in two columns. */
 @container nb (max-width:640px){

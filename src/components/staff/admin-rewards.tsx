@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHead } from "@/components/book/parts";
+import { PageHead, ScrollBox } from "@/components/book/parts";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -44,7 +44,7 @@ function useSave() {
   return { send, shown };
 }
 
-/** Badges a learner can earn, all editable data. Levels follow the book's units (modules/progress/skill). */
+/** Badges a learner can earn, all editable data, each folded to its name and rule. Levels follow the book's units (modules/progress/skill). */
 export function AdminRewards({ data, locales }: { data: { badges: BadgeAdmin[] }; locales: LocaleView[] }) {
   const t = useT();
   return (
@@ -75,11 +75,13 @@ export function AdminRewards({ data, locales }: { data: { badges: BadgeAdmin[] }
             })}
           </span>
         </div>
+        <ScrollBox label={t("rewards.badges")}>
         <ul className="nb-plain nb-rewards nb-grid nb-grid-320">
           {data.badges.map((b) => (
             <BadgeRow key={b.key} badge={b} locales={locales} />
           ))}
         </ul>
+        </ScrollBox>
       </section>
       <Note>{t("rewards.note")}</Note>
     </div>
@@ -184,6 +186,16 @@ function BadgeRow({ badge, locales }: { badge: BadgeAdmin; locales: LocaleView[]
           onChange={(v) => void send(`/api/v1/admin/badges/${badge.key}`, { enabled: v })}
         />
       </div>
+      <details className="nb-details" name="nb-badge-edit">
+        <summary>
+          {t("rewards.edit")}
+          {badge.criteria.count !== undefined && (
+            <span className="nb-muted">
+              {t(`rewards.rule.${badge.criteria.type}`)}: {t.num(badge.criteria.count)}
+            </span>
+          )}
+        </summary>
+        <div className="nb-stack">
       <Names
         description
         locales={locales}
@@ -202,6 +214,8 @@ function BadgeRow({ badge, locales }: { badge: BadgeAdmin; locales: LocaleView[]
           moreLabel={t("stepper.more")}
         />
       )}
+        </div>
+      </details>
       {(dirty || shown) && (
         <div className="nb-row nb-center-y">
           {dirty && (

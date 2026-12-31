@@ -83,12 +83,15 @@ export function CardsLesson({
   prev,
   next,
   startOnPage = false,
+  startOnCard = false,
   homework,
   cardAudio = {},
 }: {
   lesson: Lesson;
   /** Open on the full page instead of the menu (a shared page link). */
   startOnPage?: boolean;
+  /** Go straight to the card where the challenge was left, if it was left half read ("go on" links). */
+  startOnCard?: boolean;
   /** The original book's rule slides for this page (seed/rules), shown before the page's own rule sections. */
   slides: RuleSlide[];
   prev: number | null;
@@ -352,7 +355,7 @@ export function CardsLesson({
   const half = session.draft;
   // How much of this page the reader has read: the half-read challenge's place, or all of it once the page is read.
   const record = active(useDevice())?.records[String(lesson.bookPage)];
-  const readN = half ? half.n : record?.completedCount ? cards.length : 0;
+  const readN = half ? half.n - 1 : record?.completedCount ? cards.length : 0;
   const sample = cards.slice(0, 6);
   // The card on top of the fan: where the reader is, or the first.
   const focusN = Math.min(readN, Math.max(0, cards.length - 1));
@@ -370,6 +373,26 @@ export function CardsLesson({
     session.takeUp();
     show("deck");
   };
+  /** The challenge: from where it was left, or from the start. */
+  const read = half ? goOn : start;
+  const startName = half ? t("cards.goOnFrom", { n: t.num(half.n) }) : t("cards.start");
+  // Once, as soon as the reader's progress is there and before they open anything here themselves.
+  const took = useRef(false);
+  const takePlace = useEffectEvent(goOn);
+  const canTake = Boolean(half);
+  useEffect(() => {
+    if (!startOnCard || took.current) return;
+    if (stage !== "menu") {
+      took.current = true;
+      return;
+    }
+    if (!canTake) return;
+    const id = setTimeout(() => {
+      took.current = true;
+      takePlace();
+    });
+    return () => clearTimeout(id);
+  }, [startOnCard, stage, canTake]);
   const startOver = () => {
     session.startOver();
     show("deck");
@@ -430,7 +453,7 @@ export function CardsLesson({
     } else if (v === "rules") {
       setRule(0);
       show("rules");
-    } else if (stage !== "deck") start();
+    } else if (stage !== "deck") read();
   };
 
   // The page's own parts, shown while the printed page is being drawn (or when it has no drawing).
@@ -502,7 +525,7 @@ export function CardsLesson({
             : stage === "rules"
               ? {
                   "book.next": () =>
-                    rule + 1 < rules.length ? setRule(rule + 1) : start(),
+                    rule + 1 < rules.length ? setRule(rule + 1) : read(),
                   "book.prev": () => setRule(Math.max(0, rule - 1)),
                   "cards.back": stepBack,
                 }
@@ -822,12 +845,10 @@ export function CardsLesson({
                     <button
                       type="button"
                       className="nb-btn nb-btn-yellow nb-btn-big nb-w-auto nb-tr-press nb-lm-cta"
-                      onClick={half ? goOn : start}
+                      onClick={read}
                     >
                       <Icon name="play" size={20} colours={ON_YELLOW} />
-                      {half
-                        ? t("cards.goOnFrom", { n: t.num(half.n + 1) })
-                        : t("cards.start")}
+                      {startName}
                     </button>
                     {half && (
                       <button
@@ -1102,7 +1123,7 @@ export function CardsLesson({
                   <button
                     type="button"
                     className="nb-btn nb-btn-yellow nb-w-auto"
-                    onClick={start}
+                    onClick={read}
                   >
                     <Icon
                       name="flag"
@@ -1198,9 +1219,9 @@ export function CardsLesson({
               <button
                 type="button"
                 className="nb-btn nb-btn-ok nb-btn-big nb-anim-shine nb-cta"
-                onClick={start}
+                onClick={read}
               >
-                {t("cards.start")} <Icon name="forward" size={22} />
+                {startName} <Icon name="forward" size={22} />
               </button>
             )}
           </div>

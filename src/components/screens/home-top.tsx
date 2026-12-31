@@ -66,7 +66,7 @@ export function HomeHero({ home, page, tag }: { home: Home; page?: LessonListIte
           </span>
         )}
         <span className="nb-row nb-wrap">
-          <Button kind="yellow" icon="play" href={t.href(`/cards/${target.bookPage}`)} className="nb-w-auto">
+          <Button kind="yellow" icon="play" href={t.href(home.pagePath(target.bookPage))} className="nb-w-auto">
             {started ? t("home.goOn") : t("home.start")}
           </Button>
           <Link href={t.href(`/cards/${target.bookPage}?view=page`)} className="nb-btn nb-hero-go-alt nb-w-auto">

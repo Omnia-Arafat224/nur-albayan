@@ -15,7 +15,7 @@ import { active } from "@/modules/progress/local";
 import { updateProfile, useDevice } from "@/modules/progress/store";
 
 import { HomeworkDoneNote, useHomework, useHomeworkDone } from "./homework-context";
-import { GameShell, NoWords, paletteOf, shuffled, useGameWords, useGradeWord } from "./word-game";
+import { GameShell, NoWords, paletteOf, shuffled, useGameWords, useGradeWord, useRoundSeed } from "./word-game";
 import { RoundEnd } from "./stage";
 
 /**
@@ -47,7 +47,8 @@ export function RewardHunt({ game, from }: { game: RewardGame; from: string }) {
   const pal = paletteOf(meta?.fillTokenKey, game === "treasure" ? "yellow" : "sky");
   const { words, ready } = useGameWords(from);
   const [round, setRound] = useState(1);
-  const deck = shuffled(words, round);
+  const seed = useRoundSeed(round);
+  const deck = shuffled(words, seed);
   const key = `${round}:${deck.map((w) => w.id).join(",")}`;
   const fresh = () => ({ key, hauls: [] as Haul[], score: 0, best: null as { was: number; now: number } | null });
   const [run, setRun] = useState(fresh);

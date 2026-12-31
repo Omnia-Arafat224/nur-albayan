@@ -72,7 +72,7 @@ On a phone, your dashboard's menu opens from the **Menu** button at the top of t
 ## 5. The lesson page
 
 Each page opens on its menu:
-- **Card by card:** the reading challenge, and the main step. If the student stopped halfway, **"Go on with the challenge"** shows, beside **"Start the challenge over"**.
+- **Card by card:** the reading challenge, and the main step. If the student stopped halfway, **"Go on from card …"** shows, beside **"Start the challenge over"**.
 - **Interactive page:** the page's words laid out as in the book, in their syllable colours.
 - **Lesson rules** (on pages that have them): slides that explain the rule, ending with a "Start the challenge" button.
 - **Word games:** with this page's words.
@@ -112,7 +112,8 @@ A lesson's score never drops below zero.
 
 ### Leaving before the challenge ends
 The site asks nothing when you leave; the challenge saves itself according to your **"Leaving the challenge before the end"** setting:
-- **Saved after every card; the student carries on where they stopped** (the default): back on the page, **"Go on with the challenge"** starts from that card.
+- **Saved after every card; the student carries on where they stopped** (the default): back on the page, the **"Go on from card …"** button shows. Moving between the cards without grading keeps the place too.
+- **At the next lesson:** pick the student at the top of the page and press **"Go on"** on the cards page; it opens on the same page and the same card, even from another device.
 - **What was read is saved and scored:** "Back" ends the challenge and shows its result; any other way out quietly saves what was read.
 
 ### The result screen
@@ -179,6 +180,7 @@ They take their words from a page you pick, from the **practice box**, or from t
 
 ### Break games
 Light breaks that do not touch the lesson's points: Tic-Tac-Toe, Connect 4, Memory Match, Dots and Boxes, Word Search, Mancala, Rock Paper Scissors and Teacher Says.
+- The squares and words of the games are laid out anew each time a game is opened, so no student learns their places by heart.
 - Tic-Tac-Toe, Connect 4, Dots and Boxes and Mancala are played against the computer (easy or smart) or against you on the same screen.
 - **A question before a move:** in those four, your settings can have the student read a word of the lesson every few moves; a wrong reading loses that move.
 - All of them work with the keyboard and a screen reader.
@@ -279,7 +281,7 @@ The **Homework** page of your dashboard gathers every homework you made in four 
 
 ## 13. Your settings
 
-From **Teacher dashboard → Settings**, in tabs you move between with a press or the arrow keys; every change is saved at once. They apply to all your students:
+From **Teacher dashboard → Settings**, in tabs you move between with a press or the arrow keys. Each tab holds titles: press one to see its settings. Every change is saved at once. They apply to all your students:
 - **Lesson:** session length, the speed timer and its seconds, shuffling cards, no points off for a slip, leaving the challenge before it ends, how mistakes are reviewed, and how many right readings take a word out of the box; whether your students hear the cards' recorded sound; and what you see on the lesson screen (praise stickers, the report button, guidance folded or open).
 - **Games and sound:** game breaks and where they come, a question before a move, how long Teacher Says lasts, how treasure and fishing reward, hidden games, sound, and points and hiding them.
 - **Display:** text size, night mode, numerals, syllable colours as in the book, spacing and high contrast.
@@ -330,7 +332,7 @@ Start the **placement test** from the student menu; it suggests the right page i
 Make sure their name shows in the "Pick a student" box before reading; what is read with no student picked is saved for no one.
 
 ### We left the challenge halfway; is what they read lost?
-No. It is saved after every card, and back on the page "Go on with the challenge" shows (or what was read is scored, depending on your setting).
+No. It is saved after every card, and back on the page "Go on from card …" shows (or what was read is scored, depending on your setting).
 
 ### I want to see the tours again?
 From **Settings → "Replay the tours"**.

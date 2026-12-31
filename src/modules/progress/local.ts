@@ -295,6 +295,19 @@ export function withDraft(p: LocalProfile, page: number, draft: Draft | null, no
   return { ...p, drafts: mergeDrafts({ ...p.drafts, [String(page)]: draft ?? done }, {}, now) };
 }
 
+/**
+ * Where the reader left off: the page of the newest half-read challenge and the card to go on from (counted from 1).
+ * Null once a challenge was finished after it: then the book goes on from the last page read.
+ */
+export function leftOff(p: LocalProfile | null): { page: number; card: number } | null {
+  if (!p) return null;
+  const [page, d] = Object.entries(p.drafts)
+    .filter(([, x]) => x.deck.length > 0)
+    .sort(([, a], [, b]) => b.at.localeCompare(a.at))[0] ?? [null, null];
+  if (!d || p.log.some((x) => x.at > d.at)) return null;
+  return { page: Number(page), card: Math.min(d.i, d.deck.length - 1) + 1 };
+}
+
 /** How long a finished challenge's empty deck is kept, so that older copies elsewhere give way to it. */
 export const DONE_KEPT_DAYS = 60;
 

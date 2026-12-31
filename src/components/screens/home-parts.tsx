@@ -13,7 +13,7 @@ import { Icon } from "@/components/book/icon";
 import { pillVars, tokenVar } from "@/components/book/word";
 import { pageScan } from "@/modules/book/page-image";
 import type { LessonListItem } from "@/modules/content/service";
-import { active, openMistakes } from "@/modules/progress/local";
+import { active, leftOff, openMistakes } from "@/modules/progress/local";
 import { useDevice } from "@/modules/progress/store";
 
 import { bookMap, isDone } from "./journey";
@@ -30,13 +30,16 @@ export function useHome() {
   // While the account is asked, a teacher seen on this visit keeps the teacher's home, so it does not flash.
   const staff = useStaffViewer();
   const stages = bookMap(lessons);
-  const started = Object.values(me?.records ?? {}).some((r) => r.completedCount > 0);
-  // Where to go on: the first page not done after the last one done (else the first page not done at all).
+  // A page left half read is where to go on, at the card they stopped at.
+  const place = leftOff(me);
+  const half = lessons.find((l) => l.bookPage === place?.page);
+  const started = Boolean(half) || Object.values(me?.records ?? {}).some((r) => r.completedCount > 0);
+  // Else the first page not done after the last one done (else the first page not done at all).
   const all = stages.flatMap((st) => st.units.flatMap((u) => u.pages));
   const lastDone = all.findLastIndex((p) => isDone(me, p.bookPage));
-  const next = started
+  const next = half ?? (started
     ? (all.slice(lastDone + 1).find((p) => !isDone(me, p.bookPage)) ?? all.find((p) => !isDone(me, p.bookPage)))
-    : undefined;
+    : undefined);
   // What to read again: the pages read with fewer stars than the most (weakest first), and the words to practise.
   const most = Math.max(0, ...(catalog.scoring?.stars ?? []).map((s) => s.stars));
   const weak = lessons
@@ -56,6 +59,10 @@ export function useHome() {
     all,
     started,
     next,
+    /** The card to go on from, when `next` was left half read. */
+    nextCard: half && place ? place.card : null,
+    /** A page's address; the page left half read opens on its card. */
+    pagePath: (page: number) => `/cards/${page}${page === half?.bookPage ? "?view=card" : ""}`,
     most,
     weak,
     practice,

@@ -606,17 +606,19 @@ textarea.nb-input{resize:none;padding-block:10px;line-height:1.7}
    on a laptop's first screen. */
 @media (min-width:900px){.nb-stack-sm.nb-theme-set{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}.nb-theme-tile{min-height:52px}.nb-theme-art{flex-basis:38px;width:38px;height:38px}.nb-theme-art .nb-memory-pic img,.nb-theme-art .nb-memory-pic svg{width:34px}}
 /* One card size for the whole board (four to a row; three on a phone): a verse fits inside its card. */
-.nb-memory{grid-template-columns:repeat(4,minmax(0,1fr))}
-.nb-memory[data-cards="20"],.nb-memory[data-cards="24"]{grid-template-columns:repeat(6,minmax(0,1fr))}
-.nb-memory-card{height:128px}
+.nb-memory{--cols:4;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.nb-memory[data-cards="20"],.nb-memory[data-cards="24"]{--cols:6}
+/* The rows share the screen's height (what is above and below the board taken off), so no empty space is left under it. */
+.nb-memory-card{height:clamp(104px,calc((100dvh - var(--nb-header-h,0px) - 340px) / round(up,calc(var(--cards) / var(--cols)),1) - 10px),240px)}
+.nb-memory .nb-memory-pic :is(img,svg){width:min(120px,62%);max-height:70%}
 .nb-memory-stats .nb-break-side{white-space:nowrap}
 .nb-memory-card.found[style] .front{background:var(--fill);border-color:var(--line);box-shadow:0 4px 0 var(--line)}
 @container nb (max-width: 640px){
 .nb-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nb-wall-cell{min-height:84px}
-.nb-memory{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.nb-memory[data-cards="20"],.nb-memory[data-cards="24"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-.nb-memory-card{min-height:0;height:104px}
+.nb-memory{--cols:3;gap:8px}
+.nb-memory[data-cards="20"],.nb-memory[data-cards="24"]{--cols:4}
+.nb-memory-card{min-height:0}
 .nb-memory-face{padding:6px}
 .nb-memory-stats{gap:6px}
 .nb-memory-stats .nb-break-side{padding-inline:8px;font-size:13px}
@@ -1964,6 +1966,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .nb-frame>.nb-header.nb-hd{margin:12px 12px 0;border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);background:var(--nb-color-surface);top:12px}
 .nb-frame .nb-sidenav{background:var(--nb-color-surface);border-width:1.5px;box-shadow:none}
 .nb-frame .nb-dash>.nb-col-main{background:var(--nb-color-surface);border:1.5px solid var(--nb-color-border);border-radius:var(--nb-radius-card);box-shadow:var(--nb-shadow-lift);padding:24px;box-sizing:border-box}
+/* Beside the page, the menu and the page reach the foot of the screen, as on the Teacher board. */
+@container nb (min-width: 900.02px){
+.nb-frame .nb-staff-page{padding-block-end:16px}
+.nb-frame .nb-sidenav{min-height:calc(100dvh - var(--nb-header-h,0px) - 52px)}
+.nb-frame .nb-dash>.nb-col-main{min-height:calc(100dvh - var(--nb-header-h,0px) - 52px)}
+}
 .nb-frame .nb-table thead th{position:sticky;top:calc(var(--nb-header-h,0px) + 12px);z-index:1;background:var(--nb-color-surface);padding-block:8px}
 @container nb (max-width: 640px){
 .nb-frame>.nb-header.nb-hd{margin:8px 8px 0;top:8px;border-radius:20px}
@@ -3378,6 +3386,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-kid-figures>span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:14px;background:var(--nb-color-note)}
 .nb-kid-figures>[data-tint]{background:var(--nb-color-pill-yellow-fill)}
 .nb-kid-figures b{font-size:20px;font-weight:900;line-height:1.3}
+.nb-parent-head{justify-content:space-between}
 .nb-kid-add{align-items:center;justify-content:center;gap:4px;border-style:dashed;border-color:var(--nb-color-pill-lavender-line);background:transparent;color:var(--nb-color-purple-deep);text-align:center;min-height:120px}
 .nb-kid-plus{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--nb-color-pill-lavender-fill);font-size:26px;font-weight:800;line-height:1}
 .nb-parent-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}

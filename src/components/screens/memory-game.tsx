@@ -362,7 +362,13 @@ function MemoryBoard({
           )}
         </div>
       )}
-      <div className="nb-memory" data-cards={deck.length} role="group" aria-label={t("break.board")}>
+      <div
+        className="nb-memory"
+        data-cards={deck.length}
+        style={{ "--cards": deck.length } as React.CSSProperties}
+        role="group"
+        aria-label={t("break.board")}
+      >
         {deck.map((card, i) => {
           const done = r.found.includes(card.w.id);
           const shown = r.up.includes(card.k) || done;

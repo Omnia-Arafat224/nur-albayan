@@ -183,7 +183,7 @@
     "grade.failed": "The session wasn't saved. Try again.",
     "admin.save": "Save",
     "admin.peopleTitle": "People and roles",
-    "admin.peopleIntro": "Every new account is a teacher account. Students need no account, or sign in with their class code. Any account’s role can be changed here.",
+    "admin.peopleIntro": "New accounts start as teachers; change any role here. Students sign in with a class code.",
     "admin.role": "Role",
     "admin.active": "Account active",
     "admin.classes": "{n} classes",

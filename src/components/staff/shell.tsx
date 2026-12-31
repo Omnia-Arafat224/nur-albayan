@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { useApp, useT } from "@/components/app/app-data";
 import { Icon, ON_ACTION_LINE } from "@/components/book/icon";
-import { Header } from "@/components/app/header";
+import { Header, HelpMenu } from "@/components/app/header";
+import { LangSwitch } from "@/components/app/lang-switch";
 
 /** Menu entries name message keys, so the server can pass them without translating. */
 export type NavEntry =
@@ -134,6 +135,11 @@ export function StaffShell({
                 </Link>
               ),
             )}
+            {/* On a phone the language and the help live here: the header keeps only what a teacher presses often. */}
+            <div className="nb-sidenav-extra">
+              <LangSwitch className="nb-tr-state" />
+              <HelpMenu />
+            </div>
           </nav>
           <main className="nb-col-main">{children}</main>
         </div>

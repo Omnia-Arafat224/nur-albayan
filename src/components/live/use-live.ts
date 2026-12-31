@@ -82,7 +82,12 @@ export function useLive(room: string): LiveLink {
   const write = useCallback(
     async (next: LiveState) => {
       // Shown at once; the server's answer then puts in its clock and the counts.
-      setView((v) => (v ? { ...v, state: next } : v));
+      // A question just closed has a score only the server knows: none is shown until it comes, never the old one.
+      setView((v) => {
+        if (!v) return v;
+        const counted = next.race?.done.length === v.state.race?.done.length;
+        return { ...v, state: next, board: counted ? v.board : null };
+      });
       const r = await fetch(url, {
         method: "PUT",
         headers: { "content-type": "application/json" },

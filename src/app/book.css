@@ -3178,6 +3178,18 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 .nb-frame .nb-hd-menu .nb-dropdown-face{flex:1;justify-content:center}
 .nb-frame .nb-hd-brand{flex:none}
 }
+/* A phone: menu, logo and name on one side; notifications, cards and account on the other (the Teacher.m board). The
+   language and the help are at the foot of the menu. */
+.nb-sidenav-extra{display:none}
+@container nb (max-width:640px){
+.nb-frame .nb-hd-end>:is(.nb-lang,.nb-hd-menu-help){display:none}
+.nb-frame .nb-hd>.nb-hd-end>.nb-menu-toggle{order:-1;background:var(--nb-color-surface)}
+.nb-frame .nb-menu-bars{background:none}
+.nb-frame .nb-menu-bars i{background:var(--nb-color-purple-deep)}
+.nb-frame .nb-hd-name{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:18px}
+.nb-sidenav-extra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-start:6px;padding-block-start:8px;border-block-start:1px solid var(--nb-color-border)}
+.nb-frame .nb-sidenav-extra .nb-hd-menu-word{display:inline}
+}
 /* A tablet: the words beside the help and account pictures go first, then the title, so the row never breaks. */
 @container nb (max-width:980px){.nb-frame .nb-hd-menu-word{display:none}}
 @container nb (max-width:760px){.nb-hd-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

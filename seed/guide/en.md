@@ -272,7 +272,7 @@ On any lesson's menu, press **"Assign as homework"**:
 
 **A class student** who signs in with the class code also finds their homework on their **"My class"** page, under "My homework", with the last page you read with the class. So type their name as it is in the class. If two of your students have the same name, neither sees homework there: make the names differ, or send the link.
 
-**Who can hear a recording:** anyone who has the homework's link can hear its recordings, so send it to the parent alone, not to a group. 15 days after you made it, a recorded homework's link ends and its recordings can no longer be heard, so listen before then.
+**Who can hear a recording:** anyone who has the homework's link can hear its recordings, so send it to the parent alone, not to a group. 15 days after you made it, a recorded homework's link ends and its recordings can no longer be heard, so listen before then. The recording files are then deleted to save space; the homework, your review and its marks stay. In the last three days the Homework page shows, under the homework, the last day to hear it.
 
 ### Following homework
 The **Homework** page of your dashboard gathers every homework you made in four groups: **Waiting to be heard** (recordings waiting for your review), then **Late**, then **Waiting**, then **Done**, with when it was done. When a recording comes in, press **"Listen and review"**, then assess it or ask for it again. Each homework also shows on the student's page.

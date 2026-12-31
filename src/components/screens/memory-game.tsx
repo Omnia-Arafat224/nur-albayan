@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { announce } from "@/components/app/announce";
+import { useReact } from "@/components/app/reaction";
 import { useApp, useT } from "@/components/app/app-data";
 import { useSound } from "@/components/app/sound";
 import { Celebrate } from "@/components/book/celebrate";
@@ -218,6 +219,7 @@ function MemoryBoard({
   const t = useT();
   const { locale } = useApp();
   const sound = useSound();
+  const react = useReact();
   const duel = b.mode === "teacher";
   const [round, setRound] = useState(1);
   const seed = useRoundSeed(round);
@@ -294,7 +296,10 @@ function MemoryBoard({
     const last = pair && found === chosen.length;
     if (last && !duel) setBest((cur) => ({ ...cur, [bestKey]: Math.min(cur[bestKey] ?? Infinity, r.moves + 1) }));
     // A tap for the first card, a chime for a pair, the round's own sound for the last; a miss stays quiet.
-    if (up.length < 2 || pair) sound(up.length < 2 ? "tap" : !last ? "correct" : duel ? duelEnd(by).cue : "win");
+    if (up.length < 2) sound("tap");
+    // A pair the teacher found is not the learner's to be praised for.
+    else if (pair && r.turn === "x") react(true, { cue: !last ? undefined : duel ? duelEnd(by).cue : "win" });
+    else if (pair) sound(last ? duelEnd(by).cue : "correct");
     announce(
       up.length < 2
         ? word

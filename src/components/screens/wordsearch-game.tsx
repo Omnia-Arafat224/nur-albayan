@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { announce } from "@/components/app/announce";
+import { useReact } from "@/components/app/reaction";
 import { useT } from "@/components/app/app-data";
 import { useSound } from "@/components/app/sound";
 import { Icon } from "@/components/book/icon";
@@ -83,6 +84,7 @@ function searchable(words: GameWord[]): Hidden[] {
 function SearchBoard({ b, words }: { b: Break; words: Hidden[] }) {
   const t = useT();
   const sound = useSound();
+  const react = useReact();
   const n = Number(b.size) || 6;
   const [round, setRound] = useState(1);
   const seed = useRoundSeed(round);
@@ -151,7 +153,7 @@ function SearchBoard({ b, words }: { b: Break; words: Hidden[] }) {
       const now = [...found, hit.id];
       setFound(now);
       const last = now.length === total;
-      sound(last ? "win" : "correct");
+      react(true, { cue: last ? "win" : undefined });
       announce(
         last
           ? `${wordText(hit.id)}. ${t("ws.won")}`

@@ -42,8 +42,10 @@ export function Landing({
   const { locale, lessons } = useApp();
   const t = useT();
   const router = useRouter();
-  const newcomer = useNewcomer() && !known;
   const { me } = useMe();
+  const fresh = useNewcomer();
+  // Where an account is needed, a reader kept on this device signs in like anyone new.
+  const newcomer = entry.guests ? fresh && !known : !known && !me?.viewer && !me?.student;
   const signedIn = known || !!me?.student;
   const season = useSeason();
   const greeting = useGreeting(season);

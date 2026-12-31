@@ -10,7 +10,7 @@ file's git history.
 | The whole book | The 95 printed pages are lessons made of structured data, not pictures or HTML |
 | The teacher is the judge | No speech recognition. The child reads aloud, and an adult marks "Correct" or "Try again" |
 | Teacher first | The interface is made for a teacher reading with a student. A new account is a teacher's, unless it is made through the student's door |
-| An account is optional in the code | Lessons, games and the rest open to visitors by default. The admin can close each to guests (`guests.*` settings); a visitor is then sent to sign in and back |
+| An account is optional in the code | Lessons, games and the rest open to visitors by default. The admin can close each to guests (`guests.*` settings, `guestGate`); a visitor is then sent to sign in and back. With `guests.lessons` off the list of pages is closed too, and the entry windows offer no way in without an account; readers kept on a device stay there until their owner signs in |
 | The book's rules stand | Its order, full tashkeel, Uthmani script and teaching colours (see [design-system.md](./design-system.md)) |
 | Two languages | Arabic (RTL) and English (LTR), under `/ar` and `/en`. The language button (`LangSwitch`) is in every header; what it picks is kept in the `nb-lang` cookie, and `proxy.ts` opens every address in it |
 | Search engines | Out of search by default (the root layout). A page anyone may find asks in with `openMeta` (`src/modules/site/seo.ts`), which writes its description, canonical address, language twins and share picture; `/learn` and its eight units (`seed/learn.json`, `src/modules/site/learn.ts`) are written for people who come from a search: what the book is, each unit's rules, words and pages. `/sitemap.xml` lists those pages, without the sections closed to visitors |
@@ -123,7 +123,8 @@ Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `ro
 - **Admin:** a confirmed email listed in `ADMIN_EMAILS`, when its account is first made. An account that already exists keeps
   its role until an admin changes it.
 - **Class student:** a class code, username and PIN, held in a signed cookie (`AUTH_SECRET`). Only while classes are on.
-- **Visitor:** no account; progress stays on the device.
+- **Visitor:** no account; progress stays on the device. Only while the admin leaves `guests.*` on.
+- **An answer in a game** goes through `useReact` (`src/components/app/reaction.tsx`): the sound, and over the screen the praise and the unit's effect, as on the cards.
 - **A homework link** is itself the key: whoever holds it can open that homework, and nothing else.
 
 Classes can be switched off for the whole site (`site.classes`), and each teacher chooses whether to use them

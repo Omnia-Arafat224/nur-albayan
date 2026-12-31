@@ -13,6 +13,7 @@ import { SeasonBand } from "@/components/app/season";
 import { SkipLink } from "@/components/app/skip-link";
 import { DeviceSettings } from "@/components/app/device-settings";
 import { FaridaHost } from "@/components/app/farida";
+import { ReactionHost } from "@/components/app/reaction";
 import { OfflineSupport } from "@/components/app/offline";
 import { UsageTracker } from "@/components/app/usage";
 import { FloatAway } from "@/components/app/float-away";
@@ -111,6 +112,7 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
             <BookFontNotice />
             <OfflineSupport />
             <FaridaHost />
+            <ReactionHost />
             <FitText />
             <FloatAway />
             <Announcer />

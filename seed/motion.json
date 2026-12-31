@@ -54,6 +54,38 @@
       }
     },
     {
+      "key": "menu-in",
+      "use": "A dropdown list or menu opening: a short slide and fade, no bounce",
+      "duration": "motion.fast",
+      "easing": "easing.out",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translateY(-6px) scale(.98);opacity:0",
+        "100%": "transform:translateY(0) scale(1);opacity:1"
+      },
+      "reduced": {
+        "0%": "opacity:0",
+        "100%": "opacity:1"
+      }
+    },
+    {
+      "key": "menu-out",
+      "use": "A dropdown list or menu closing, the reverse of menu-in",
+      "duration": "motion.fast",
+      "easing": "easing.standard",
+      "iterations": "1",
+      "fill": "both",
+      "frames": {
+        "0%": "transform:translateY(0) scale(1);opacity:1",
+        "100%": "transform:translateY(-6px) scale(.98);opacity:0"
+      },
+      "reduced": {
+        "0%": "opacity:1",
+        "100%": "opacity:0"
+      }
+    },
+    {
       "key": "rise",
       "use": "Content entering a screen, a tab panel or a sheet",
       "duration": "motion.normal",

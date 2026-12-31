@@ -82,6 +82,31 @@ export function Switch({
   );
 }
 
+/**
+ * A floating list that closes smoothly: `shut` plays the closing motion (menu-out) and takes the list away when it
+ * ends, or after a short wait if no motion runs. Opening again cancels a close in progress.
+ */
+function useShut(setOpen: (open: boolean) => void) {
+  const [leaving, setLeaving] = useState(false);
+  const turn = useRef(0);
+  const done = (n: number) => {
+    if (n !== turn.current) return;
+    setLeaving(false);
+    setOpen(false);
+  };
+  const shut = () => {
+    const n = ++turn.current;
+    setLeaving(true);
+    window.setTimeout(() => done(n), 320);
+  };
+  const reopen = () => {
+    turn.current++;
+    setLeaving(false);
+    setOpen(true);
+  };
+  return { leaving, shut, reopen, end: () => done(turn.current), motion: leaving ? "nb-anim-menu-out" : "nb-anim-menu-in" };
+}
+
 /** Dropdown: a button and the book's own list, with arrow keys, Enter and Escape. */
 export function Select<T extends string>({
   label,
@@ -95,6 +120,7 @@ export function Select<T extends string>({
   onChange: (v: T) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const shut = useShut(setOpen);
   const [focus, setFocus] = useState(0);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -106,7 +132,7 @@ export function Select<T extends string>({
   // The list lives on the page's top layer (a portal), so no card or scroll box below can cover or clip it.
   const place = useFloating(
     open,
-    () => setOpen(false),
+    shut.shut,
     box,
     button,
     list,
@@ -124,14 +150,14 @@ export function Select<T extends string>({
   // otherwise be left on nothing.
   const choose = (v: T) => {
     onChange(v);
-    setOpen(false);
+    shut.shut();
     button.current?.focus();
   };
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" && open) {
       // Only the list closes, not a window it sits in.
       e.stopPropagation();
-      setOpen(false);
+      shut.shut();
       button.current?.focus();
       return;
     }
@@ -139,7 +165,7 @@ export function Select<T extends string>({
       e.preventDefault();
       if (!open) {
         setFocus(Math.max(0, options.indexOf(current)));
-        setOpen(true);
+        shut.reopen();
       } else setFocus((f) => (f + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
     }
   };
@@ -158,7 +184,8 @@ export function Select<T extends string>({
         aria-labelledby={`${id}-label ${id}-value`}
         onClick={() => {
           setFocus(Math.max(0, options.indexOf(current)));
-          setOpen(!open);
+          if (open && !shut.leaving) shut.shut();
+          else shut.reopen();
         }}
       >
         <span id={`${id}-value`}>{current?.label}</span>
@@ -167,8 +194,9 @@ export function Select<T extends string>({
       {open &&
         createPortal(
           <div
-            className="nb-menu nb-menu-float nb-scroll nb-anim-pop"
+            className={`nb-menu nb-menu-float nb-scroll ${shut.motion}`}
             role="listbox"
+            onAnimationEnd={shut.leaving ? shut.end : undefined}
             aria-labelledby={`${id}-label`}
             ref={list}
             style={place}
@@ -214,9 +242,12 @@ export function Dropdown({
   className,
   title,
   keyshortcuts,
+  compact,
 }: {
   label: string;
   trigger: React.ReactNode;
+  /** A small menu for a few short choices (a row's three-dots menu): narrower, lower rows. */
+  compact?: boolean;
   /** aria-keyshortcuts for the button, when a shortcut opens the menu. */
   keyshortcuts?: string;
   /** The whole of what the button shows, as a tooltip, when its face may be cut short. */
@@ -230,16 +261,17 @@ export function Dropdown({
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const items = groups.flatMap((g) => g.items);
+  const shut = useShut(setOpen);
 
   const place = useFloating(
     open,
-    () => setOpen(false),
+    shut.shut,
     box,
     button,
     panel,
     (r) => {
       // At least as wide as a menu needs, centred on its button, inside the screen.
-      const width = Math.min(Math.max(r.width, 280), window.innerWidth - 16);
+      const width = Math.min(Math.max(r.width, compact ? 190 : 280), window.innerWidth - 16);
       return { width, left: Math.min(Math.max(8, r.left + r.width / 2 - width / 2), window.innerWidth - width - 8) };
     },
     { room: 200, tallest: 420 },
@@ -257,14 +289,14 @@ export function Dropdown({
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" && open) {
       e.stopPropagation();
-      setOpen(false);
+      shut.shut();
       button.current?.focus();
       return;
     }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!open) return setOpen(true);
+    if (!open || shut.leaving) return shut.reopen();
     const all = [...(panel.current?.querySelectorAll<HTMLElement>("[role=menuitemradio]") ?? [])];
     const at = all.indexOf(document.activeElement as HTMLElement);
     const to =
@@ -290,7 +322,7 @@ export function Dropdown({
         aria-labelledby={`${id}-face ${id}-label`}
         title={title}
         aria-keyshortcuts={keyshortcuts}
-        onClick={() => setOpen(!open)}
+        onClick={() => (open && !shut.leaving ? shut.shut() : shut.reopen())}
       >
         <span hidden id={`${id}-label`}>
           {label}
@@ -305,8 +337,9 @@ export function Dropdown({
         createPortal(
           <div
             id={`${id}-menu`}
-            className="nb-dropdown-menu nb-menu-float nb-scroll nb-anim-pop"
+            className={`nb-dropdown-menu nb-menu-float nb-scroll ${shut.motion}${compact ? " nb-dropdown-compact" : ""}`}
             role="menu"
+            onAnimationEnd={shut.leaving ? shut.end : undefined}
             aria-label={label}
             ref={panel}
             style={place}
@@ -328,7 +361,7 @@ export function Dropdown({
                       aria-checked={!!it.current}
                       className="nb-dropdown-item"
                       onClick={() => {
-                        setOpen(false);
+                        shut.shut();
                         // Back on the button first, so a choice that moves on (a new page) can still take the focus.
                         button.current?.focus();
                         it.onSelect();

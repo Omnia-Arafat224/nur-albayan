@@ -101,6 +101,9 @@ The API in `src/app/api/v1`, by its first folder:
 | `placement`, `usage`, `issues` | The placement test, use counts, problem reports |
 | `live` | A class's live lesson: GET what changed (`?tag=`, 204 when nothing did), POST to open it or to answer, cheer or open a game cell, PUT the whole state (the teacher), DELETE to end it. Screens ask every 1.5 s, every 6 s while hidden |
 
+**Long lists** (people, texts, students, homework, classes) go in `ScrollBox` (`src/components/book/parts.tsx`): the list scrolls in its own
+box, about a screen tall, and the page stays short. Not inside a window (`Dialog`), which scrolls already.
+
 ## 4. People and access
 
 Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `role_permissions`. API routes check a permission with

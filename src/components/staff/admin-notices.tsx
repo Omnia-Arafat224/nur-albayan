@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHead } from "@/components/book/parts";
+import { PageHead, ScrollBox } from "@/components/book/parts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -374,37 +374,39 @@ export function AdminNotices({ teachers, notices }: { teachers: TeacherFacts[]; 
           <Preview draft={draft} />
           <Panel title={t("notices.sentList")} icon="share" headId="nb-notice-sent">
             {notices.length ? (
-              <ul className="nb-stack" role="list">
-                {notices.map((n) => (
-                  <li key={n.id} className="nb-notice-row">
-                    <p className="nb-m0 nb-muted">
-                      {date.format(new Date(n.sentAt))} · {t(`notices.display.${n.display}`)}
-                    </p>
-                    <p className="nb-notice-body nb-m0" dir="auto">
-                      {locale.code === "ar" ? n.bodyAr || n.bodyEn : n.bodyEn || n.bodyAr}
-                    </p>
-                    <p className="nb-m0 nb-muted">
-                      {n.to.length
-                        ? t("notices.toNamed", {
-                            names: n.to.map((id) => nameOf.get(id) ?? t("notices.goneTeacher")).join(t("a11y.sep")),
-                          })
-                        : n.conditions.length
-                          ? n.conditions.map((c) => condText(c)).join(t("a11y.sep"))
-                          : t("notices.allTeachers")}
-                    </p>
-                    <p className="nb-m0">
-                      {t("notices.stats", { n: n.sent, seen: t.num(n.seen), clicked: t.num(n.clicked) })}
-                    </p>
-                    <button
-                      type="button"
-                      className="nb-btn nb-btn-quiet nb-w-auto nb-self-start"
-                      onClick={() => setRemoving(n)}
-                    >
-                      <Icon name="trash" size={20} /> {t("notices.remove")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <ScrollBox label={t("notices.sentList")}>
+                <ul className="nb-stack" role="list">
+                  {notices.map((n) => (
+                    <li key={n.id} className="nb-notice-row">
+                      <p className="nb-m0 nb-muted">
+                        {date.format(new Date(n.sentAt))} · {t(`notices.display.${n.display}`)}
+                      </p>
+                      <p className="nb-notice-body nb-m0" dir="auto">
+                        {locale.code === "ar" ? n.bodyAr || n.bodyEn : n.bodyEn || n.bodyAr}
+                      </p>
+                      <p className="nb-m0 nb-muted">
+                        {n.to.length
+                          ? t("notices.toNamed", {
+                              names: n.to.map((id) => nameOf.get(id) ?? t("notices.goneTeacher")).join(t("a11y.sep")),
+                            })
+                          : n.conditions.length
+                            ? n.conditions.map((c) => condText(c)).join(t("a11y.sep"))
+                            : t("notices.allTeachers")}
+                      </p>
+                      <p className="nb-m0">
+                        {t("notices.stats", { n: n.sent, seen: t.num(n.seen), clicked: t.num(n.clicked) })}
+                      </p>
+                      <button
+                        type="button"
+                        className="nb-btn nb-btn-quiet nb-w-auto nb-self-start"
+                        onClick={() => setRemoving(n)}
+                      >
+                        <Icon name="trash" size={20} /> {t("notices.remove")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollBox>
             ) : (
               <p className="nb-muted nb-m0">{t("notices.noneSent")}</p>
             )}

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { Seg } from "@/components/book/controls";
-import { Tag, PageHead } from "@/components/book/parts";
+import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
 import { Note } from "@/components/book/ui";
 import type { UsageSummary } from "@/modules/teachers/service";
 import { MIN_GROUP } from "@/modules/usage/tools";
@@ -50,7 +50,7 @@ export function AdminUsage({ data, ranges }: { data: UsageSummary; ranges: numbe
         />
       </div>
       <section className="nb-card nb-anim-rise">
-        <div className="nb-scroll-x">
+        <ScrollBox label={t("usage.title")}>
           <table className="nb-table nb-table-wide nb-table-stack">
             <thead>
               <tr>
@@ -91,7 +91,7 @@ export function AdminUsage({ data, ranges }: { data: UsageSummary; ranges: numbe
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       </section>
       <Note>{t("usage.note", { n: t.num(MIN_GROUP) })}</Note>
     </div>

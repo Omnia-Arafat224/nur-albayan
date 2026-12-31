@@ -96,14 +96,18 @@ export async function listPeople(db: Db, locale: string): Promise<People> {
       lastActive: days.find((d) => d.profileId === p.id)?.last ?? null,
       joinedAt: p.createdAt.toISOString(),
     })),
-    learners: learners.map((l) => ({
-      id: l.id,
-      name: l.name,
-      classes: places.filter((c) => c.studentId === l.id).map((c) => ({ name: c.name, teacherId: c.teacherId })),
-      keptBy: l.keptBy,
-      lastActive: streaks.find((x) => x.studentId === l.id)?.last ?? null,
-      joinedAt: l.createdAt.toISOString(),
-    })),
+    // Students are those in a class. Readers kept on a teacher's own device (most often the teacher reading the
+    // book themself) are only counted: a teacher can add the real ones to a class from their dashboard.
+    learners: learners
+      .map((l) => ({
+        id: l.id,
+        name: l.name,
+        classes: places.filter((c) => c.studentId === l.id).map((c) => ({ name: c.name, teacherId: c.teacherId })),
+        keptBy: l.keptBy,
+        lastActive: streaks.find((x) => x.studentId === l.id)?.last ?? null,
+        joinedAt: l.createdAt.toISOString(),
+      }))
+      .filter((l) => l.classes.length > 0),
   };
 }
 

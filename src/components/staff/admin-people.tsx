@@ -10,10 +10,11 @@ import { Dropdown, SearchField, Seg, Select } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
 import { PageHead, ScrollBox, Tag } from "@/components/book/parts";
 import { Button, LinkCard } from "@/components/book/ui";
+import { AdminStudents } from "@/components/staff/admin-students";
 import { initialOf } from "@/lib/initial";
 import { matchesSearch } from "@/modules/i18n/search";
 import { ACTIVE_DAYS, GROUPS, type Group, inGroup, JOINED_DAYS, type Order, ORDERS, ordered } from "@/modules/people/order";
-import type { People, Person } from "@/modules/people/service";
+import type { Learner, People, Person } from "@/modules/people/service";
 
 /** Rows shown at a time; "show more" adds another page. */
 const PAGE = 50;
@@ -32,6 +33,8 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
   const [find, setFind] = useState("");
   const [role, setRole] = useState("all");
   const [group, setGroup] = useState<Group>("all");
+  /** On the Students tab: whose classes to show ("all", "none" for students in no class, or a teacher's id). */
+  const [teacher, setTeacher] = useState("all");
   const [order, setOrder] = useState<Order>("newest");
   const [limit, setLimit] = useState(PAGE);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +60,23 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
     ),
     order,
   );
+  const learnerOrder: Record<Order, (a: Learner, b: Learner) => number> = {
+    newest: (a, b) => b.joinedAt.localeCompare(a.joinedAt),
+    oldest: (a, b) => a.joinedAt.localeCompare(b.joinedAt),
+    name: () => 0,
+    active: (a, b) => (b.lastActive ?? "").localeCompare(a.lastActive ?? ""),
+    students: () => 0,
+  };
+  const learners = data.learners
+    .filter(
+      (l) =>
+        matchesSearch(l.name, find.trim()) &&
+        (teacher === "all" ||
+          (teacher === "none" ? !l.classes.length : l.classes.some((c) => c.teacherId === teacher))),
+    )
+    .sort(learnerOrder[order]);
+  const teachersWithClasses = data.people.filter((p) => data.learners.some((l) => l.classes.some((c) => c.teacherId === p.id)));
+  const onStudents = role === "students";
   const count = (key: string) => t.num(data.people.filter((p) => p.roleKey === key).length);
   const used = data.roles.filter((r) => data.people.some((p) => p.roleKey === r.key));
   return (
@@ -103,18 +123,34 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
             onChange={setOrder}
             options={ORDERS.map((o) => ({ value: o, label: t(`admin.order.${o}`) }))}
           />
-          <Select
-            label={t("admin.group")}
-            value={group}
-            onChange={(v) => {
-              setGroup(v);
-              setLimit(PAGE);
-            }}
-            options={GROUPS.map((g) => ({
-              value: g,
-              label: t(`admin.group.${g}`, { days: t.num(g === "joined" ? JOINED_DAYS : ACTIVE_DAYS) }),
-            }))}
-          />
+          {onStudents ? (
+            <Select
+              label={t("admin.studentTeacher")}
+              value={teacher}
+              onChange={(v) => {
+                setTeacher(v);
+                setLimit(PAGE);
+              }}
+              options={[
+                { value: "all", label: t("admin.allTeachers") },
+                ...teachersWithClasses.map((p) => ({ value: p.id, label: p.name })),
+                { value: "none", label: t("admin.noClass") },
+              ]}
+            />
+          ) : (
+            <Select
+              label={t("admin.group")}
+              value={group}
+              onChange={(v) => {
+                setGroup(v);
+                setLimit(PAGE);
+              }}
+              options={GROUPS.map((g) => ({
+                value: g,
+                label: t(`admin.group.${g}`, { days: t.num(g === "joined" ? JOINED_DAYS : ACTIVE_DAYS) }),
+              }))}
+            />
+          )}
       </div>
       <div className="nb-people-tabs">
           <Seg
@@ -127,10 +163,13 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
             options={[
               { value: "all", label: t("admin.allRoles") },
               ...used.map((r) => ({ value: r.key, label: t("admin.roleCount", { role: r.label, n: count(r.key) }) })),
+              { value: "students", label: t("admin.roleCount", { role: t("admin.studentsTab"), n: t.num(data.learners.length) }) },
             ]}
           />
           <p className="nb-muted nb-m0" role="status">
-            {t("admin.shown", { n: t.num(shown.length), total: t.num(data.people.length) })}
+            {onStudents
+              ? t("admin.shown", { n: t.num(learners.length), total: t.num(data.learners.length) })
+              : t("admin.shown", { n: t.num(shown.length), total: t.num(data.people.length) })}
           </p>
       </div>
       {error && (
@@ -138,7 +177,16 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
           {error}
         </p>
       )}
-      {shown.length ? (
+      {onStudents ? (
+        <AdminStudents
+          key={`${teacher} ${order}`}
+          learners={learners}
+          people={data.people}
+          limit={limit}
+          more={() => setLimit(limit + PAGE)}
+          date={date}
+        />
+      ) : shown.length ? (
         <ScrollBox key={`${role} ${group} ${order}`} label={t("admin.peopleTitle")}>
           <table className="nb-table nb-table-stack nb-admin-people">
             <thead>
@@ -227,7 +275,7 @@ export function AdminPeople({ data, me }: { data: People; me: string }) {
       ) : (
         <p className="nb-muted nb-m0">{t("admin.noOne")}</p>
       )}
-      {shown.length > limit && (
+      {!onStudents && shown.length > limit && (
         <Button className="nb-w-auto nb-self-center" onClick={() => setLimit(limit + PAGE)}>
           {t("texts.more", { n: t.num(shown.length - limit) })}
         </Button>

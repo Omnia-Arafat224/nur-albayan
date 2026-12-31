@@ -5,6 +5,7 @@ import { inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as s from "@/db/schema";
 import { supabaseConfigured } from "@/lib/supabase/server";
+import { guestsOpen } from "@/modules/auth/guest-gate";
 import { socialProviders } from "@/modules/auth/redirect";
 import { studentSignInReady } from "@/modules/auth/student-session";
 import { localSignIn } from "@/modules/auth/viewer";
@@ -27,6 +28,7 @@ export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landin
     <Landing
       {...props}
       people={people}
+      guests={await guestsOpen("lessons")}
       methods={{
         email: supabaseConfigured(),
         local,

@@ -18,6 +18,7 @@ export function SiteFooter() {
   const dua = t.has("book.dua") ? t("book.dua").trim() : "";
   return (
     <footer className="nb-foot">
+      <p className="nb-foot-free">{t("site.free")}</p>
       {dua && (
         <p className="nb-dua" dir="rtl" lang="ar">
           {dua} <span className="nb-dua-by">— {credits.duaBy}</span>

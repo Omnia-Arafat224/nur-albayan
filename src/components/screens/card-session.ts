@@ -9,6 +9,7 @@ import { useGames } from "@/components/app/games";
 import { useScoring, useSettings, useSound } from "@/components/app/sound";
 import type { Lesson } from "@/modules/content/service";
 import { PLAYABLE } from "@/modules/games/screens";
+import { cheerOf } from "@/modules/feedback";
 import { active, type CardRead, type Draft, earnedBadges, finishLesson, withDraft } from "@/modules/progress/local";
 import { skillLevelOf, unitsOf } from "@/modules/progress/skill";
 import { updateProfile, useDevice } from "@/modules/progress/store";
@@ -59,14 +60,6 @@ export function randomKind(seed: number, n: number) {
     if (r < edge) return kind;
   }
   return "normal";
-}
-
-export function cheerOf(list: { text: string; weight: number }[], seed: number) {
-  const total = list.reduce((n, m) => n + m.weight, 0);
-  let x = (seed * 9301 + 49297) % 233280;
-  x = (x / 233280) * total;
-  for (const m of list) if ((x -= m.weight) < 0) return m.text;
-  return list[0]?.text ?? "";
 }
 
 /** A learner's choice on this device first, then their class's, then the platform setting, then the fallback. */

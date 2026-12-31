@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { VisitorPage } from "@/components/screens/visitor-page";
 import { getDb } from "@/db/client";
+import { guestsOpen } from "@/modules/auth/guest-gate";
 import { getViewer } from "@/modules/auth/viewer";
 import { pageText } from "@/modules/i18n/title";
 import { NO_READER } from "@/modules/progress/local";
@@ -21,8 +22,9 @@ export async function generateMetadata(props: PageProps<"/[locale]">) {
  */
 export default async function Page(props: PageProps<"/[locale]">) {
   const { locale } = await props.params;
-  const stay = (await props.searchParams).home !== undefined;
   const known = !!(await getViewer(await getDb()));
+  // With the lessons closed to visitors, a reader kept on this device signs in from here too.
+  const stay = (await props.searchParams).home !== undefined || (!known && !(await guestsOpen("lessons")));
   if (known && !stay) redirect(`/${locale}/cards`);
   const cards = JSON.stringify(`/${locale}/cards`);
   const boot = `try{var d=JSON.parse(localStorage.getItem(${JSON.stringify(DEVICE_KEY)})||"{}");if((d.profiles||[]).length&&d.activeId!==${JSON.stringify(NO_READER)})location.replace(${cards})}catch(e){}`;

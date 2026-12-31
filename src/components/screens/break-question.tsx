@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { announce } from "@/components/app/announce";
+import { useReact } from "@/components/app/reaction";
 import { useT } from "@/components/app/app-data";
 import { useDir, useGradeKeys, GradePair } from "@/components/app/keys";
 import { ariaKeys } from "@/modules/keyboard/keys";
-import { useSetting, useSound } from "@/components/app/sound";
+import { useSetting } from "@/components/app/sound";
 import { Icon } from "@/components/book/icon";
 import { Pill, spoken } from "@/components/book/word";
 import type { Player } from "@/modules/games/boards";
@@ -87,7 +88,7 @@ export function useQuestion({
  */
 export function Question({ q, board }: { q: ReturnType<typeof useQuestion>; board: () => HTMLElement | null }) {
   const t = useT();
-  const play = useSound();
+  const react = useReact();
   const right = useRef<HTMLButtonElement>(null);
   const w = q.word;
   const said = w ? spoken(w.segments) : "";
@@ -98,7 +99,7 @@ export function Question({ q, board }: { q: ReturnType<typeof useQuestion>; boar
   }, [said, t]);
   const dir = useDir();
   const done = (ok: boolean) => {
-    play(ok ? "correct" : "again");
+    react(ok);
     announce(t(ok ? "break.q.rightSaid" : "break.q.wrongSaid"));
     q.answer(ok);
     // Back to the board: its cell, column or pit that takes Tab.

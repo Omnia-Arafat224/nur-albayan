@@ -97,7 +97,7 @@ The page shows with its grids, tables, Quranic sentences and colours. **"Write o
 ### Card by card: the challenge and marking
 The page's words come one card at a time, and the child reads each:
 - **"Correct"** or **"Try again"** after each reading, or with keyboard shortcuts.
-- **What shows after each answer:** "Correct" always has the same chime and a word of praise, with a small effect that changes with the unit; "Try again" always has a small cloud. Three right in a row get a ring of stars. On the picture cards (pages 3 to 5) the drawing smiles or worries for a moment before the next card. To hide all this, turn on **Less motion, fewer effects** in the settings.
+- **What shows after each answer:** "Correct" always has the same chime and a word of praise, with a small effect that changes with the unit; "Try again" always has a small cloud. Three right in a row get a ring of stars. On the picture cards (pages 3 to 5) the drawing smiles or worries for a moment before the next card. To hide all this, turn on **Less motion, fewer effects** in the settings. In the games the same praise shows large in the middle of the screen.
 - **The arrows beside the card:** the previous or next example, without a mark.
 - **Listen:** on a card that has a recording, a button plays the model reading (or press **Q**); press again to stop. Cards with no recording have no button. It plays only when pressed and changes no mark or point. You always have it; your students have it only if you turn on **"Card sound for students"** in your settings.
 - **Review the challenge's mistakes:** go over the missed words until every one is right.

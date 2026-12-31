@@ -60,6 +60,7 @@ src/app/[locale]/hw/        a homework's page, opened from its link
 src/app/[locale]/live/      the live lesson: /live picks the class, /live/{class} is the lesson for the teacher and students
 src/app/api/v1/             the API, one folder per address
 src/components/app/         site-wide parts: header, teaching tools, timer, tours, sync, offline, keys
+src/components/try-game/    the front page's open book with four game samples for someone new; its words and colours are in seed/try-game.json
 src/components/book/        the book's look: words, pills, icons, dialogs, controls
 src/components/screens/     one file per learner screen or game
 src/components/staff/       teacher and admin screens

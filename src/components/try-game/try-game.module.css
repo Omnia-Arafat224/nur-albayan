@@ -1,0 +1,105 @@
+/* The front page's open book and the words beside it. The colours of the book itself are in seed/try-game.json. */
+.try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 56px;
+  padding-block: 28px;
+  scroll-margin-block-start: 12px;
+}
+.words {
+  flex: 1 1 300px;
+  max-width: 380px;
+}
+.words h2 {
+  margin: 0;
+  color: var(--nb-color-purple-deep);
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: 900;
+  line-height: 1.35;
+}
+.lead {
+  margin: 6px 0 20px;
+  font-size: 19px;
+  line-height: 1.7;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tabs button {
+  min-height: 46px;
+  padding: 4px 18px;
+  border: 2px solid var(--nb-color-purple-deep);
+  border-radius: 999px;
+  background: var(--nb-color-surface);
+  color: var(--nb-color-purple-deep);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tabs button:hover {
+  background: var(--nb-color-pill-lavender-fill);
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--nb-color-purple-deep);
+  color: var(--nb-color-surface);
+}
+.how {
+  min-height: 3.4em;
+  margin: 14px 0 8px;
+  line-height: 1.7;
+}
+.join {
+  position: relative;
+  z-index: 1;
+}
+.join p {
+  margin: 14px 0 0;
+  color: var(--nb-color-ink-muted);
+  line-height: 1.7;
+}
+.try > :last-child {
+  flex: 2 1 520px;
+  min-width: 0;
+  padding-inline: 14px;
+}
+/* On a phone the game comes before the way in. */
+@media (max-width: 820px) {
+  .try {
+    flex-flow: column nowrap;
+    gap: 0;
+    padding-block: 12px;
+    text-align: center;
+  }
+  .words {
+    display: contents;
+  }
+  .lead {
+    margin: 2px 0 14px;
+    font-size: 17px;
+  }
+  .tabs {
+    justify-content: center;
+    gap: 8px;
+  }
+  .tabs button {
+    min-height: 44px;
+    padding: 2px 14px;
+    font-size: 16px;
+  }
+  .how {
+    min-height: 0;
+    margin: 10px 0 0;
+  }
+  .try > :last-child {
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .join {
+    order: 1;
+    margin-block-start: 12px;
+  }
+}

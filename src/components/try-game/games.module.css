@@ -1,0 +1,400 @@
+.game {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--try-paper);
+}
+.sea {
+  background: var(--try-sky);
+}
+.water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.wanted {
+  padding: 4px 18px;
+  border-radius: 99px;
+  background: var(--try-white);
+  color: var(--try-ink-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wanted b {
+  margin-inline-start: 4px;
+  color: var(--try-cover);
+  font-size: 1.5em;
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border: 2px solid var(--try-score-line);
+  border-radius: 99px;
+  background: var(--try-score);
+  font-size: 1.06rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fish {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 124px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  visibility: hidden;
+  will-change: transform;
+}
+[data-ready] > .fish {
+  visibility: visible;
+}
+.fish svg {
+  position: absolute;
+  inset: 0;
+  fill: var(--c);
+  overflow: visible;
+}
+/* Plain shapes, no filters: these move on every frame. */
+.fish:hover svg {
+  fill: color-mix(in srgb, var(--c) 86%, var(--try-white));
+}
+.shadow {
+  fill: color-mix(in srgb, var(--try-sea-shade) 22%, transparent);
+}
+.dark {
+  fill: color-mix(in srgb, var(--c) 88%, var(--try-ink));
+}
+.shine {
+  fill: var(--try-white);
+  opacity: 0.5;
+}
+.fishWord {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 2px;
+  color: var(--try-ink);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+/* The wheel and the chest: the thing on one page, the word on the other. */
+.two {
+  display: flex;
+  align-items: stretch;
+}
+.half {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  perspective: 900px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 12px;
+  perspective: none;
+}
+.word {
+  display: grid;
+  place-items: center;
+  width: min(240px, 92%);
+  min-height: 132px;
+  border: 2px solid var(--try-paper-line);
+  border-radius: 24px;
+  background: var(--try-white);
+  box-shadow: 0 14px 22px -12px color-mix(in srgb, var(--try-cover) 35%, transparent);
+  color: var(--try-cover);
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.yes,
+.no {
+  min-height: 48px;
+  border-radius: 16px;
+  font-weight: 700;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.yes {
+  padding: 4px 24px;
+  border: 0;
+  background: var(--try-yes);
+  color: var(--try-white);
+  box-shadow: 0 5px 0 var(--try-yes-dark);
+}
+.yes:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--try-yes-dark);
+}
+.yes:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--try-yes-dark);
+}
+.no {
+  padding: 4px 14px;
+  border: 2px solid var(--try-no);
+  background: var(--try-white);
+  color: var(--try-no);
+}
+.message {
+  min-height: 28px;
+  color: var(--try-cover);
+  font-weight: 700;
+  text-align: center;
+}
+.wheel {
+  position: relative;
+  width: min(300px, 84%);
+  transform: rotateX(16deg) rotateY(-10deg);
+}
+.disc {
+  width: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 5px 0 var(--try-cover-dark),
+    0 10px 0 var(--try-cover-dark),
+    0 34px 34px -8px color-mix(in srgb, var(--try-cover) 45%, transparent);
+}
+.slice {
+  fill: var(--try-ink);
+  font-family: var(--nb-font-ui), sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+}
+.needle {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  margin-left: -20px;
+  transform-origin: 50% 20%;
+  filter: drop-shadow(0 4px 3px color-mix(in srgb, var(--try-ink) 25%, transparent));
+}
+.chest {
+  position: relative;
+  width: 210px;
+  height: 100px;
+  margin-top: 70px;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(26deg);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.chest[data-open="true"] {
+  transform: rotateX(-28deg) rotateY(14deg) scale(1.05);
+}
+.chest i {
+  position: absolute;
+  display: block;
+}
+.face {
+  background:
+    linear-gradient(90deg, var(--try-brass) 0 14px, transparent 14px calc(100% - 14px), var(--try-brass) calc(100% - 14px)),
+    linear-gradient(var(--try-brass) 0 10px, transparent 10px calc(100% - 10px), var(--try-brass) calc(100% - 10px)),
+    repeating-linear-gradient(var(--try-wood) 0 24px, var(--try-wood-dark) 24px 27px);
+}
+.front,
+.back {
+  inset: 0;
+  transform: translateZ(58px);
+}
+.back {
+  transform: translateZ(-58px);
+  filter: brightness(0.6);
+}
+.side {
+  top: 0;
+  bottom: 0;
+  left: 47px;
+  width: 116px;
+  filter: brightness(0.78);
+}
+.sideA {
+  transform: rotateY(-90deg) translateZ(105px);
+}
+.sideB {
+  transform: rotateY(90deg) translateZ(105px);
+}
+.bottom {
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 116px;
+  background: var(--try-wood-deep);
+  transform: rotateX(90deg) translateZ(-50px);
+}
+.lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0 -58px;
+  transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.chest[data-open="true"] .lid {
+  transform: rotateX(108deg);
+}
+.slat {
+  left: 0;
+  right: 0;
+  top: -15.5px;
+  height: 31px;
+  background: linear-gradient(
+    90deg,
+    var(--try-brass) 0 14px,
+    var(--try-wood-light) 14px calc(50% - 12px),
+    var(--try-brass) calc(50% - 12px) calc(50% + 12px),
+    var(--try-wood-light) calc(50% + 12px) calc(100% - 14px),
+    var(--try-brass) calc(100% - 14px)
+  );
+}
+.cap {
+  left: 47px;
+  top: -58px;
+  width: 116px;
+  height: 58px;
+  border-radius: 58px 58px 0 0;
+  background: var(--try-wood-dark);
+  box-shadow: inset 0 0 0 9px var(--try-gold);
+}
+.lock {
+  left: 87px;
+  top: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 42%, var(--try-wood-deep) 0 5px, transparent 6px), var(--try-sun);
+  transform: translateZ(61px);
+}
+.coins {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.coins i {
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  opacity: 0;
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--try-white) 45%, transparent);
+}
+
+/* What stands on the page beside the printed one. */
+.writing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+}
+.sheet {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 20px 20px 0;
+  border: 2px dashed var(--try-gold);
+  border-radius: 18px;
+}
+.trace {
+  color: var(--try-paper-faint);
+  font-size: 104px;
+  font-weight: 700;
+}
+.sheet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pens {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px 10px 46px;
+}
+.ink {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 8px solid var(--try-paper);
+  border-radius: 50%;
+  background: var(--c);
+}
+.ink[aria-pressed="true"] {
+  border-width: 4px;
+  box-shadow: 0 0 0 3px var(--c);
+}
+.clear {
+  min-height: 44px;
+  padding: 2px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--try-clear);
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .two {
+    flex-direction: column;
+  }
+  .wheel {
+    width: 196px;
+  }
+  .column {
+    gap: 9px;
+    padding: 0 8px 10px;
+  }
+  .word {
+    min-height: 78px;
+    font-size: 44px;
+  }
+  .chest {
+    zoom: 0.72;
+  }
+  .wanted {
+    padding: 2px 12px;
+    font-size: 0.94rem;
+  }
+  .score {
+    gap: 3px;
+    padding: 3px 9px;
+    font-size: 0.9rem;
+  }
+}

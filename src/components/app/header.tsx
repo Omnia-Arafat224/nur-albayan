@@ -67,9 +67,14 @@ function AboutHead() {
   return (
     <VisitHead
       start={
-        <Link href={t.href("/guide")} className="nb-visit-link">
-          {t("entry.guide")}
-        </Link>
+        <>
+          <Link href={t.href("#try")} className="nb-visit-link">
+            {t("try.link")}
+          </Link>
+          <Link href={t.href("/guide")} className="nb-visit-link nb-visit-guide">
+            {t("entry.guide")}
+          </Link>
+        </>
       }
     >
       <Link href={t.href("/sign-in")} className="nb-btn nb-btn-primary nb-visit-in">

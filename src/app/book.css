@@ -3994,3 +3994,26 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-more .nb-dropdown-btn:hover,.nb-more .nb-dropdown-btn[aria-expanded="true"]{background:var(--nb-color-page);border-color:var(--nb-color-border)}
 .nb-more-dots{gap:3px}
 .nb-more-dots i{width:4px;height:4px}
+/* Phone cards, compact: any stacked table keeps the card's own spacing; the people card puts its three dots beside the name and its facts on one line. */
+@container nb (max-width: 640px){
+.nb-table.nb-table-stack td,.nb-table.nb-table-stack tbody th{padding:0;border-top:0}
+.nb-admin-people.nb-table-stack tr{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 12px;padding:12px 14px;border-width:1px;border-radius:18px}
+.nb-admin-people.nb-table-stack tbody th{grid-column:1 / 4;grid-row:1}
+.nb-admin-people.nb-table-stack .nb-admin-people-do{grid-column:4;grid-row:1;align-self:center;width:auto}
+.nb-admin-people.nb-table-stack td:not(.nb-admin-people-do){grid-row:2;min-width:0}
+.nb-admin-people.nb-table-stack td[data-label]::before{font-size:11px;margin-bottom:2px}
+.nb-admin-people.nb-table-stack .nb-avatar{width:34px;height:34px;border-radius:999px}
+}
+/* Menus: hidden for the one frame before they have a place; a small menu grows out of its button's corner. */
+.nb-menu-wait{opacity:0}
+.nb-dropdown-compact{transform-origin:top right}
+.nb-dropdown-compact:dir(rtl){transform-origin:top left}
+.nb-dropdown-compact[style*="bottom"]{transform-origin:bottom right}
+.nb-dropdown-compact[style*="bottom"]:dir(rtl){transform-origin:bottom left}
+/* The role tabs on a phone: one line that slides sideways, never two rows. */
+@container nb (max-width: 640px){
+.nb-people-tabs{flex-direction:column;align-items:stretch;gap:8px}
+.nb-people-tabs .nb-seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.nb-people-tabs .nb-seg::-webkit-scrollbar{display:none}
+.nb-people-tabs .nb-seg>*{flex:0 0 auto;white-space:nowrap}
+}

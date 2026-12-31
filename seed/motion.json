@@ -56,12 +56,12 @@
     {
       "key": "menu-in",
       "use": "A dropdown list or menu opening: a short slide and fade, no bounce",
-      "duration": "motion.fast",
+      "duration": "motion.normal",
       "easing": "easing.out",
       "iterations": "1",
       "fill": "both",
       "frames": {
-        "0%": "transform:translateY(-6px) scale(.98);opacity:0",
+        "0%": "transform:translateY(-4px) scale(.96);opacity:0",
         "100%": "transform:translateY(0) scale(1);opacity:1"
       },
       "reduced": {
@@ -78,7 +78,7 @@
       "fill": "both",
       "frames": {
         "0%": "transform:translateY(0) scale(1);opacity:1",
-        "100%": "transform:translateY(-6px) scale(.98);opacity:0"
+        "100%": "transform:translateY(-4px) scale(.96);opacity:0"
       },
       "reduced": {
         "0%": "opacity:1",

@@ -272,6 +272,12 @@ export function Dropdown({
     (r) => {
       // At least as wide as a menu needs, centred on its button, inside the screen.
       const width = Math.min(Math.max(r.width, compact ? 190 : 280), window.innerWidth - 16);
+      // A small menu hangs from its button's far edge (the end of the reading line), not centred away from it.
+      if (compact) {
+        const rtl = getComputedStyle(box.current ?? document.body).direction === "rtl";
+        const left = rtl ? r.left : r.right - width;
+        return { width, left: Math.min(Math.max(8, left), window.innerWidth - width - 8) };
+      }
       return { width, left: Math.min(Math.max(8, r.left + r.width / 2 - width / 2), window.innerWidth - width - 8) };
     },
     { room: 200, tallest: 420 },
@@ -337,7 +343,7 @@ export function Dropdown({
         createPortal(
           <div
             id={`${id}-menu`}
-            className={`nb-dropdown-menu nb-menu-float nb-scroll ${shut.motion}${compact ? " nb-dropdown-compact" : ""}`}
+            className={`nb-dropdown-menu nb-menu-float nb-scroll ${placed ? shut.motion : "nb-menu-wait"}${compact ? " nb-dropdown-compact" : ""}`}
             role="menu"
             onAnimationEnd={shut.leaving ? shut.end : undefined}
             aria-label={label}

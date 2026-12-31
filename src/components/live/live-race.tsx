@@ -374,7 +374,7 @@ function Board({ ctx, r }: { ctx: StageCtx; r: Race }) {
               <h3>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small local SVG */}
                 <img src={TEAM_PICTURE[team]} alt="" /> {t(`live.race.team${team}`)}
-                <b>{t("live.race.pts", { n: t.num(b.teams[team].points) })}</b>
+                <b>{t("live.race.pts", { n: b.teams[team].points })}</b>
               </h3>
               <span className="nb-live-meter" aria-hidden="true">
                 <i style={{ inlineSize: `${(b.teams[team].points / most) * 100}%` }} />
@@ -391,7 +391,7 @@ function Board({ ctx, r }: { ctx: StageCtx; r: Race }) {
               return (
                 p && (
                   <li key={x.id}>
-                    <Face p={p} /> <b>{p.name}</b> <span>{t("live.race.pts", { n: t.num(x.points) })}</span>
+                    <Face p={p} /> <b>{p.name}</b> <span>{t("live.race.pts", { n: x.points })}</span>
                   </li>
                 )
               );

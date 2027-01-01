@@ -3968,7 +3968,8 @@ img[data-happy]{animation:nb-clay-hop .7s cubic-bezier(.3,1.4,.5,1)}
 .nb-admin-people td,.nb-admin-people thead th{white-space:nowrap}
 .nb-admin-people-tools .nb-switch .nb-label{font-size:14px}
 /* The dashboard's floating top bar keeps a band of page colour above it, so scrolled content never shows through the gap. */
-.nb-frame>.nb-header.nb-hd::before{content:"";position:absolute;inset-inline:-14px;bottom:100%;height:16px;background:var(--nb-color-page);pointer-events:none}
+.nb-frame>.nb-header.nb-hd::before{content:"";position:absolute;inset-inline:-13px;bottom:100%;height:16px;background:var(--nb-color-page);pointer-events:none}
+@container nb (max-width: 640px){.nb-frame>.nb-header.nb-hd::before{inset-inline:-9px}}
 /* People table: columns sized by their content so rows line up and nothing spills; the account switch has its own column. */
 @container nb (min-width: 641px){
 .nb-admin-people th,.nb-admin-people td{text-align:start;vertical-align:middle}

@@ -59,6 +59,7 @@
   border: 0;
   background: none;
   visibility: hidden;
+  pointer-events: none;
   will-change: transform;
 }
 [data-ready] > .fish {
@@ -71,7 +72,7 @@
   overflow: visible;
 }
 /* Plain shapes, no filters: these move on every frame. */
-.fish:hover svg {
+.fish[data-over] svg {
   fill: color-mix(in srgb, var(--c) 86%, var(--try-white));
 }
 .shadow {

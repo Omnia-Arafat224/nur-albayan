@@ -23,6 +23,13 @@ export function Fishing({ score, onAnswer }: GameProps) {
     target: 0,
     event: "start",
   });
+  // The fish is the one under the finger as it goes down: by the time it lifts, the fish has swum on.
+  const pressed = useRef(-1);
+  const fishAt = (e: React.PointerEvent) => engine.current?.at(e.nativeEvent.offsetX, e.nativeEvent.offsetY) ?? -1;
+  const look = (e: React.PointerEvent<HTMLElement>, fish: number) => {
+    if (engine.current) engine.current.over = fish;
+    e.currentTarget.style.cursor = fish < 0 ? "" : "pointer";
+  };
   const tell = useEffectEvent((c: Catch) => {
     setCatch(c);
     onAnswer(c.event === "caught" ? 10 : 0);
@@ -45,7 +52,16 @@ export function Fishing({ score, onAnswer }: GameProps) {
   }, []);
   return (
     <div ref={box} className={`${styles.game} ${styles.sea}`}>
-      <canvas ref={canvas} className={styles.water} aria-hidden="true" />
+      {/* Every press goes to the sea, which knows its fish; the buttons are for the keyboard and screen readers. */}
+      <canvas
+        ref={canvas}
+        className={styles.water}
+        aria-hidden="true"
+        onPointerDown={(e) => (pressed.current = fishAt(e))}
+        onPointerMove={(e) => e.pointerType === "mouse" && look(e, fishAt(e))}
+        onPointerLeave={(e) => look(e, -1)}
+        onClick={() => pressed.current >= 0 && engine.current?.cast(pressed.current)}
+      />
       <div className={styles.top}>
         <p className={styles.wanted} aria-live="polite" dir="auto">
           {t(event === "start" ? "try.catch" : event === "caught" ? "try.caught" : "try.missed")}{" "}

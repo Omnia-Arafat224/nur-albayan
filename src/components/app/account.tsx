@@ -138,7 +138,6 @@ function EmailSignIn({ next, as }: { next?: string; as: As }) {
     );
   return (
     <form className="nb-stack nb-email-form" onSubmit={send}>
-      <p className="nb-muted nb-m0">{t("account.emailIntro")}</p>
       <label className="nb-field">
         <span className="nb-label">{t("account.email")}</span>
         <input

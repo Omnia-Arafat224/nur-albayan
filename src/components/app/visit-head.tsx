@@ -26,7 +26,7 @@ export function VisitHead({
       <div className="nb-visit-bar">
         <Brand />
         {start}
-        <LangSwitch className="nb-visit-link" />
+        <LangSwitch />
         {children}
       </div>
     </header>

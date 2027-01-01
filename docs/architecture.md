@@ -54,7 +54,7 @@ There is no client state library, animation library or i18n library: these are s
 
 ```
 src/app/[locale]/(learn)/   cards, lesson, games, words, review, badges, placement, profile, settings, guide …
-src/app/[locale]/(visitor)/ the front page, and /sign-in: the same page with its window open (`?as=student|teacher|save`)
+src/app/[locale]/(visitor)/ the front page, and /sign-in: the same page with its window open (`?as=student|teacher|save`). Signed in, the front page has the site header and that person's own places
 src/app/[locale]/(staff)/   teacher/ (students, classes, homework, login cards, notifications, settings) and admin/
 src/app/[locale]/hw/        a homework's page, opened from its link
 src/app/[locale]/live/      the live lesson: /live picks the class, /live/{class} is the lesson for the teacher and students

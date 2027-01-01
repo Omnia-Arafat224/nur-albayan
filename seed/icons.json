@@ -1654,6 +1654,82 @@
       ]
     },
     {
+      "key": "sign-out-right",
+      "label": {
+        "ar": "خروج إلى اليمين",
+        "en": "Sign out, to the right"
+      },
+      "defaults": {
+        "fill": "color.pill.sky.fill",
+        "line": "color.pill.sky.line",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M13 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H13z",
+          "paint": "fill",
+          "stroke": "line"
+        },
+        {
+          "d": "M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5",
+          "paint": "none",
+          "stroke": "accent",
+          "width": 2.2
+        }
+      ]
+    },
+    {
+      "key": "sign-out-left",
+      "label": {
+        "ar": "خروج إلى اليسار",
+        "en": "Sign out, to the left"
+      },
+      "defaults": {
+        "fill": "color.pill.sky.fill",
+        "line": "color.pill.sky.line",
+        "accent": "color.red"
+      },
+      "parts": [
+        {
+          "d": "M11 4h7.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H11z",
+          "paint": "fill",
+          "stroke": "line"
+        },
+        {
+          "d": "M14 12H3.5M7 8.5 3.5 12 7 15.5",
+          "paint": "none",
+          "stroke": "accent",
+          "width": 2.2
+        }
+      ]
+    },
+    {
+      "key": "language",
+      "label": {
+        "ar": "اللغة",
+        "en": "Language"
+      },
+      "defaults": {
+        "fill": "color.surface",
+        "line": "color.purple.deep",
+        "accent": "color.purple.deep"
+      },
+      "parts": [
+        {
+          "d": "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z",
+          "paint": "fill",
+          "stroke": "line",
+          "width": 1.9
+        },
+        {
+          "d": "M12 3c-5.2 5-5.2 13 0 18M12 3c5.2 5 5.2 13 0 18M3.4 9h17.2M3.4 15h17.2",
+          "paint": "none",
+          "stroke": "accent",
+          "width": 1.6
+        }
+      ]
+    },
+    {
       "key": "arrow-left",
       "label": {
         "ar": "سهم إلى اليسار",

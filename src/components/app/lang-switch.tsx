@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CHOSEN_COOKIE } from "@/modules/i18n/chosen";
 
 import { useApp, useT } from "./app-data";
+import { Icon } from "@/components/book/icon";
 import Link from "./link";
 
 /** Keeps the language picked: every address opened after this one shows in it (see proxy.ts). */
@@ -12,7 +13,7 @@ export const keepLanguage = (code: string) => {
   document.cookie = `${CHOSEN_COOKIE}=${code}; path=/; max-age=31536000; samesite=lax`;
 };
 
-/** The language button of every header: the same page in the other language, its question mark part kept. */
+/** The language button of every header, light, with a globe so it is not read as a tab: the same page in the other language, its question mark part kept. */
 export function LangSwitch({ className = "nb-hd-lang nb-tr-press" }: { className?: string }) {
   const { locale, locales } = useApp();
   const t = useT();
@@ -35,6 +36,7 @@ export function LangSwitch({ className = "nb-hd-lang nb-tr-press" }: { className
           router.push(`/${l.code}${rest}${window.location.search}`);
         }}
       >
+        <Icon name="language" size={20} />
         <span lang={l.code} aria-hidden="true">
           {l.name}
         </span>

@@ -199,9 +199,8 @@
 @media (max-width: 640px) {
   .sheet {
     grid-template-columns: minmax(0, 1fr);
-    clip-path: none;
-    overflow: hidden;
-    border-radius: 8px 3px 3px 8px;
+    /* A clip, not "overflow": it also keeps the page one flat sheet, so a press in the tilted book lands where it is seen. */
+    clip-path: inset(0 round 8px 3px 3px 8px);
   }
   .sheet::after {
     background:

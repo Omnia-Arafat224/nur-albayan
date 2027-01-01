@@ -13,7 +13,7 @@ import type { Login } from "@/modules/classroom/logins";
 
 import { ClassPicker } from "./class-picker";
 
-type Room = { id: string; name: string; joinCode: string };
+type Room = { id: string; name: string; joinCode: string; own?: boolean };
 type Student = {
   id: string;
   name: string;
@@ -33,13 +33,16 @@ export function LoginCards({
   classes,
   current,
   students,
+  pick,
 }: {
-  classes: { id: string; name: string; students: number }[];
+  classes: { id: string; name: string; students: number; own?: boolean }[];
+  /** The student whose card was asked for, picked already. */
+  pick?: string;
   current: Room | null;
   students: Student[];
 }) {
   const t = useT();
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(students.filter((s) => s.id === pick).map((s) => s.id));
   const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -181,11 +184,11 @@ function Cards({
       {cards.map((c) => (
         <li key={c.id}>
           <p className="nb-m0">
-            <b className="nb-logins-brand">{t("brand.name")}</b> <bdi>{room.name}</bdi>
+            <b className="nb-logins-brand">{t("brand.name")}</b> {!room.own && <bdi>{room.name}</bdi>}
           </p>
           <strong>{c.name}</strong>
           <dl>
-            <dt>{t("classes.code")}</dt>
+            <dt>{t(room.own ? "logins.code" : "classes.code")}</dt>
             <dd dir="ltr">{room.joinCode}</dd>
             <dt>{t("logins.username")}</dt>
             <dd dir="ltr">{c.username ?? t("logins.onPrint")}</dd>

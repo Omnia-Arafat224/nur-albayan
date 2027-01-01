@@ -1,15 +1,20 @@
 import { body, guard, privateJson, problem } from "@/lib/api";
 import { keepReader, keptReaders } from "@/modules/progress/claim";
+import { releasedStudents } from "@/modules/classroom/service";
 import { localProfile } from "@/modules/progress/local";
 
 /**
  * The readers a teacher's or an admin's account keeps from its devices: a device signing in brings in the ones it
- * lacks. A class student or a learner's own account keeps its one reader at /me/progress instead.
+ * lacks, and drops the students deleted since (`released`). A class student or a learner's own account keeps its one reader at /me/progress instead.
  */
 export async function GET() {
   const g = await guard("reports.view");
   if (g.error) return g.error;
-  return privateJson({ readers: await keptReaders(g.db, g.viewer.profileId) });
+  const [readers, released] = await Promise.all([
+    keptReaders(g.db, g.viewer.profileId),
+    releasedStudents(g.db, g.viewer.profileId),
+  ]);
+  return privateJson({ readers, released });
 }
 
 /** Keeps one reader of this device in the account, or saves its new progress there (safe to repeat). */

@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomInt } from "node:crypto";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
@@ -39,14 +39,24 @@ async function ensureUsername(db: Db, studentId: string, current: string | null)
 
 /**
  * The login cards of the picked students of a class. With `fresh`, each gets a new PIN, which is the only time it can
- * be read: the old one stops working. Without it nobody's PIN changes and the card leaves a line to write it on.
+ * be read: the old one stops working. Without it a PIN already set stays as it is and the card leaves a line to write it
+ * on; a student who never had one gets their first, or the card would open nothing.
  */
 export async function issueLogins(db: Db, classroomId: string, studentIds: string[], fresh: boolean): Promise<Login[]> {
   const students = (await classroomStudents(db, classroomId)).filter((x) => studentIds.includes(x.id));
+  if (!students.length) return [];
+  const noPin = new Set(
+    (
+      await db
+        .select({ id: s.students.id })
+        .from(s.students)
+        .where(and(inArray(s.students.id, students.map((x) => x.id)), isNull(s.students.pinHash)))
+    ).map((x) => x.id),
+  );
   const out: Login[] = [];
   for (const st of students) {
     const username = await ensureUsername(db, st.id, st.username);
-    const pin = fresh ? newPin() : null;
+    const pin = fresh || noPin.has(st.id) ? newPin() : null;
     if (pin)
       await db
         .update(s.students)

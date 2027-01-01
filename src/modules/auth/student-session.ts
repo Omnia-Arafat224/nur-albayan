@@ -2,11 +2,11 @@ import "server-only";
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, lt, sql } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
-import { checkPin } from "@/modules/classroom/service";
+import { CODE_CHARS, checkPin } from "@/modules/classroom/service";
 
 /**
  * Sign-in for students a teacher added with a username and PIN. They have no email, so no Supabase
@@ -26,6 +26,17 @@ function secret() {
 export const studentSignInReady = () => secret() !== null;
 
 const sign = (body: string, key: string) => createHmac("sha256", key).update(body).digest("base64url");
+
+/**
+ * The code on the login cards of a teacher who works without classes, where a class's join code would stand. Made from
+ * the teacher's id and the secret, so it is always the same one and is kept nowhere.
+ */
+export function ownGroupCode(teacherId: string) {
+  const key = secret();
+  if (!key) return null;
+  const bytes = createHmac("sha256", key).update(`group:${teacherId}`).digest();
+  return Array.from(bytes.subarray(0, 6), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+}
 
 export function studentToken(studentId: string, now = Date.now()) {
   const key = secret();
@@ -72,11 +83,13 @@ const missKey = (joinCode: string, username: string) =>
 
 export type PinResult = { ok: true; studentId: string } | { ok: false; reason: "wrong" | "locked" };
 
-/** Checks a class code, username and PIN. The same answer for an unknown class, user or PIN. */
+/** Checks a class code (or the teacher's own, for a student in no class), username and PIN. The same answer for an unknown class, user or PIN. */
 export async function checkStudentPin(
   db: Db,
   input: { joinCode: string; username: string; pin: string },
   now = Date.now(),
+  /** Whether class codes open anything (not while the site's classes are off). */
+  classes = true,
 ): Promise<PinResult> {
   const key = missKey(input.joinCode, input.username);
   const at = new Date(now);
@@ -85,7 +98,7 @@ export async function checkStudentPin(
     .from(s.pinMisses)
     .where(and(eq(s.pinMisses.key, key), gt(s.pinMisses.lockedUntil, at)));
   if (m && m.misses >= MAX_MISSES) return { ok: false, reason: "locked" };
-  const [row] = await db
+  const [inClass] = classes ? await db
     .select({ id: s.students.id, pinHash: s.students.pinHash })
     .from(s.students)
     .innerJoin(s.classroomMembers, eq(s.classroomMembers.studentId, s.students.id))
@@ -95,7 +108,14 @@ export async function checkStudentPin(
         sql`upper(${s.classrooms.joinCode}) = ${input.joinCode.toUpperCase()}`,
         sql`lower(${s.students.username}) = ${input.username.toLowerCase()}`,
       ),
-    );
+    ) : [];
+  const [own] = inClass
+    ? []
+    : await db
+        .select({ id: s.students.id, pinHash: s.students.pinHash, teacherId: s.students.keptByProfileId })
+        .from(s.students)
+        .where(and(isNotNull(s.students.keptByProfileId), sql`lower(${s.students.username}) = ${input.username.toLowerCase()}`));
+  const row = inClass ?? (own?.teacherId && ownGroupCode(own.teacherId) === input.joinCode.toUpperCase() ? own : undefined);
   if (row?.pinHash && checkPin(input.pin, row.pinHash)) {
     await db.delete(s.pinMisses).where(eq(s.pinMisses.key, key));
     return { ok: true, studentId: row.id };

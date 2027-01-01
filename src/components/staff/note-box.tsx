@@ -65,17 +65,23 @@ export function NoteBox({
     };
   }, [classroomId, studentId, bookPage, note]);
   const changed = rating !== (saved?.rating ?? null) || body !== (saved?.body ?? "");
-  const save = async () => {
+  const [asking, setAsking] = useState(false);
+  const save = async (empty = false) => {
     track("notes");
     setState("saving");
     const r = await fetch(notesUrl(classroomId, studentId), {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ bookPage, rating, body }),
+      body: JSON.stringify(empty ? { bookPage, rating: null, body: "" } : { bookPage, rating, body }),
     }).catch(() => null);
     if (!r?.ok) return setState("failed");
     const n = ((await r.json()) as { note: Note | null }).note;
     setSaved(n);
+    if (empty) {
+      setRating(null);
+      setBody("");
+      setAsking(false);
+    }
     setState("saved");
     onSaved?.(n);
   };
@@ -127,9 +133,28 @@ export function NoteBox({
                   })
                 : ""}
         </span>
-        <button type="button" className="nb-btn nb-btn-ok" disabled={!changed || state === "saving"} onClick={save}>
-          {t("notes.save")}
-        </button>
+        <span className="nb-row nb-wrap">
+          {/* Deleting a saved note: the first press asks, the second deletes. */}
+          {saved && (
+            <button
+              type="button"
+              className={`nb-btn ${asking ? "nb-btn-again" : "nb-btn-quiet nb-btn-risk"} nb-w-auto`}
+              disabled={state === "saving"}
+              onBlur={() => setAsking(false)}
+              onClick={() => (asking ? void save(true) : setAsking(true))}
+            >
+              {t(asking ? "notes.deleteSure" : "notes.delete")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="nb-btn nb-btn-ok"
+            disabled={!changed || state === "saving"}
+            onClick={() => void save()}
+          >
+            {t("notes.save")}
+          </button>
+        </span>
       </div>
     </div>
   );

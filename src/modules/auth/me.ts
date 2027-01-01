@@ -48,7 +48,7 @@ export async function meFor(db: Db, viewer: Viewer | null, site: Awaited<ReturnT
       email: supabaseConfigured(),
       local: localSignIn(),
       social: supabaseConfigured() ? socialProviders() : [],
-      student: studentSignInReady() && classes,
+      student: studentSignInReady(),
     },
   };
 }

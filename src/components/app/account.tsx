@@ -422,7 +422,8 @@ export function SignInForm({
 }: {
   methods: Methods;
   mode: SignInMode;
-  onMode: (mode: SignInMode) => void;
+  /** Offers the other of the two beside this one; without it only `mode` is shown. */
+  onMode?: (mode: SignInMode) => void;
   as: As;
   next?: string;
   onSignedIn: () => void;
@@ -433,16 +434,18 @@ export function SignInForm({
   const link = mode === "signIn" && way === "link";
   return (
     <div className="nb-stack nb-sign-in-form">
-      <Seg
-        wide
-        label={t("entry.kind")}
-        value={mode}
-        onChange={onMode}
-        options={[
-          { value: "signIn", label: t("account.signInAction") },
-          { value: "signUp", label: t("entry.newAccount") },
-        ]}
-      />
+      {onMode && (
+        <Seg
+          wide
+          label={t("entry.kind")}
+          value={mode}
+          onChange={onMode}
+          options={[
+            { value: "signUp", label: t("entry.newAccount") },
+            { value: "signIn", label: t("account.signInAction") },
+          ]}
+        />
+      )}
       {methods.social.length > 0 && (
         <>
           <SocialSignIn

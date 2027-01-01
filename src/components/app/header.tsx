@@ -58,10 +58,15 @@ const LEARNER = [
 export function Header(props: NonNullable<Parameters<typeof BookHeader>[0]>) {
   const about = ABOUT.test(usePathname());
   const newcomer = useNewcomer();
-  return about && newcomer && !props.viewer ? <AboutHead /> : <BookHeader {...props} />;
+  const { me, ready } = useMe();
+  // Where the lessons need an account, whoever has none gets it on every other page they can reach (a wrong address).
+  const { catalog } = useApp();
+  const shut = catalog.settings["guests.lessons"] === false;
+  const out = shut && ready && !me?.viewer && !me?.student && !lastStaff();
+  return ((about && newcomer) || out) && !props.viewer ? <AboutHead /> : <BookHeader {...props} />;
 }
 
-/** For a newcomer on a page about the site: the front page's own header, with no tabs of a reader they do not have. */
+/** For a visitor on a page about the site or a wrong address: the front page's own header, with no tabs of a reader they do not have. */
 function AboutHead() {
   const t = useT();
   return (
@@ -348,7 +353,7 @@ function AccountMenu({
 }
 
 /** The front page, also for someone the site knows: without the mark it would send them on to the book's pages. */
-const HOME = "/?home=1";
+export const HOME = "/?home=1";
 
 /** The book's name and logo, leading to the front page from everywhere. */
 export function Brand({

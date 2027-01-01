@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[locale
       report={report}
       homework={all.filter((h) => sameLearner(h.studentName, report.student.name))}
       differ={settings.filter((s) => s.own && JSON.stringify(s.value) !== JSON.stringify(s.fromClass)).length}
-      pinSignIn={pinSignIn}
+      pinSignIn={pinSignIn || room.own}
     />
   );
 }

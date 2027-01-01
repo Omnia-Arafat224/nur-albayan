@@ -9,7 +9,6 @@ import { guestsOpen } from "@/modules/auth/guest-gate";
 import { socialProviders } from "@/modules/auth/redirect";
 import { studentSignInReady } from "@/modules/auth/student-session";
 import { localSignIn } from "@/modules/auth/viewer";
-import { classesAllowed } from "@/modules/classroom/service";
 import { anyOf, GREETERS, VERSES } from "@/modules/site/verses";
 
 import { Landing } from "./landing";
@@ -33,7 +32,7 @@ export async function VisitorPage(props: Pick<React.ComponentProps<typeof Landin
         email: supabaseConfigured(),
         local,
         social: supabaseConfigured() ? socialProviders() : [],
-        student: studentSignInReady() && (await classesAllowed(db)),
+        student: studentSignInReady(),
       }}
       verse={anyOf(VERSES)}
       greeter={GREETERS[anyOf(GREETERS)]}

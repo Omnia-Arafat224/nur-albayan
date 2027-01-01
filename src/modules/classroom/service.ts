@@ -3,10 +3,11 @@ import "server-only";
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-import { and, asc, count, eq, gte, inArray, isNotNull, isNull, max, notExists, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, max, notExists, or, sql } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
+import { sameLearner } from "@/modules/homework/service";
 import { CLASSES_KEY, SITE_CLASSES_KEY } from "@/modules/settings/shared";
 
 export type StudentRow = {
@@ -342,6 +343,79 @@ export async function removeStudent(db: Db, classroomId: string, studentId: stri
     .where(and(eq(s.classroomMembers.classroomId, classroomId), eq(s.classroomMembers.studentId, studentId)));
 }
 
+/**
+ * A teacher deletes a student: out of their account and of every class of theirs. The record itself stays in the
+ * database, in nobody's list, so a device that still holds the student cannot make them again (see keepReader).
+ * False when the student is not theirs.
+ */
+export async function releaseStudent(db: Db, teacherId: string, studentId: string) {
+  return db.transaction(async (tx) => {
+    const rooms = tx.select({ id: s.classrooms.id }).from(s.classrooms).where(eq(s.classrooms.ownerTeacherId, teacherId));
+    const left = await tx
+      .delete(s.classroomMembers)
+      .where(and(eq(s.classroomMembers.studentId, studentId), inArray(s.classroomMembers.classroomId, rooms)))
+      .returning({ id: s.classroomMembers.studentId });
+    const [kept] = await tx
+      .select({ id: s.students.id })
+      .from(s.students)
+      .where(and(eq(s.students.id, studentId), eq(s.students.keptByProfileId, teacherId)));
+    if (!left.length && !kept) return false;
+    // Remembered as this teacher's, so their other devices learn that the student is gone (releasedStudents).
+    await tx
+      .update(s.students)
+      .set({ createdByTeacherId: teacherId, ...(kept ? { keptByProfileId: null } : {}) })
+      .where(eq(s.students.id, studentId));
+    return true;
+  });
+}
+
+/**
+ * A teacher (or a parent) renames a student of theirs: one in their account or in a class of theirs. A homework is
+ * known by the name written on it, so the teacher's homework for this student takes the new name too, unless another
+ * student of theirs has the old one. False when the student is not theirs.
+ */
+export async function renameStudent(db: Db, profileId: string, studentId: string, name: string) {
+  return db.transaction(async (tx) => {
+    const inRooms = tx
+      .select({ id: s.classroomMembers.studentId })
+      .from(s.classroomMembers)
+      .innerJoin(s.classrooms, eq(s.classrooms.id, s.classroomMembers.classroomId))
+      .where(eq(s.classrooms.ownerTeacherId, profileId));
+    const mine = await tx
+      .select({ id: s.students.id, name: s.students.displayName })
+      .from(s.students)
+      .where(or(eq(s.students.keptByProfileId, profileId), inArray(s.students.id, inRooms)));
+    const st = mine.find((x) => x.id === studentId);
+    if (!st) return false;
+    await tx.update(s.students).set({ displayName: name }).where(eq(s.students.id, studentId));
+    if (!mine.some((x) => x.id !== studentId && sameLearner(x.name, st.name))) {
+      const set = await tx
+        .select({ id: s.homework.id, name: s.homework.studentName })
+        .from(s.homework)
+        .where(eq(s.homework.teacherProfileId, profileId));
+      const theirs = set.filter((h) => sameLearner(h.name, st.name)).map((h) => h.id);
+      if (theirs.length) await tx.update(s.homework).set({ studentName: name }).where(inArray(s.homework.id, theirs));
+    }
+    return true;
+  });
+}
+
+/** The students this teacher had who are now in no account and no class: their devices drop them. */
+export async function releasedStudents(db: Db, teacherId: string) {
+  const rows = await db
+    .select({ id: s.students.id })
+    .from(s.students)
+    .where(
+      and(
+        eq(s.students.createdByTeacherId, teacherId),
+        isNull(s.students.keptByProfileId),
+        isNull(s.students.profileId),
+        notExists(db.select({ x: s.classroomMembers.studentId }).from(s.classroomMembers).where(eq(s.classroomMembers.studentId, s.students.id))),
+      ),
+    );
+  return rows.map((r) => r.id);
+}
+
 /** Whether the student is in the class, or (for a teacher's own group) a reader kept in that teacher's account. */
 export async function isMember(db: Db, classroomId: string, studentId: string) {
   const [m] = await db
@@ -357,7 +431,7 @@ export async function isMember(db: Db, classroomId: string, studentId: string) {
 }
 
 // Join codes skip letters and digits that read alike (0/O, 1/I/L), since children type them.
-const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = (n = 6) => Array.from(randomBytes(n), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
 
 /** A teacher opens a class; it gets a fresh join code that students type to sign in. */

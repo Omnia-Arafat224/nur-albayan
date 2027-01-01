@@ -21,8 +21,8 @@ import { readDevice } from "@/modules/progress/store";
 import { VERSE_FONT, VERSES } from "@/modules/site/verses";
 
 /**
- * The front page (the Landing board): a verse, what the site is, and one way in. "Start here" and "Sign in" both open
- * the window that asks who is here; everything after that happens in windows over this page (see `Entry`).
+ * The front page (the Landing board): a verse, what the site is, and the way in. "Start here" opens the window
+ * that asks who is here, for a new account, and "Sign in" the one for whoever has an account; everything after that happens in windows over this page (see `Entry`).
  */
 export function Landing({
   open = null,
@@ -91,7 +91,7 @@ export function Landing({
             </>
           }
         >
-          <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
+          <Button kind="primary" className="nb-visit-in" onClick={(e) => start("login", e)}>
             {t("signIn.title")}
           </Button>
         </VisitHead>

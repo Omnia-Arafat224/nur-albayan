@@ -4,7 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import Link from "@/components/app/link";
-import { type As, type Methods, type SignInMode, SignInForm, SocialSignIn } from "@/components/app/account";
+import {
+  type As,
+  type Methods,
+  type SignInMode,
+  SignInForm,
+  SocialSignIn,
+} from "@/components/app/account";
 import { useApp, useT } from "@/components/app/app-data";
 import { PersonAvatars } from "@/components/app/avatar-picker";
 import { Avatar } from "@/components/app/header";
@@ -12,7 +18,7 @@ import { staffArea } from "@/components/app/staff-area";
 import { addProfile } from "@/components/app/profiles";
 import { bringToDevice } from "@/components/app/sync";
 import { Clay, type ClayName } from "@/components/book/clay";
-import { PinInput } from "@/components/book/controls";
+import { PinInput, Seg } from "@/components/book/controls";
 import { Dialog } from "@/components/book/dialog";
 import { Shower } from "@/components/book/effect";
 import { Icon } from "@/components/book/icon";
@@ -25,7 +31,19 @@ import { readDevice } from "@/modules/progress/store";
 const ARROW = { fill: "color.purple.deep", line: "color.purple.deep" };
 
 /** The windows of the way in, one at a time: who is here, then that door's own. */
-export type EntryStep = "who" | "how" | "join" | "name" | "save" | "email" | "teacher" | "parent" | "level";
+export type EntryStep =
+  | "login"
+  | "who"
+  | "how"
+  | "join"
+  | "name"
+  | "save"
+  | "email"
+  | "teacher"
+  | "parent"
+  | "level"
+  | "loginTeacher"
+  | "loginParent";
 
 /** A sample account to sign in as, offered on the local database only. */
 export type SamplePerson = { id: string; name: string; roleKey: string };
@@ -42,8 +60,9 @@ export type EntryProps = {
 };
 
 /**
- * The way into the site, all in small windows over the front page (the Landing board): "Who are you?" has three
- * doors. A student joins their class (code, username, PIN) or reads on their own (a name and an avatar, then where to
+ * The way into the site, all in small windows over the front page (the Landing board). Signing in (`login`) is one
+ * window for everyone with an account, a student's apart from a teacher's and a parent's; a new account starts at "Who
+ * are you?" with its three doors. A student joins their class (code, username, PIN) or reads on their own (a name and an avatar, then where to
  * keep the progress); a teacher and a parent sign in or make an account. Looking around without any of it is
  * offered while the administrator leaves the lessons open to visitors.
  */
@@ -61,17 +80,55 @@ export function Entry({
   const router = useRouter();
   // Whose reader is being added in the name window: the visitor's own, or a parent's child.
   const [forChild, setForChild] = useState(false);
+  // Whether the class card was asked for from the sign-in window, to step back to it.
+  const [fromLogin, setFromLogin] = useState(true);
   const close = () => go(null);
   const enter = (path: string) => {
     router.push(next ?? t.href(path));
     router.refresh();
   };
   const said = notice && (
-    <p className={`nb-band nb-m0${notice === "needed" ? "" : " nb-band-danger"}`} role="status">
-      {t(notice === "needed" ? "signIn.needed" : notice === "denied" ? "signIn.denied" : "account.failed")}
+    <p
+      className={`nb-band nb-m0${notice === "needed" ? "" : " nb-band-danger"}`}
+      role="status"
+    >
+      {t(
+        notice === "needed"
+          ? "signIn.needed"
+          : notice === "denied"
+            ? "signIn.denied"
+            : "account.failed",
+      )}
     </p>
   );
   const canSave = methods.social.length > 0 || methods.email;
+
+  if (step === "login" || step === "loginTeacher" || step === "loginParent")
+    return (
+      <LoginStep
+        key={step}
+        first={
+          step === "loginTeacher"
+            ? "teacher"
+            : step === "loginParent"
+              ? "parent"
+              : "student"
+        }
+        methods={methods}
+        people={people}
+        next={next}
+        notice={said}
+        onClose={close}
+        onCard={() => {
+          setFromLogin(true);
+          go("join");
+        }}
+        onNew={() => go("who")}
+        onSignedIn={(door, roleKey) =>
+          enter(door === "student" ? "/cards" : staffArea(roleKey ?? door).path)
+        }
+      />
+    );
 
   if (step === "who")
     return (
@@ -79,10 +136,32 @@ export function Entry({
         <p className="nb-muted nb-m0">{t("entry.whoText")}</p>
         {said}
         <div className="nb-doors">
-          <Door pic="who-student" tone="lavender" name="student" onClick={() => go("how")} />
-          <Door pic="who-teacher" tone="mint" name="teacher" onClick={() => go("teacher")} />
-          <Door pic="who-parents" tone="pink" name="parent" onClick={() => go("parent")} />
+          <Door
+            pic="who-student"
+            tone="lavender"
+            name="student"
+            onClick={() => go("how")}
+          />
+          <Door
+            pic="who-teacher"
+            tone="mint"
+            name="teacher"
+            onClick={() => go("teacher")}
+          />
+          <Door
+            pic="who-parents"
+            tone="pink"
+            name="parent"
+            onClick={() => go("parent")}
+          />
         </div>
+        <button
+          type="button"
+          className="nb-entry-link"
+          onClick={() => go("login")}
+        >
+          {t("entry.haveAccount")}
+        </button>
         {guests && (
           <Link href={t.href("/cards")} className="nb-entry-link">
             {t("entry.skip")} <Icon name="forward" size={18} colours={ARROW} />
@@ -93,9 +172,22 @@ export function Entry({
 
   if (step === "how")
     return (
-      <Dialog key="how" title={t("entry.how")} art={<Clay name="who-student" width={88} />} back={() => go("who")} onClose={close}>
+      <Dialog
+        key="how"
+        title={t("entry.how")}
+        art={<Clay name="who-student" width={88} />}
+        back={() => go("who")}
+        onClose={close}
+      >
         {methods.student && (
-          <button type="button" className="nb-way nb-tr-press" onClick={() => go("join")}>
+          <button
+            type="button"
+            className="nb-way nb-tr-press"
+            onClick={() => {
+              setFromLogin(false);
+              go("join");
+            }}
+          >
             <Clay name="house" width={56} />
             <span className="nb-way-text">
               <b>{t("entry.inClass")}</b>
@@ -140,7 +232,14 @@ export function Entry({
       </Dialog>
     );
 
-  if (step === "join") return <Join back={() => go("how")} onClose={close} enter={() => enter("/cards")} />;
+  if (step === "join")
+    return (
+      <Join
+        back={() => go(fromLogin ? "login" : "how")}
+        onClose={close}
+        enter={() => enter("/cards")}
+      />
+    );
 
   if (step === "name")
     return (
@@ -151,7 +250,13 @@ export function Entry({
         onDone={(name, avatar) => {
           const device = readDevice();
           const colours = catalog.avatarColors;
-          addProfile(device, catalog, name, avatar, colours[device.profiles.length % Math.max(1, colours.length)]);
+          addProfile(
+            device,
+            catalog,
+            name,
+            avatar,
+            colours[device.profiles.length % Math.max(1, colours.length)],
+          );
           if (canSave) go("save");
           else enter("/cards");
         }}
@@ -163,7 +268,11 @@ export function Entry({
     const as: As = forChild ? "parent" : "student";
     const mine = active(readDevice());
     return (
-      <Dialog key="save" title={t(forChild ? "entry.saveChildren" : "entry.save")} onClose={close}>
+      <Dialog
+        key="save"
+        title={t(forChild ? "entry.saveChildren" : "entry.save")}
+        onClose={close}
+      >
         {said}
         {canSave && (
           <div className="nb-way nb-way-box nb-way-best">
@@ -171,7 +280,11 @@ export function Entry({
             <span className="nb-way-text">
               <span className="nb-way-tag">{t("entry.suggested")}</span>
               <b>{t("entry.inAccount")}</b>
-              <span>{t(forChild ? "entry.inAccountChildren" : "entry.inAccountText")}</span>
+              <span>
+                {t(
+                  forChild ? "entry.inAccountChildren" : "entry.inAccountText",
+                )}
+              </span>
             </span>
             <div className="nb-way-do nb-way-do-one">
               {methods.social.length > 0 && (
@@ -183,7 +296,10 @@ export function Entry({
                 />
               )}
               {methods.email && (
-                <Button kind="soft" onClick={() => go(forChild ? "parent" : "email")}>
+                <Button
+                  kind="soft"
+                  onClick={() => go(forChild ? "parent" : "email")}
+                >
                   {t("entry.byEmail")}
                 </Button>
               )}
@@ -191,14 +307,18 @@ export function Entry({
           </div>
         )}
         {guests && (
-        <button type="button" className="nb-way nb-tr-press" onClick={() => (mine ? enter("/cards") : go("name"))}>
-          <Clay name="house" width={56} />
-          <span className="nb-way-text">
-            <b>{t("entry.device")}</b>
-            <span>{t("entry.deviceText")}</span>
-          </span>
-          <Icon name="forward" size={22} colours={ARROW} />
-        </button>
+          <button
+            type="button"
+            className="nb-way nb-tr-press"
+            onClick={() => (mine ? enter("/cards") : go("name"))}
+          >
+            <Clay name="house" width={56} />
+            <span className="nb-way-text">
+              <b>{t("entry.device")}</b>
+              <span>{t("entry.deviceText")}</span>
+            </span>
+            <Icon name="forward" size={22} colours={ARROW} />
+          </button>
         )}
       </Dialog>
     );
@@ -211,12 +331,16 @@ export function Entry({
       key={step}
       door={step}
       methods={methods}
-      people={people.filter((p) => (step === "teacher" ? p.roleKey !== "parent" : step === p.roleKey))}
+      people={people.filter((p) =>
+        step === "teacher" ? p.roleKey !== "parent" : step === p.roleKey,
+      )}
       next={next}
       notice={said}
       back={() => go(step === "email" ? (guests ? "save" : "how") : "who")}
       onClose={close}
-      onSignedIn={(roleKey) => enter(step === "email" ? "/cards" : staffArea(roleKey ?? step).path)}
+      onSignedIn={(roleKey) =>
+        enter(step === "email" ? "/cards" : staffArea(roleKey ?? step).path)
+      }
       onTry={
         step === "parent" && guests
           ? () => {
@@ -247,7 +371,10 @@ function Door({
       type="button"
       className="nb-door nb-tr-press"
       style={
-        { "--fill": tokenVar(`color.pill.${tone}.fill`), "--line": tokenVar(`color.pill.${tone}.line`) } as React.CSSProperties
+        {
+          "--fill": tokenVar(`color.pill.${tone}.fill`),
+          "--line": tokenVar(`color.pill.${tone}.line`),
+        } as React.CSSProperties
       }
       onClick={onClick}
     >
@@ -263,12 +390,26 @@ const PIN_MAX = 6;
 const JOIN = ["code", "username", "pin"] as const;
 
 /** A class student: the class code from their card, their username, then the PIN on big keys (or the keyboard). */
-function Join({ back, onClose, enter }: { back: () => void; onClose: () => void; enter: () => void }) {
+function Join({
+  back,
+  onClose,
+  enter,
+}: {
+  back: () => void;
+  onClose: () => void;
+  enter: () => void;
+}) {
   const t = useT();
   const [at, setAt] = useState(0);
   const [form, setForm] = useState({ joinCode: "", username: "", pin: "" });
-  const [state, setState] = useState<{ busy?: boolean; error?: "wrong" | "locked" | "failed" }>({});
-  const [joined, setJoined] = useState<{ name?: string; className?: string } | null>(null);
+  const [state, setState] = useState<{
+    busy?: boolean;
+    error?: "wrong" | "locked" | "failed";
+  }>({});
+  const [joined, setJoined] = useState<{
+    name?: string;
+    className?: string;
+  } | null>(null);
   const send = async () => {
     setState({ busy: true });
     const r = await fetch("/api/v1/auth/student", {
@@ -278,9 +419,15 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
     }).catch(() => null);
     if (!r?.ok) {
       setForm((f) => ({ ...f, pin: "" }));
-      return setState({ error: r?.status === 429 ? "locked" : r?.status === 401 ? "wrong" : "failed" });
+      return setState({
+        error:
+          r?.status === 429 ? "locked" : r?.status === 401 ? "wrong" : "failed",
+      });
     }
-    const who = (await r.json().catch(() => ({}))) as { name?: string; className?: string };
+    const who = (await r.json().catch(() => ({}))) as {
+      name?: string;
+      className?: string;
+    };
     // Their own record from the class becomes the reader on this device, so their pages and stars are here at once.
     await bringToDevice(readDevice()).catch(() => false);
     setJoined(who);
@@ -303,23 +450,38 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
         onClose={enter}
         actions={
           <Button kind="yellow" icon="play" onClick={enter}>
-            {t("entry.openClass")}
+            {t(joined.className ? "entry.openClass" : "entry.openBook")}
           </Button>
         }
       >
         <p className="nb-m0" role="status">
-          {t("entry.joined", { name: joined.className ?? "" })}
+          {joined.className
+            ? t("entry.joined", { name: joined.className })
+            : t("entry.joinedOwn")}
         </p>
         <p className="nb-muted nb-small nb-m0">{t("entry.staysIn")}</p>
       </Dialog>
     );
-  const typed = (n: number) => setForm((f) => (f.pin.length < PIN_MAX ? { ...f, pin: `${f.pin}${n}` } : f));
+  const typed = (n: number) =>
+    setForm((f) =>
+      f.pin.length < PIN_MAX ? { ...f, pin: `${f.pin}${n}` } : f,
+    );
   return (
-    <Dialog title={t("entry.join")} back={at > 0 ? () => setAt(at - 1) : back} onClose={onClose}>
+    <Dialog
+      title={t("entry.join")}
+      back={at > 0 ? () => setAt(at - 1) : back}
+      onClose={onClose}
+    >
       <ol className="nb-plain nb-join-steps" aria-label={t("entry.steps")}>
         {JOIN.map((k, i) => (
-          <li key={k} aria-current={i === at ? "step" : undefined} data-done={i < at ? "" : undefined}>
-            <span aria-hidden="true">{i < at ? <Icon name="check" size={16} /> : t.num(i + 1)}</span>
+          <li
+            key={k}
+            aria-current={i === at ? "step" : undefined}
+            data-done={i < at ? "" : undefined}
+          >
+            <span aria-hidden="true">
+              {i < at ? <Icon name="check" size={16} /> : t.num(i + 1)}
+            </span>
             {t(`student.${k}`)}
           </li>
         ))}
@@ -384,12 +546,25 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
             </label>
             {state.error && (
               <p className="nb-error nb-m0" role="alert">
-                {t(state.error === "failed" ? "entry.noAnswer" : `student.${state.error}`)}
+                {t(
+                  state.error === "failed"
+                    ? "entry.noAnswer"
+                    : `student.${state.error}`,
+                )}
               </p>
             )}
-            <div className="nb-keypad" role="group" aria-label={t("entry.keypad")}>
+            <div
+              className="nb-keypad"
+              role="group"
+              aria-label={t("entry.keypad")}
+            >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                <button key={n} type="button" className="nb-key nb-tr-press" onClick={() => typed(n)}>
+                <button
+                  key={n}
+                  type="button"
+                  className="nb-key nb-tr-press"
+                  onClick={() => typed(n)}
+                >
                   {t.num(n)}
                 </button>
               ))}
@@ -397,11 +572,17 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
                 type="button"
                 className="nb-key nb-tr-press"
                 aria-label={t("entry.erase")}
-                onClick={() => setForm((f) => ({ ...f, pin: f.pin.slice(0, -1) }))}
+                onClick={() =>
+                  setForm((f) => ({ ...f, pin: f.pin.slice(0, -1) }))
+                }
               >
                 <Icon name="eraser" size={26} />
               </button>
-              <button type="button" className="nb-key nb-tr-press" onClick={() => typed(0)}>
+              <button
+                type="button"
+                className="nb-key nb-tr-press"
+                onClick={() => typed(0)}
+              >
                 {t.num(0)}
               </button>
               <button
@@ -410,10 +591,16 @@ function Join({ back, onClose, enter }: { back: () => void; onClose: () => void;
                 aria-label={t("account.signInAction")}
                 disabled={state.busy || form.pin.length < PIN_MIN}
               >
-                <Icon name="check" size={28} colours={{ fill: "color.surface", line: "color.surface" }} />
+                <Icon
+                  name="check"
+                  size={28}
+                  colours={{ fill: "color.surface", line: "color.surface" }}
+                />
               </button>
             </div>
-            <span className="nb-muted nb-small">{t(state.busy ? "account.busy" : "entry.forgotPin")}</span>
+            <span className="nb-muted nb-small">
+              {t(state.busy ? "account.busy" : "entry.forgotPin")}
+            </span>
           </>
         )}
         {at < 2 && (
@@ -442,9 +629,13 @@ function NameStep({
   const t = useT();
   const [name, setName] = useState("");
   const [face, setFace] = useState<string | null>(null);
-  const faces = catalog.avatars.filter((a) => a.kind === "asset" && a.value).map((a) => a.value as string);
+  const faces = catalog.avatars
+    .filter((a) => a.kind === "asset" && a.value)
+    .map((a) => a.value as string);
   const letter = initialOf(name);
-  const avatar: LocalProfile["avatar"] = face ? { kind: "asset", value: face } : { kind: "letter", value: letter };
+  const avatar: LocalProfile["avatar"] = face
+    ? { kind: "asset", value: face }
+    : { kind: "letter", value: letter };
   const done = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim()) onDone(name.trim(), avatar);
@@ -456,7 +647,15 @@ function NameStep({
         <span className="nb-entry-face" aria-hidden="true">
           <Avatar
             big
-            profile={face || letter ? { avatar, colorTokenKey: catalog.avatarColors[0] ?? "color.purple.deep" } : null}
+            profile={
+              face || letter
+                ? {
+                    avatar,
+                    colorTokenKey:
+                      catalog.avatarColors[0] ?? "color.purple.deep",
+                  }
+                : null
+            }
           />
         </span>
       }
@@ -465,7 +664,9 @@ function NameStep({
     >
       <form className="nb-stack nb-join" onSubmit={done}>
         <label className="nb-field">
-          <span className="nb-label">{t(forChild ? "entry.childName" : "entry.yourName")}</span>
+          <span className="nb-label">
+            {t(forChild ? "entry.childName" : "entry.yourName")}
+          </span>
           <input
             className="nb-input"
             dir="auto"
@@ -481,7 +682,12 @@ function NameStep({
         {faces.length > 0 && (
           <div className="nb-field">
             <span className="nb-label">{t("entry.pickFace")}</span>
-            <PersonAvatars keys={faces} value={face} label={t("entry.pickFace")} onPick={(k) => setFace(k === face ? null : k)} />
+            <PersonAvatars
+              keys={faces}
+              value={face}
+              label={t("entry.pickFace")}
+              onPick={(k) => setFace(k === face ? null : k)}
+            />
           </div>
         )}
         <button type="submit" className="nb-btn nb-btn-primary">
@@ -516,7 +722,139 @@ function SignInStep({
   onTry?: () => void;
 }) {
   const t = useT();
-  const [mode, setMode] = useState<SignInMode>("signIn");
+  // These doors are for a new account; whoever has one can still sign in from here.
+  const [mode, setMode] = useState<SignInMode>("signUp");
+  return (
+    <Dialog
+      title={t(`entry.${door}.${mode}`)}
+      art={
+        <Clay
+          name={
+            door === "teacher"
+              ? "who-teacher"
+              : door === "parent"
+                ? "who-parents"
+                : "who-student"
+          }
+          width={104}
+        />
+      }
+      back={back}
+      onClose={onClose}
+    >
+      {notice}
+      <SignInForm
+        methods={methods}
+        mode={mode}
+        onMode={setMode}
+        as={door === "email" ? "student" : door}
+        next={
+          next ?? t.href(door === "email" ? "/cards" : staffArea(door).path)
+        }
+        onSignedIn={() => onSignedIn()}
+      />
+      {!methods.email && !methods.local && (
+        <p className="nb-muted nb-m0">{t("signIn.soon")}</p>
+      )}
+      <LocalPeople methods={methods} people={people} onSignedIn={onSignedIn} />
+      {onTry && (
+        <button type="button" className="nb-entry-link" onClick={onTry}>
+          {t("entry.tryChild")}
+        </button>
+      )}
+    </Dialog>
+  );
+}
+
+type LoginDoor = "student" | "teacher" | "parent";
+const LOGIN_DOORS: LoginDoor[] = ["student", "teacher", "parent"];
+
+/** Signing in with an account already made: a student with their card or their account, a teacher or a parent with theirs. */
+function LoginStep({
+  first,
+  methods,
+  people,
+  next,
+  notice,
+  onClose,
+  onCard,
+  onNew,
+  onSignedIn,
+}: {
+  first: LoginDoor;
+  methods: Methods;
+  people: SamplePerson[];
+  next?: string;
+  notice: React.ReactNode;
+  onClose: () => void;
+  onCard: () => void;
+  onNew: () => void;
+  onSignedIn: (door: LoginDoor, roleKey?: string) => void;
+}) {
+  const t = useT();
+  const [door, setDoor] = useState<LoginDoor>(first);
+  const student = door === "student";
+  return (
+    <Dialog title={t("entry.login")} onClose={onClose}>
+      {notice}
+      <Seg
+        wide
+        label={t("entry.kind")}
+        value={door}
+        onChange={setDoor}
+        options={LOGIN_DOORS.map((d) => ({
+          value: d,
+          label: t(`entry.door.${d}`),
+        }))}
+      />
+      {student && methods.student && (
+        <button type="button" className="nb-way nb-tr-press" onClick={onCard}>
+          <Clay name="who-student" width={56} />
+          <span className="nb-way-text">
+            <b>{t("entry.withCard")}</b>
+            <span>{t("entry.withCardText")}</span>
+          </span>
+          <Icon name="forward" size={22} colours={ARROW} />
+        </button>
+      )}
+      <SignInForm
+        key={door}
+        methods={methods}
+        mode="signIn"
+        as={door}
+        next={next ?? t.href(student ? "/cards" : staffArea(door).path)}
+        onSignedIn={() => onSignedIn(door)}
+      />
+      {!student && (
+        <LocalPeople
+          methods={methods}
+          people={people.filter(
+            (p) => (door === "parent") === (p.roleKey === "parent"),
+          )}
+          onSignedIn={(roleKey) => onSignedIn(door, roleKey)}
+        />
+      )}
+      <p className="nb-m0 nb-center">
+        {t("entry.noneYet")}{" "}
+        <button type="button" className="nb-entry-link" onClick={onNew}>
+          {t("entry.newAccount")}
+        </button>
+      </p>
+    </Dialog>
+  );
+}
+
+/** The sample accounts of the local database, to sign in as without a password. */
+function LocalPeople({
+  methods,
+  people,
+  onSignedIn,
+}: {
+  methods: Methods;
+  people: SamplePerson[];
+  onSignedIn: (roleKey: string) => void;
+}) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const as = async (p: SamplePerson) => {
     setBusy(true);
@@ -528,52 +866,29 @@ function SignInStep({
     setBusy(false);
     if (r.ok) onSignedIn(p.roleKey);
   };
+  if (!methods.local || !people.length) return null;
   return (
-    <Dialog
-      title={t(`entry.${door}.${mode}`)}
-      art={<Clay name={door === "teacher" ? "who-teacher" : door === "parent" ? "who-parents" : "who-student"} width={104} />}
-      back={back}
-      onClose={onClose}
-    >
-      {notice}
-      <SignInForm
-        methods={methods}
-        mode={mode}
-        onMode={setMode}
-        as={door === "email" ? "student" : door}
-        next={next ?? t.href(door === "email" ? "/cards" : staffArea(door).path)}
-        onSignedIn={() => onSignedIn()}
-      />
-      {!methods.email && !methods.local && <p className="nb-muted nb-m0">{t("signIn.soon")}</p>}
-      {methods.local && people.length > 0 && (
-        <>
-          <p className="nb-muted nb-m0">{t("signIn.local")}</p>
-          <div className="nb-people">
-            {people.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="nb-person nb-tr-press"
-                disabled={busy}
-                aria-label={t("signIn.as", { name: p.name })}
-                onClick={() => as(p)}
-              >
-                <span className="nb-big-avatar nb-staff-avatar" aria-hidden="true">
-                  <span className="nb-avatar-letter">{initialOf(p.name)}</span>
-                </span>
-                <b dir="auto">{p.name}</b>
-                <span className="nb-muted">{t(staffArea(p.roleKey).label)}</span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {onTry && (
-        <button type="button" className="nb-entry-link" onClick={onTry}>
-          {t("entry.tryChild")}
-        </button>
-      )}
-    </Dialog>
+    <>
+      <p className="nb-muted nb-m0">{t("signIn.local")}</p>
+      <div className="nb-people">
+        {people.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className="nb-person nb-tr-press"
+            disabled={busy}
+            aria-label={t("signIn.as", { name: p.name })}
+            onClick={() => as(p)}
+          >
+            <span className="nb-big-avatar nb-staff-avatar" aria-hidden="true">
+              <span className="nb-avatar-letter">{initialOf(p.name)}</span>
+            </span>
+            <b dir="auto">{p.name}</b>
+            <span className="nb-muted">{t(staffArea(p.roleKey).label)}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 

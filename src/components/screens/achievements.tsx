@@ -30,10 +30,10 @@ export function LevelPanel({ me }: { me: LocalProfile | null }) {
       pic: "pencil",
       pal: "mint",
       n: Object.values(me?.records ?? {}).filter((r) => r.completedCount > 0).length,
-      label: t("level.figPages"),
+      label: "level.figPages",
     },
-    { pic: "candle", pal: "yellow", n: me ? streakOf(me) : 0, label: t("level.figDays") },
-    { pic: "letter", pal: "pink", n: me ? dueWords(me).length : 0, label: t("level.figDue") },
+    { pic: "candle", pal: "yellow", n: me ? streakOf(me) : 0, label: "level.figDays" },
+    { pic: "letter", pal: "pink", n: me ? dueWords(me).length : 0, label: "level.figDue" },
   ];
   return (
     <section className="nb-level-panel nb-anim-rise" aria-labelledby="nb-level-name">
@@ -62,7 +62,7 @@ export function LevelPanel({ me }: { me: LocalProfile | null }) {
               <Clay name={f.pic} />
               <span>
                 <b>{t.num(f.n)}</b>
-                <span>{f.label}</span>
+                <span>{t(f.label, { n: f.n })}</span>
               </span>
             </li>
           ))}

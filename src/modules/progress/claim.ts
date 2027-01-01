@@ -524,13 +524,17 @@ export async function keepReader(db: Db, profileId: string, device: LocalProfile
     if (byId) break;
   }
   const found = byDevice ?? byId;
+  // A reader already saved to a student this account does not hold (deleted by the teacher, or another account's on a
+  // shared device) is never made again here: that would put a second student of the same name in the list.
+  if (!found && device.link) return null;
   const own = found?.keptByProfileId === profileId;
   if (found && !own) {
     const linked = await linkedIds(db, profileId);
     if (!linked.some((x) => x.id === found.id)) return null;
   }
-  // The account's own reader: the name is the one the teacher gives it on their device.
-  if (found && own && found.displayName !== device.name)
+  // A reader not yet saved takes the name given on the device. After that the account's name is the one that counts
+  // (renameStudent), or a device still holding the old name would bring it back.
+  if (found && own && !device.link && found.displayName !== device.name)
     await db.update(s.students).set({ displayName: device.name }).where(eq(s.students.id, found.id));
   const student =
     found ??

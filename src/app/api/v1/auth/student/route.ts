@@ -22,10 +22,12 @@ async function welcome(db: Db, studentId: string, joinCode: string) {
     .innerJoin(s.students, eq(s.students.id, s.classroomMembers.studentId))
     .innerJoin(s.classrooms, eq(s.classrooms.id, s.classroomMembers.classroomId))
     .where(and(eq(s.classroomMembers.studentId, studentId), sql`upper(${s.classrooms.joinCode}) = ${joinCode.toUpperCase()}`));
-  return row ?? {};
+  if (row) return row;
+  const [own] = await db.select({ name: s.students.displayName }).from(s.students).where(eq(s.students.id, studentId));
+  return own ?? {};
 }
 
-/** A class student signs in with the class code, their username and PIN (no email). */
+/** A teacher's student signs in with the code on their card (the class's, or the teacher's own), their username and PIN (no email). */
 export async function POST(req: Request) {
   if (!studentSignInReady()) return problem(503, "Student sign-in is not set up yet");
   const b = await body(
@@ -38,9 +40,8 @@ export async function POST(req: Request) {
   );
   if (b.error) return b.error;
   const db = await getDb();
-  // Students sign in with a class code: none while the site's classes are off.
-  if (!(await classesAllowed(db))) return problem(403, "Classes are turned off");
-  const r = await checkStudentPin(db, b.data);
+  // While the site's classes are off, only the cards of a teacher's own students (in no class) open anything.
+  const r = await checkStudentPin(db, b.data, Date.now(), await classesAllowed(db));
   if (!r.ok) return problem(r.reason === "locked" ? 429 : 401, "Sign-in failed", { reason: r.reason });
   const token = studentToken(r.studentId);
   (await cookies()).set(STUDENT_COOKIE, token.value, studentCookie(token.maxAge));

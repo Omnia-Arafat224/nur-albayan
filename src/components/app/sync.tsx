@@ -9,6 +9,7 @@ import {
   linkedTo,
   localProfile,
   mergeRemote,
+  NO_READER,
   progressKey,
 } from "@/modules/progress/local";
 import { readDevice, updateProfile, useDevice, writeDevice } from "@/modules/progress/store";
@@ -45,6 +46,21 @@ let keeps: Promise<boolean> | null = null;
 const keepsReaders = () =>
   (keeps ??= opening<AccountLink>("me", "/api/v1/me").then((me) => me?.viewer?.staff === true));
 
+/** The students deleted from the account, as its last answer named them: no device keeps them. */
+let released = new Set<string>();
+
+/** The student a reader of this device is saved to, if any. */
+const studentOf = (p: LocalProfile) => p.room?.studentId ?? p.link?.studentId;
+
+/** Takes readers off this device. With the active one gone nobody is picked, so the next read goes to no one else. */
+function dropHere(gone: (studentId: string) => boolean) {
+  const state = readDevice();
+  const profiles = state.profiles.filter((p) => !gone(studentOf(p) ?? ""));
+  if (profiles.length === state.profiles.length) return;
+  const kept = profiles.some((p) => p.id === active(state)?.id);
+  writeDevice({ ...state, profiles, activeId: kept ? state.activeId : NO_READER });
+}
+
 type Kept = { studentId: string; profile: LocalProfile }[];
 
 /**
@@ -54,7 +70,8 @@ type Kept = { studentId: string; profile: LocalProfile }[];
 const keptReaders = sharedFor<Kept>(async () => {
   const r = await fetch("/api/v1/me/readers", { cache: "no-store" }).catch(() => null);
   if (!r?.ok) return null;
-  const d = (await r.json()) as { readers: { studentId: string; profile: unknown }[] };
+  const d = (await r.json()) as { readers: { studentId: string; profile: unknown }[]; released?: string[] };
+  released = new Set(d.released);
   return d.readers.flatMap((x) => {
     const parsed = localProfile.safeParse(x.profile);
     return parsed.success ? [{ studentId: x.studentId, profile: parsed.data }] : [];
@@ -126,8 +143,9 @@ export async function syncProfile(p: LocalProfile): Promise<boolean> {
 async function syncWith(p: LocalProfile, kept: boolean, remote: Snapshot | null): Promise<boolean> {
   if (!remote) return false;
   if (p.link && remote.studentId && p.link.studentId !== remote.studentId) return false;
-  // A teacher's reader keeps the name given on the device; a learner's account keeps its own.
-  const merged = remote.profile ? { ...mergeRemote(p, remote.profile), ...(kept ? { name: p.name } : {}) } : p;
+  // The account's name wins, except for a reader of a teacher's device that is being saved for the first time.
+  const named = kept && !p.link ? { name: p.name } : {};
+  const merged = remote.profile ? { ...mergeRemote(p, remote.profile), ...named } : p;
   // A change made on this device while the account answered (settings, picture, colour) is kept.
   updateProfile(p.id, (q) =>
     q.prefsAt !== p.prefsAt
@@ -155,6 +173,7 @@ const keptThisVisit = new Set<string>();
 async function keepAllReaders(state: DeviceState): Promise<void> {
   const all = await keptReaders();
   if (!all) return;
+  dropHere((id) => released.has(id));
   const here = new Set(state.profiles.map((p) => p.id));
   const linked = new Set(state.profiles.flatMap((p) => (p.link ? [p.link.studentId] : [])));
   const missing = all.filter((x) => !here.has(x.profile.id) && !linked.has(x.studentId));
@@ -169,6 +188,7 @@ async function keepAllReaders(state: DeviceState): Promise<void> {
   const mine = new Set(all.map((x) => x.studentId));
   for (const p of state.profiles) {
     // A class student saves to their class (see ProgressSync), never to the teacher's account.
+    if (released.has(studentOf(p) ?? "")) continue;
     if (p.room || keptThisVisit.has(p.id) || (p.link && !mine.has(p.link.studentId))) continue;
     keptThisVisit.add(p.id);
     const held = all.find((x) => x.profile.id === p.id || x.studentId === p.link?.studentId);
@@ -247,17 +267,34 @@ export async function readWithStudent(room: NonNullable<LocalProfile["room"]>, k
 }
 
 /**
- * Takes a class child off a parent's account and off this device; their record stays with their class. The shared
- * answer is asked for afresh before the reader goes, so the sync does not bring them back.
+ * Deletes a reader from the signed-in account and from this device: a teacher's student, or a child on a parent's
+ * account (a class child's record stays with their class). The shared answer is asked for afresh before the reader
+ * goes, so the sync does not bring them back.
  */
-export async function dropLinkedReader(studentId: string): Promise<boolean> {
-  const r = await fetch(`/api/v1/me/children/${studentId}`, { method: "DELETE" }).catch(() => null);
+export async function deleteReader(studentId: string): Promise<boolean> {
+  const r = await fetch(`/api/v1/me/readers/${studentId}`, { method: "DELETE" }).catch(() => null);
   if (!r?.ok || !(await keptReaders(true))) return false;
-  const latest = readDevice();
-  const profiles = latest.profiles.filter((p) => p.link?.studentId !== studentId);
-  const kept = profiles.some((p) => p.id === latest.activeId);
-  writeDevice({ ...latest, profiles, activeId: kept ? latest.activeId : (profiles[0]?.id ?? null) });
+  dropHere((id) => id === studentId);
   return true;
+}
+
+/** Renames a reader in the signed-in account and on this device; the account's other devices take it as they sync. */
+export async function renameReader(studentId: string, name: string): Promise<boolean> {
+  const r = await fetch(`/api/v1/me/readers/${studentId}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name }),
+  }).catch(() => null);
+  if (!r?.ok) return false;
+  for (const p of readDevice().profiles) if (studentOf(p) === studentId) updateProfile(p.id, (q) => ({ ...q, name }));
+  await keptReaders(true);
+  return true;
+}
+
+/** A student taken out of a class: off this device too. One also kept in the teacher's account comes back as theirs. */
+export async function leftClass(studentId: string) {
+  await keptReaders(true);
+  dropHere((id) => id === studentId);
 }
 
 /** A new device profile made from the account's progress, for a learner signing in on a new device. */

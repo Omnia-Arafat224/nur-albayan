@@ -10,13 +10,15 @@ import { Avatar } from "@/components/app/header";
 import { useInBrowser } from "@/components/app/in-browser";
 import { ProgressCompare } from "@/components/app/records";
 import { useSkillLevel } from "@/components/app/skill-level";
-import { dropLinkedReader } from "@/components/app/sync";
+import { deleteReader } from "@/components/app/sync";
 import { Clay } from "@/components/book/clay";
 import { Dialog } from "@/components/book/dialog";
 import { Icon } from "@/components/book/icon";
 import { PageHead } from "@/components/book/parts";
 import { arrowIn, Button, LinkCard, Panel } from "@/components/book/ui";
 import { pillVars } from "@/components/book/word";
+import { DeleteStudent } from "@/components/staff/delete-student";
+import { EditStudent } from "@/components/staff/edit-student";
 import { useHome } from "@/components/screens/home-parts";
 import { isDone } from "@/components/screens/journey";
 import { type LocalProfile, streakOf, totalStars } from "@/modules/progress/local";
@@ -61,7 +63,7 @@ function Child({ me }: { me: LocalProfile }) {
     { clay: "candle", pal: "pink", value: streakOf(me), label: "parent.streak" },
   ] as const;
   const unlink = async () => {
-    if (!linked || !(await dropLinkedReader(linked.studentId))) return setFailed(true);
+    if (!linked || !(await deleteReader(linked.studentId))) return setFailed(true);
     void refreshLinked();
     router.push(t.href("/parent"));
   };
@@ -151,6 +153,17 @@ function Child({ me }: { me: LocalProfile }) {
       </div>
       <EffortLog me={me} ofChild />
       {me.log.length > 0 && <ProgressCompare log={me.log} />}
+      {me.link && !linked && (
+        <div className="nb-row nb-wrap">
+          <EditStudent word student={{ id: me.link.studentId, name: me.name }} />
+          <DeleteStudent
+            word
+            child
+            student={{ id: me.link.studentId, name: me.name }}
+            onDone={() => router.push(t.href("/parent"))}
+          />
+        </div>
+      )}
       {linked && (
         <button type="button" className="nb-btn nb-btn-quiet nb-w-auto nb-self-start" onClick={() => setAsking(true)}>
           {t("parent.unlink")}

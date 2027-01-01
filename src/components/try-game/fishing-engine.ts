@@ -8,19 +8,26 @@ interface Sea {
   hy: number;
   got: number;
   /** The fish being caught. */
-  c: { i: number; t: number; ok: boolean; done?: boolean; sp?: boolean; k?: number } | null;
+  c: { i: number; t: number; ok: boolean; from: [number, number]; done?: boolean; sp?: boolean; k?: number } | null;
   bub: [number, number, number][];
   rip: [number, number][];
-  f: { x: number; d: number; v: number; b: number }[];
+  f: { x: number; y: number; d: number; v: number; b: number }[];
 }
 export interface Catch {
   target: number;
   event: "caught" | "missed";
 }
 
+/** A fish's box, and how far outside it a press still counts: they are small and never still. */
+const FISH_W = 124;
+const FISH_H = 60;
+const REACH = 10;
+
 /** The fishing game: a boat that follows the pointer, five word-fish, and a hook that goes to the one you press. */
 export class FishingEngine implements Engine {
   target = 0;
+  /** The fish under the pointer: it slows down. */
+  over = -1;
   private sea: Sea | null = null;
   private readonly fish: HTMLElement[];
 
@@ -38,12 +45,31 @@ export class FishingEngine implements Engine {
 
   cast(i: number) {
     const g = this.sea;
-    if (g && !g.c) g.c = { i, t: 0, ok: i === this.target };
+    // While the hook comes back from a miss it may already go to another fish.
+    if (g && (!g.c || g.c.done)) g.c = { i, t: 0, ok: i === this.target, from: [g.hx, g.hy] };
+  }
+
+  /**
+   * The fish at a point of the sea, or -1. Worked out from where the fish are, not from what the browser finds there:
+   * in the tilted book it can take the sea for being in front of the lower fish.
+   */
+  at(x: number, y: number) {
+    let best = -1,
+      least = Infinity;
+    this.sea?.f.forEach((f, i) => {
+      const dx = Math.abs(x - f.x - FISH_W / 2),
+        dy = Math.abs(y - f.y - FISH_H / 2);
+      if (dx > FISH_W / 2 + REACH || dy > FISH_H / 2 + REACH) return;
+      const far = Math.hypot(dx / FISH_W, dy / FISH_H);
+      if (far < least) [best, least] = [i, far];
+    });
+    return best;
   }
 
   private start(W: number, T: number): Sea {
     const f = [0.62, 0.1, 0.74, 0.3, 0.48].map((at, i) => ({
       x: W * at - 50,
+      y: -FISH_H * 9,
       d: i % 2 ? -1 : 1,
       v: 26 + ((i * 7) % 17),
       b: 0,
@@ -84,8 +110,8 @@ export class FishingEngine implements Engine {
         my = lane(c.i) + 30;
       if (c.t < 520) {
         const k = smooth(c.t / 520);
-        g.hx = mix(tx, mxx, k);
-        g.hy = mix(T + 14, my, k);
+        g.hx = mix(c.from[0], mxx, k);
+        g.hy = mix(c.from[1], my, k);
       } else if (!c.ok) {
         if (!c.done) {
           c.done = true;
@@ -145,7 +171,7 @@ export class FishingEngine implements Engine {
           k = 1 - c.k * 0.75;
         }
       } else if (!(me && c.t < 520)) {
-        const slow = !isStill() && el.matches(":hover,:focus-visible") ? 0.12 : 1;
+        const slow = !isStill() && (i === this.over || el.matches(":focus-visible")) ? 0.12 : 1;
         f.x += (f.d * f.v * (slow + f.b * 9) * dt) / 1000;
         f.b *= Math.pow(0.997, dt);
         if (isStill() && !c) {
@@ -153,6 +179,8 @@ export class FishingEngine implements Engine {
         } else if (f.d > 0 && f.x > W + 16) f.x = -136;
         else if (f.d < 0 && f.x < -136) f.x = W + 16;
       }
+      f.y = y;
+      el.toggleAttribute("data-over", i === this.over);
       el.style.transformOrigin = f.d > 0 ? "92% 50%" : "8% 50%";
       el.style.transform =
         "translate(" +

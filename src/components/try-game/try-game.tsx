@@ -33,7 +33,7 @@ export function TryGame({ join }: { join: React.ReactNode }) {
   const game = {
     score: points,
     onAnswer: (more: number) => {
-      react(more > 0);
+      react(more > 0, { silent: true });
       setPoints((p) => p + more);
     },
   };

@@ -22,7 +22,13 @@ export async function generateMetadata(props: PageProps<"/[locale]">) {
  */
 export default async function Page(props: PageProps<"/[locale]">) {
   const { locale } = await props.params;
-  const known = !!(await getViewer(await getDb()));
+  const viewer = await getViewer(await getDb());
+  const known = viewer && {
+    name: viewer.displayName,
+    roleKey: viewer.roleKey,
+    avatar: viewer.avatar ?? null,
+    staff: viewer.permissions.includes("reports.view"),
+  };
   // With the lessons closed to visitors, a reader kept on this device signs in from here too.
   const stay = (await props.searchParams).home !== undefined || (!known && !(await guestsOpen("lessons")));
   if (known && !stay) redirect(`/${locale}/cards`);

@@ -11,7 +11,7 @@ import { cheerOf } from "@/modules/feedback";
 import { effectOf, isStreak } from "@/modules/effects";
 import type { CueKey } from "@/modules/sound/cues";
 
-type Reaction = { right: boolean; page?: number; at: number };
+type Reaction = { right: boolean; page?: number; at: number; silent?: boolean };
 
 const listeners = new Set<(r: Reaction) => void>();
 let count = 0;
@@ -19,14 +19,14 @@ let count = 0;
 /**
  * One answer in a game: its sound, and over the screen the same reaction as on the cards (a word of praise with the
  * unit's own small effect, or a kind word and the little cloud). `cue` replaces the sound (a round won); null keeps
- * it quiet for a game that has played its own.
+ * it quiet for a game that has played its own. `silent` leaves the words out: the sound and the effect alone.
  */
 export function useReact() {
   const play = useSound();
   return useCallback(
-    (right: boolean, { page, cue }: { page?: number; cue?: CueKey | null } = {}) => {
+    (right: boolean, { page, cue, silent }: { page?: number; cue?: CueKey | null; silent?: boolean } = {}) => {
       if (cue !== null) play(cue ?? (right ? "correct" : "again"));
-      const r = { right, page, at: ++count };
+      const r = { right, page, silent, at: ++count };
       listeners.forEach((l) => l(r));
     },
     [play],
@@ -72,7 +72,7 @@ export function ReactionHost() {
         tint={lesson?.stageTagToken}
         kind={now.right ? effectOf({ unit: lesson?.stagePosition ?? 0, run: now.run }) : "rain"}
       />
-      {word && (
+      {word && !now.silent && (
         <span key={now.at} className="nb-praise-pill nb-anim-pop" data-miss={now.right ? undefined : ""}>
           {now.right && <Icon name="star" size={32} />} {word}
         </span>

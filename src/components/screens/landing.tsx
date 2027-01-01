@@ -7,6 +7,8 @@ import { useApp, useT } from "@/components/app/app-data";
 import { useMe, useNewcomer } from "@/components/app/account";
 import { Entry, type EntryProps, type EntryStep } from "@/components/app/entry";
 import { SEASON_PIC, useGreeting, useSeason } from "@/components/app/season";
+import { Header } from "@/components/app/header";
+import { staffArea } from "@/components/app/staff-area";
 import { VisitHead } from "@/components/app/visit-head";
 import Link from "@/components/app/link";
 import { Clay, type ClayName } from "@/components/book/clay";
@@ -25,7 +27,7 @@ import { VERSE_FONT, VERSES } from "@/modules/site/verses";
 export function Landing({
   open = null,
   stay,
-  known = false,
+  known,
   verse,
   greeter: visitor,
   ...entry
@@ -35,7 +37,7 @@ export function Landing({
   /** Stay here even when this device has a reader: they came to sign in, or by the logo. */
   stay?: boolean;
   /** Someone signed in, as the server knows: they go on reading, with no way in to pick. */
-  known?: boolean;
+  known?: Known | null;
   /** This visit's verse, by its place in the list. */
   verse: number;
   greeter: ClayName;
@@ -47,7 +49,7 @@ export function Landing({
   const fresh = useNewcomer();
   // Where an account is needed, a reader kept on this device signs in like anyone new.
   const newcomer = entry.guests ? fresh && !known : !known && !me?.viewer && !me?.student;
-  const signedIn = known || !!me?.student;
+  const signedIn = !!known || !!me?.student;
   const season = useSeason();
   const greeting = useGreeting(season);
   const greeter = (season && SEASON_PIC[season]) || visitor;
@@ -73,26 +75,27 @@ export function Landing({
   return (
     <div className="nb-visit">
       {VERSE_FONT.url && <link rel="stylesheet" href={VERSE_FONT.url} precedence="default" />}
-      <VisitHead
-        start={
-          <>
-            {!signedIn && (
+      {signedIn ? (
+        // Someone signed in keeps the header of every other screen: their pages, dashboard and account are one press away.
+        <Header viewer={known?.staff ? { displayName: known.name, roleKey: known.roleKey, avatar: known.avatar } : undefined} />
+      ) : (
+        <VisitHead
+          start={
+            <>
               <a href="#try" className="nb-visit-link">
                 {t("try.link")}
               </a>
-            )}
-            <Link href={t.href("/guide")} className="nb-visit-link nb-visit-guide">
-              {t("entry.guide")}
-            </Link>
-          </>
-        }
-      >
-        {!signedIn && (
+              <Link href={t.href("/guide")} className="nb-visit-link nb-visit-guide">
+                {t("entry.guide")}
+              </Link>
+            </>
+          }
+        >
           <Button kind="primary" className="nb-visit-in" onClick={(e) => start("who", e)}>
             {t("signIn.title")}
           </Button>
-        )}
-      </VisitHead>
+        </VisitHead>
+      )}
       <main className="nb-page nb-land">
         <VerseBand at={verse} />
         <section className="nb-land-hero" aria-labelledby="nb-land-title">
@@ -100,18 +103,23 @@ export function Landing({
             <span className="nb-land-tag">{t("landing.tag", { n: t.num(lessons.at(-1)?.bookPage ?? lessons.length) })}</span>
             <h1 id="nb-land-title" className="nb-land-title">
               <span className="nb-land-book">{t("landing.book")}</span>
-              <span>{t("landing.title")}</span>
+              <span>{known ? t("entry.welcome", { name: known.name }) : t("landing.title")}</span>
             </h1>
-            <p className="nb-m0">{t("landing.text")}</p>
-            <div className="nb-land-do">
-              {newcomer ? (
+            <p className="nb-m0">{t(known ? (known.staff ? "landing.staffText" : "landing.learnerText") : "landing.text")}</p>
+            <div className={`nb-land-do${known ? " nb-land-own" : ""}`}>
+              {known ? (
+                <OwnPlaces known={known} />
+              ) : newcomer ? (
                 <>
                   <Button kind="yellow" icon="play" onClick={(e) => start("who", e)}>
                     {t("landing.start")}
                   </Button>
-                  <Button kind="soft" onClick={(e) => start("level", e)}>
-                    {t("placement.title")}
-                  </Button>
+                  {/* The test needs an account while the lessons are closed to visitors. */}
+                  {entry.guests && (
+                    <Button kind="soft" onClick={(e) => start("level", e)}>
+                      {t("placement.title")}
+                    </Button>
+                  )}
                 </>
               ) : (
                 <Button kind="yellow" icon="play" href={t.href("/cards")}>
@@ -172,6 +180,40 @@ export function Landing({
 }
 
 const noChange = () => () => {};
+
+/** Whoever is signed in, as the server knows them. */
+export type Known = { name: string; roleKey: string; avatar: string | null; staff: boolean };
+
+/** Where someone signed in goes from here: a grown-up's dashboard first, a learner's reading first. */
+function OwnPlaces({ known }: { known: Known }) {
+  const t = useT();
+  const area = staffArea(known.roleKey);
+  return known.staff ? (
+    <>
+      <Button kind="yellow" icon="grid-3" href={t.href(area.path)}>
+        {t(area.label)}
+      </Button>
+      <Button kind="soft" icon="book" href={t.href("/cards")}>
+        {t(area.open)}
+      </Button>
+      <Button kind="soft" icon="cards" href={t.href("/games")}>
+        {t("nav.games")}
+      </Button>
+    </>
+  ) : (
+    <>
+      <Button kind="yellow" icon="play" href={t.href("/cards")}>
+        {t("home.goOn")}
+      </Button>
+      <Button kind="soft" icon="cards" href={t.href("/games")}>
+        {t("nav.games")}
+      </Button>
+      <Button kind="soft" icon="crown" href={t.href("/profile")}>
+        {t("nav.profile")}
+      </Button>
+    </>
+  );
+}
 
 /** One verse, big and centred: picked anew each time the page is loaded, and still while it is read. */
 function VerseBand({ at }: { at: number }) {

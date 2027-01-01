@@ -7,6 +7,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import * as s from "@/db/schema";
 
+import { removeAudio } from "./audio-store";
 import {
   AUDIO_MODES,
   HOMEWORK_GAMES,
@@ -44,6 +45,46 @@ export async function createHomework(
     .values({ ...input, teacherProfileId, token: newToken() })
     .returning();
   return row(h);
+}
+
+/** A teacher's own homework by its link's secret. */
+const ownHomework = (teacherProfileId: string, token: string) =>
+  and(eq(s.homework.token, token), eq(s.homework.teacherProfileId, teacherProfileId));
+
+/** Changes a teacher's own homework; null when it is not theirs. What is played stays once it is done or recorded. */
+export async function updateHomework(
+  db: Db,
+  teacherProfileId: string,
+  token: string,
+  { studentName, dueOn, game }: { studentName?: string; dueOn?: string; game?: HomeworkGame },
+) {
+  const where = ownHomework(teacherProfileId, token);
+  const [h] = await db.select().from(s.homework).where(where);
+  if (!h) return null;
+  const play = game && h.audioMode === "none" && !h.doneAt ? { game, cardSound: h.cardSound && game === "challenge" } : {};
+  const [out] = await db
+    .update(s.homework)
+    .set({ ...(studentName ? { studentName } : {}), ...(dueOn ? { dueOn } : {}), ...play, updatedAt: new Date() })
+    .where(where)
+    .returning();
+  return out ? row(out) : null;
+}
+
+/**
+ * Deletes a teacher's own homework and its recordings: false when it is not theirs, "files" (and nothing deleted)
+ * when the recordings' files could not be, so none is left behind with nothing pointing at it.
+ */
+export async function deleteHomework(db: Db, teacherProfileId: string, token: string): Promise<boolean | "files"> {
+  const where = ownHomework(teacherProfileId, token);
+  const [h] = await db.select({ id: s.homework.id }).from(s.homework).where(where);
+  if (!h) return false;
+  const files = await db
+    .select({ path: s.homeworkRecordings.path })
+    .from(s.homeworkRecordings)
+    .where(and(eq(s.homeworkRecordings.homeworkId, h.id), isNull(s.homeworkRecordings.deletedAt)));
+  if (files.length && !(await removeAudio(files.map((f) => f.path)))) return "files";
+  await db.delete(s.homework).where(where);
+  return true;
 }
 
 /** Every homework a teacher set, newest first. */

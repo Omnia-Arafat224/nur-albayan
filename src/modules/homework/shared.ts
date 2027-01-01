@@ -56,6 +56,14 @@ export const homeworkInput = z
     message: "card sound goes with the challenge or recording card by card",
     path: ["cardSound"],
   });
+/** What a teacher may change in a homework already sent; its page and its kind stay (another page is another homework). */
+export const homeworkPatch = z
+  .object({
+    studentName: z.string().trim().min(1).max(80).optional(),
+    dueOn: day.optional(),
+    game: z.enum(HOMEWORK_GAMES).optional(),
+  })
+  .refine((h) => h.studentName || h.dueOn || h.game, "Nothing to change");
 export type HomeworkInput = z.infer<typeof homeworkInput>;
 
 /** One homework as its teacher sees it. */

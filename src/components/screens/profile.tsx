@@ -13,12 +13,15 @@ import Link from "@/components/app/link";
 import { SaveBook } from "@/components/app/offline";
 import { opening } from "@/components/app/opening";
 import { addProfile } from "@/components/app/profiles";
+import { announce } from "@/components/app/announce";
+import { deleteReader, renameReader } from "@/components/app/sync";
+import { forgetClassStudents } from "@/components/screens/class-reading";
 import { useReaderEdit } from "@/components/app/reader-settings";
 import { Icon } from "@/components/book/icon";
 import { PageHead } from "@/components/book/parts";
 import { LinkCard } from "@/components/book/ui";
 import { pillVars, tokenVar } from "@/components/book/word";
-import { useParentViewer, useStaffViewer } from "@/components/staff/reader-chip";
+import { useStaffViewer } from "@/components/staff/reader-chip";
 import { CHARACTERS, characterImage, COMPANION_SETTING } from "@/modules/characters";
 import { active, addedSince, type LocalProfile } from "@/modules/progress/local";
 import { skillLevelOf, unitsOf } from "@/modules/progress/skill";
@@ -187,12 +190,21 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
     };
   }, [linked]);
   const keepsAll = useStaffViewer();
-  // A parent names their own children.
-  const parent = useParentViewer();
-  const ownName = !linked || classTeacher === null || parent;
+  // A teacher names their students, and a parent their children (not one linked from a class: see renameReader).
+  const ownName = !linked || classTeacher === null || keepsAll;
   const friend = useCompanion();
-  const remove = () => {
+  const [failed, setFailed] = useState(false);
+  const remove = async () => {
     if (!me) return;
+    // A teacher's student or a parent's child goes from the account too, or the next sync would bring them back.
+    const kept = keepsAll ? (me.room?.studentId ?? me.link?.studentId) : undefined;
+    if (kept) {
+      setFailed(false);
+      if (!(await deleteReader(kept))) return setFailed(true);
+      forgetClassStudents();
+      setConfirm(false);
+      return router.push(t.href("/profile"));
+    }
     const profiles = device.profiles.filter((p) => p.id !== me.id);
     writeDevice({ ...device, profiles, activeId: profiles[0]?.id ?? null });
     setConfirm(false);
@@ -210,7 +222,7 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
             <input
               className="nb-input"
               value={me.name}
-              maxLength={24}
+              maxLength={keepsAll ? 40 : 24}
               readOnly={!ownName}
               aria-describedby={!ownName ? "nb-name-from-account" : undefined}
               onChange={(e) => edit((p) => ({ ...p, name: e.target.value }))}
@@ -219,11 +231,17 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
                   e.target.value.trim() || t("profile.defaultName");
                 if (name !== e.target.value) edit((p) => ({ ...p, name }));
                 // In an account with no teacher, the account takes the new name too (it wins at the next sync).
-                if (me.link)
-                  void fetch(parent ? "/api/v1/me/readers" : "/api/v1/me", {
-                    method: parent ? "POST" : "PATCH",
+                const student = me.room?.studentId ?? me.link?.studentId;
+                if (keepsAll && student)
+                  void renameReader(student, name).then((ok) => {
+                    if (!ok) announce(t("classes.failed"));
+                    forgetClassStudents();
+                  });
+                else if (me.link)
+                  void fetch("/api/v1/me", {
+                    method: "PATCH",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify(parent ? { ...me, name } : { name }),
+                    body: JSON.stringify({ name }),
                   }).catch(() => {});
               }}
             />
@@ -364,14 +382,19 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
           </div>
           {confirm ? (
             <div className="nb-band nb-band-danger">
-              <b>{t("profile.confirmRemove")}</b>
+              <b>{keepsAll ? t("teacher.confirmDelete", { name: me.name }) : t("profile.confirmRemove")}</b>
+              {failed && (
+                <p className="nb-error nb-m0" role="alert">
+                  {t("classes.failed")}
+                </p>
+              )}
               <div className="nb-row nb-row-btns">
                 <button
                   type="button"
                   className="nb-btn nb-btn-again"
-                  onClick={remove}
+                  onClick={() => void remove()}
                 >
-                  {t("profile.remove")}
+                  {t(keepsAll ? "teacher.delete" : "profile.remove")}
                 </button>
                 <button
                   type="button"
@@ -388,7 +411,7 @@ export function ProfileEdit({ top }: { top: ReactNode }) {
               className="nb-btn nb-btn-quiet nb-self-start"
               onClick={() => setConfirm(true)}
             >
-              {t("profile.remove")}
+              {t(keepsAll ? "teacher.delete" : "profile.remove")}
             </button>
           )}
         </section>

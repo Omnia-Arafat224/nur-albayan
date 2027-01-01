@@ -10,6 +10,7 @@ import { useApp, useNumbering, useT } from "@/components/app/app-data";
 import { copyText } from "@/components/app/clipboard";
 import { Icon } from "@/components/book/icon";
 import { Button } from "@/components/book/ui";
+import { HomeworkDelete, HomeworkEdit } from "@/components/staff/homework-edit";
 import { HomeworkReview } from "@/components/staff/homework-review";
 import {
   audioEndsAt,
@@ -59,6 +60,7 @@ export function HomeworkGroups({
   const { locale, catalog } = useApp();
   const router = useRouter();
   const [hearing, setHearing] = useState<HomeworkRow | null>(null);
+  const [changing, setChanging] = useState<{ row: HomeworkRow; to: "edit" | "delete" } | null>(null);
   const kindName = (h: HomeworkRow) =>
     h.audioMode !== "none"
       ? t(`homework.kind.${h.audioMode}`) +
@@ -166,6 +168,26 @@ export function HomeworkGroups({
                           {t("homework.copy")}
                         </button>
                       )}
+                      <span className="nb-hw-tools nb-no-print nb-adult">
+                        <button
+                          type="button"
+                          className="nb-row-edit nb-tr-press"
+                          aria-label={t("homework.editFor", about)}
+                          title={t("homework.edit")}
+                          onClick={() => setChanging({ row: h, to: "edit" })}
+                        >
+                          <Icon name="pen" size={22} />
+                        </button>
+                        <button
+                          type="button"
+                          className="nb-row-delete nb-tr-press"
+                          aria-label={t("homework.deleteFor", about)}
+                          title={t("homework.delete")}
+                          onClick={() => setChanging({ row: h, to: "delete" })}
+                        >
+                          <Icon name="trash" size={22} />
+                        </button>
+                      </span>
                     </li>
                   );
                 })}
@@ -174,6 +196,26 @@ export function HomeworkGroups({
           </div>
         );
       })}
+      {changing?.to === "edit" && (
+        <HomeworkEdit
+          row={changing.row}
+          onClose={() => setChanging(null)}
+          onSaved={() => {
+            onSaid(t("homework.saved"));
+            router.refresh();
+          }}
+        />
+      )}
+      {changing?.to === "delete" && (
+        <HomeworkDelete
+          row={changing.row}
+          onClose={() => setChanging(null)}
+          onDeleted={() => {
+            onSaid(t("homework.deleted", { name: changing.row.studentName, page: t.num(changing.row.bookPage) }));
+            router.refresh();
+          }}
+        />
+      )}
       {hearing && <HomeworkReview row={hearing} onClose={() => setHearing(null)} onSaved={() => router.refresh()} />}
     </>
   );

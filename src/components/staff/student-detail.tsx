@@ -22,6 +22,8 @@ import { PresentButton } from "@/components/app/present-button";
 
 import { NotesRecord } from "./note-box";
 import { DaysChart } from "./days-chart";
+import { DeleteStudent } from "./delete-student";
+import { EditStudent } from "./edit-student";
 import { NewPin } from "./new-pin";
 import { HomeworkGroups } from "./teacher-homework";
 
@@ -41,7 +43,7 @@ export function StudentDetail({
   homework: HomeworkRow[];
   /** How many settings differ for this student alone. */
   differ: number;
-  /** Whether students sign in with a PIN (not while the site's classes are off). */
+  /** Whether students sign in with a PIN (a class's not while the site's classes are off). */
   pinSignIn?: boolean;
 }) {
   const t = useT();
@@ -136,11 +138,21 @@ export function StudentDetail({
         <span className="nb-hero-tools nb-no-print">
           <PrintButton icon="print" label={t("report.print")} onPrint={() => track("reportPrint")} />
           <PresentButton />
+          {pinSignIn && (
+            <Link
+              href={`${t.href("/teacher/login-cards")}?class=${classroom.id}&student=${student.id}`}
+              className="nb-btn nb-btn-soft nb-w-auto nb-adult"
+            >
+              <Icon name="certificate" size={20} /> {t("logins.card")}
+            </Link>
+          )}
           {student.username && pinSignIn && (
             <button type="button" className="nb-btn nb-btn-soft nb-w-auto nb-adult" onClick={() => setPinOpen(true)}>
               <Icon name="lock" size={20} /> {t("logins.pin")}
             </button>
           )}
+          <EditStudent word student={{ id: student.id, name: student.name }} onDone={() => router.refresh()} />
+          <DeleteStudent word student={{ id: student.id, name: student.name }} onDone={() => router.push(back)} />
         </span>
       </section>
       <ul className="nb-plain nb-pic-stats">

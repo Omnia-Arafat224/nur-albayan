@@ -15,7 +15,7 @@ export type StudentSettingView = SettingView & { fromClass: unknown; own: boolea
 /**
  * One student's own settings, on a page of their own. It says first what differs from the class (each with a button
  * back to the class's value), then lists, group by group (each folds), every setting the teacher may change for
- * this student, and ends with moving them to another class or out of this one. A change is
+ * this student, and ends with moving them to another class or out of this one, or deleting them. A change is
  * stamped as the student's latest, so their device takes it at its next sync.
  */
 export function StudentSettings({
@@ -136,7 +136,7 @@ export function StudentSettings({
             ))}
         </SettingFold>
       ))}
-      {!ownGroup && <ManageStudent classroomId={classroomId} student={student} others={others} />}
+      <ManageStudent classroomId={classroomId} student={student} others={others} own={ownGroup} />
     </div>
   );
 }

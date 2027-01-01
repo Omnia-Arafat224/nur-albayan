@@ -29,7 +29,11 @@ export async function linkChild(
 
 /** The link alone goes: the child's record and place in the class stay as they are. */
 export async function unlinkChild(db: Db, profileId: string, studentId: string) {
-  await db.delete(s.guardians).where(and(eq(s.guardians.profileId, profileId), eq(s.guardians.studentId, studentId)));
+  const gone = await db
+    .delete(s.guardians)
+    .where(and(eq(s.guardians.profileId, profileId), eq(s.guardians.studentId, studentId)))
+    .returning({ id: s.guardians.studentId });
+  return gone.length > 0;
 }
 
 /** The children linked to this account, each with their class, homework and the teacher's notes. */

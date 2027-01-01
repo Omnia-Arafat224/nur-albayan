@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAgo } from "@/components/app/ago";
@@ -18,6 +19,8 @@ import type { LeaderRow } from "@/modules/classroom/leaderboard";
 import type { Overview } from "@/modules/classroom/service";
 import { matchesSearch } from "@/modules/i18n/search";
 
+import { DeleteStudent } from "./delete-student";
+import { EditStudent } from "./edit-student";
 import { AddStudent } from "./add-student";
 import { ClassCode } from "./class-code";
 import { ClassPicker } from "./class-picker";
@@ -53,6 +56,7 @@ export function TeacherOverview({
 }) {
   const t = useT();
   const { ago } = useAgo();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   if (!overview)
     return (
@@ -149,6 +153,9 @@ export function TeacherOverview({
                     <th scope="col">{t("teacher.colAccuracy")}</th>
                     <th scope="col">{t("teacher.colBank")}</th>
                     <th scope="col">{t("teacher.colLast")}</th>
+                    <th scope="col" className="nb-no-print nb-adult">
+                      <span className="nb-sr-only">{t("teacher.editOrDelete")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -188,6 +195,10 @@ export function TeacherOverview({
                       </td>
                       <td data-label={t("teacher.colLast")} className="nb-muted">
                         {st.lastReadAt ? ago(st.lastReadAt) : "–"}
+                      </td>
+                      <td className="nb-no-print nb-adult nb-delete-cell">
+                        <EditStudent student={{ id: st.id, name: st.name }} onDone={() => router.refresh()} />
+                        <DeleteStudent student={{ id: st.id, name: st.name }} onDone={() => router.refresh()} />
                       </td>
                     </tr>
                   ))}

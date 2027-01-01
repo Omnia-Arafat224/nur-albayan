@@ -34,22 +34,25 @@ describe("the students' login cards", () => {
     await db.insert(s.classroomMembers).values([named, unnamed].map((studentId) => ({ classroomId: room, studentId })));
   });
 
-  it("keeps a username, makes a missing one once, and leaves every PIN alone", async () => {
+  it("keeps a username, makes a missing one once, and gives a first PIN only to whoever has none", async () => {
     const first = await issueLogins(db, room, [named, unnamed], false);
-    expect(first.find((x) => x.id === named)).toMatchObject({ username: "named1", pin: null });
+    expect(first.find((x) => x.id === named)).toMatchObject({ username: "named1" });
     const made = first.find((x) => x.id === unnamed)!;
     expect(made.username).toMatch(/^nur\d{5}$/);
-    expect(await pinOf(unnamed)).toBeNull();
+    expect(made.pin).toMatch(/^\d{4}$/);
+    const kept = await pinOf(unnamed);
     const again = await issueLogins(db, room, [unnamed], false);
-    expect(again[0].username).toBe(made.username);
+    expect(again[0]).toMatchObject({ username: made.username, pin: null });
+    expect(await pinOf(unnamed)).toBe(kept);
   });
 
   it("gives a new PIN only when asked, and stores it only as a hash", async () => {
+    const [before, other] = [await pinOf(named), await pinOf(unnamed)];
     const [card] = await issueLogins(db, room, [named], true);
     expect(card.pin).toMatch(/^\d{4}$/);
-    expect(await pinOf(named)).toBeTruthy();
+    expect(await pinOf(named)).not.toBe(before);
     expect(await pinOf(named)).not.toContain(card.pin!);
-    expect(await pinOf(unnamed)).toBeNull();
+    expect(await pinOf(unnamed)).toBe(other);
   });
 
   it("makes no card for a student of another class", async () => {

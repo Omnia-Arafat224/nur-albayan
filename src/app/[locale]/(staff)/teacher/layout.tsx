@@ -14,7 +14,7 @@ const NAV: NavEntry[] = [
   { path: "/guide", label: "guide.open", icon: "question" },
 ];
 /** What only a teacher with classes has. */
-const CLASS_PAGES = ["/teacher/classes", "/teacher/login-cards"];
+const CLASS_PAGES = ["/teacher/classes"];
 
 export default async function TeacherLayout({
   children,

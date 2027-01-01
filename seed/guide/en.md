@@ -225,7 +225,7 @@ For a new student who can already read a little: thirty cards from the whole boo
 
 ## 11. The teacher dashboard
 
-At the top are the **notifications bell** and **"Open the cards"**, back to the book. The side menu has My students, Homework, Notifications and Settings, with Classes and Login cards if you work with classes. On a phone, the menu opens from its button at the top, with the language and help at its foot.
+At the top are the **notifications bell** and **"Open the cards"**, back to the book. The side menu has My students, Homework, Notifications, Login cards and Settings, with Classes if you work with them. On a phone, the menu opens from its button at the top, with the language and help at its foot.
 
 ### My students
 The first page of your dashboard:
@@ -233,30 +233,35 @@ The first page of your dashboard:
 - **Sharing view**, **print a report** of your students, and the class code with copying it.
 - **Your figures:** average accuracy, lessons done, words in the practice boxes, and who read today.
 - **+ Add student:** by name only.
-- **The students' table:** where each has reached, how accurately they read, their waiting words, and when they last read; search by name above it. A name opens their page.
+- **The students' table:** where each has reached, how accurately they read, their waiting words, and when they last read; search by name above it. A name opens their page, and at the end of a row the pen changes their name and the bin deletes the student after asking once.
 - **Most missed words:** what most of your students missed, to review.
 
 ### Notifications
 The bell at the top gathers homework recordings waiting for you to hear, students who have not finished a page for a week, and the admin's messages to you, with how many are new. **"All notifications"** opens them on a page of their own.
 
-### Classes and login cards
+### Classes
 If you work with classes, each has a card with its picture and code, who read today, the hard words, and homework waiting for your review.
 - **+ New class:** type its name and pick its picture; its code then appears, to give your students.
-- **Edit the class** from the button at the top of its card: its name, its picture, and archiving it.
-- **Login cards:** pick the students, even just one, and print each a card with the class code, their username and room for the PIN. An old PIN cannot be shown; to print one, turn on **"Print a new PIN"**, and the old one stops working.
+- **Edit the class** from the button at the top of its card: its name, its picture, and deleting it. What its students read stays saved.
+
+### Login cards
+Every student can have a card to sign in with on their own device, in a class or not. Open "Login cards" from the menu, or press **"Login card"** on the student's page.
+- Pick the students, even just one, and print each a card with the code (the class's, or your own for a student in no class), their username and their PIN. A student's first card has their PIN on it.
+- An old PIN cannot be shown; to print one, turn on **"Print a new PIN"**, and the old one stops working.
+- The student presses "Sign in", then **"I have a card from my teacher"**. Before they have read anything, their page offers the **placement test**: they take it on their own device and the result reaches their record.
 
 ### Reading with a student
-Pick the student in the **"Pick a student"** box on the cards' pages. The lesson page shows who you are reading with, and everything they read is saved to their record with your marks. At the end of the challenge you write your note.
+Pick the student in the **"Pick a student"** box on the cards' pages. The lesson page shows who you are reading with, and everything they read is saved to their record with your marks. At the end of the challenge you write your note. Reading with nobody picked saves nothing. The same box also changes the picked student's name or deletes them.
 
 ### The student's page
 Opened from their name in "My students", in this order:
 - **The student's settings:** a page with what differs for them, everything you can change for them alone, such as larger text or no speed timer, and moving them to another class.
-- Their name, with **print the report** for the parent, **Sharing view**, and the **PIN** of a class student.
+- Their name, with **print the report** for the parent, **Sharing view**, the **login card**, the **PIN** of a student with a username, **editing** their name (it changes on their homework too), and **deleting the student** from your list and classes on all your devices.
 - Words read, current page, stars, words to review, accuracy, points, words learned and reading time.
 - **Last 14 days:** a bar for each day, what they read right and what was hard.
 - **Words to review**, with marking them all learned in one press.
 - **Their homework:** waiting to be heard, then late, then waiting, then done; for each, copy its link, or listen to its recording and review it.
-- **Teacher's notes:** your notes with their dates, and adding a note for any page.
+- **Teacher's notes:** your notes with their dates, each one to change or delete, and adding a note for any page.
 - **The pages they have read** with their stars, with **"Start over"** to read a page again as if new.
 - **Comparison:** the last session against the one before, and the last week and month against the ones before.
 
@@ -276,7 +281,7 @@ On any lesson's menu, press **"Assign as homework"**:
 **Who can hear a recording:** anyone who has the homework's link can hear its recordings, so send it to the parent alone, not to a group. 15 days after you made it, a recorded homework's link ends and its recordings can no longer be heard, so listen before then. The recording files are then deleted to save space; the homework, your review and its marks stay. In the last three days the Homework page shows, under the homework, the last day to hear it.
 
 ### Following homework
-The **Homework** page of your dashboard gathers every homework you made in four groups: **Waiting to be heard** (recordings waiting for your review), then **Late**, then **Waiting**, then **Done**, with when it was done. When a recording comes in, press **"Listen and review"**, then assess it or ask for it again. Each homework also shows on the student's page.
+The **Homework** page of your dashboard gathers every homework you made in four groups: **Waiting to be heard** (recordings waiting for your review), then **Late**, then **Waiting**, then **Done**, with when it was done. When a recording comes in, press **"Listen and review"**, then assess it or ask for it again. Beside each homework the pen changes the student's name, the last day and the game (its link stays the same), and the bin deletes it with its recordings. Each homework also shows on the student's page.
 
 ---
 

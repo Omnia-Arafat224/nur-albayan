@@ -123,13 +123,22 @@ Roles are `admin`, `teacher`, `parent` and `student`; what each may do is in `ro
   together goes to the child's own record; the name stays the class's. Unlinking removes the link alone.
 - **Admin:** a confirmed email listed in `ADMIN_EMAILS`, when its account is first made. An account that already exists keeps
   its role until an admin changes it.
-- **Class student:** a class code, username and PIN, held in a signed cookie (`AUTH_SECRET`). Only while classes are on.
+- **A teacher's student:** the code on their login card, a username and a PIN, held in a signed cookie (`AUTH_SECRET`). The code is the
+  class's (only while classes are on) or, for a student in no class, the teacher's own (`ownGroupCode`, made from their id, kept nowhere).
 - **Visitor:** no account; progress stays on the device. Only while the admin leaves `guests.*` on.
 - **An answer in a game** goes through `useReact` (`src/components/app/reaction.tsx`): the sound, and over the screen the praise and the unit's effect, as on the cards.
 - **A homework link** is itself the key: whoever holds it can open that homework, and nothing else.
 
 Classes can be switched off for the whole site (`site.classes`), and each teacher chooses whether to use them
 (`teacher.classes`, off by default). Without classes, a teacher's students are the readers kept in their account.
+
+Deleting a student (`releaseStudent`) takes them out of the account and the teacher's classes; the row stays, in nobody's list,
+so a device that still holds them cannot make them again (`keepReader` never creates from a linked profile), and the teacher's other
+devices drop them at their next sync (`released` in `GET /api/v1/me/readers`). A teacher reading with nobody picked saves nothing.
+
+Renaming goes through the account (`renameStudent`, `PATCH /api/v1/me/readers/[studentId]`): once a reader is saved, the account's
+name wins over a device's, and the teacher's homework written for the old name takes the new one. Whatever a teacher adds can be
+read, changed and deleted: students, classes (archived, so what was read stays), homework (`/api/v1/homework/[token]`) and notes.
 
 The browser never reads the database directly. Row Level Security is on for every table with no policies, so
 Supabase's public keys open none of them.

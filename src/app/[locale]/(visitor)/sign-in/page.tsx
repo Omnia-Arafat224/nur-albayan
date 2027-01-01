@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/sign-i
   return (
     <VisitorPage
       stay
-      open={as === "student" ? "join" : as === "save" ? "save" : as === "parent" ? "parent" : as === "teacher" || denied ? "teacher" : "who"}
+      open={as === "student" ? "join" : as === "save" ? "save" : as === "parent" ? "loginParent" : as === "teacher" || denied ? "loginTeacher" : as === "new" ? "who" : "login"}
       next={next}
       notice={denied ? "denied" : failed ? "failed" : next ? "needed" : undefined}
     />

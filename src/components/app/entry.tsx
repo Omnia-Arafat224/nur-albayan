@@ -56,7 +56,7 @@ export type EntryProps = {
   /** Where the visitor was going when a closed section sent them here; they go on to it afterwards. */
   next?: string;
   /** Why they were sent here: the section needs an account, the account may not open it, or signing in failed. */
-  notice?: "needed" | "denied" | "failed";
+  notice?: "denied" | "failed";
 };
 
 /**
@@ -88,17 +88,8 @@ export function Entry({
     router.refresh();
   };
   const said = notice && (
-    <p
-      className={`nb-band nb-m0${notice === "needed" ? "" : " nb-band-danger"}`}
-      role="status"
-    >
-      {t(
-        notice === "needed"
-          ? "signIn.needed"
-          : notice === "denied"
-            ? "signIn.denied"
-            : "account.failed",
-      )}
+    <p className="nb-band nb-m0 nb-band-danger" role="status">
+      {t(notice === "denied" ? "signIn.denied" : "account.failed")}
     </p>
   );
   const canSave = methods.social.length > 0 || methods.email;
@@ -133,7 +124,6 @@ export function Entry({
   if (step === "who")
     return (
       <Dialog key="who" title={t("entry.who")} wide onClose={close}>
-        <p className="nb-muted nb-m0">{t("entry.whoText")}</p>
         {said}
         <div className="nb-doors">
           <Door
@@ -812,7 +802,6 @@ function LoginStep({
           <Clay name="who-student" width={56} />
           <span className="nb-way-text">
             <b>{t("entry.withCard")}</b>
-            <span>{t("entry.withCardText")}</span>
           </span>
           <Icon name="forward" size={22} colours={ARROW} />
         </button>

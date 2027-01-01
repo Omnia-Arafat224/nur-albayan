@@ -7,7 +7,7 @@ export const generateMetadata = titled("signIn.title");
 /**
  * Signing in has no page of its own: this address is the front page with its window open, at the door asked for
  * (`as`): a class student's, a teacher's, a parent's, or keeping a reader's progress. Sections closed to visitors, a role that may
- * not open a page and an unfinished sign-in all come here, and the window says why.
+ * not open a page and an unfinished sign-in all come here; the window says why only when something went wrong.
  */
 export default async function Page({ searchParams }: PageProps<"/[locale]/sign-in">) {
   const { denied, failed, as, next: asked } = await searchParams;
@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/sign-i
       stay
       open={as === "student" ? "join" : as === "save" ? "save" : as === "parent" ? "loginParent" : as === "teacher" || denied ? "loginTeacher" : as === "new" ? "who" : "login"}
       next={next}
-      notice={denied ? "denied" : failed ? "failed" : next ? "needed" : undefined}
+      notice={denied ? "denied" : failed ? "failed" : undefined}
     />
   );
 }

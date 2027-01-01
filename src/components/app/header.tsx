@@ -329,7 +329,7 @@ function AccountMenu({
               {
                 key: "out",
                 label: t("staff.signOut"),
-                icon: <Icon name="back" size={22} />,
+                icon: <Icon name="sign-out" size={22} />,
                 onSelect: () => void leave(),
               },
             ],

@@ -10,6 +10,7 @@ const set = iconSet.parse(iconSeed);
 const WAYS: Record<string, { rtl: string; ltr: string }> = {
   forward: { rtl: "arrow-left", ltr: "arrow-right" },
   back: { rtl: "arrow-right", ltr: "arrow-left" },
+  "sign-out": { rtl: "sign-out-left", ltr: "sign-out-right" },
 };
 
 /** Colours for an icon sitting on the purple of a chosen tab or menu item: pale fill, white line. */

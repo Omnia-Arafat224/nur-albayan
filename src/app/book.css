@@ -804,9 +804,8 @@ html[data-offline] .nb-app{padding-bottom:110px}
 .nb-foot{border-block-start:1px solid var(--nb-color-border);padding:12px 20px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
 .nb-page>.nb-foot{margin-block-start:28px}
 .nb-foot>*+*{display:flex;align-items:center}
-.nb-foot>*+*:not(.nb-foot-free+*)::before{content:"";width:5px;height:5px;margin-inline-end:14px;border-radius:50%;background:var(--nb-color-pill-lavender-line)}
+.nb-foot>*+*::before{content:"";width:5px;height:5px;margin-inline-end:14px;border-radius:50%;background:var(--nb-color-pill-lavender-line)}
 .nb-foot ul{gap:8px}
-.nb-foot-free{flex:1 1 100%;justify-content:center;text-align:center;margin:0;font-weight:800;color:var(--nb-color-purple-deep)}
 .nb-page>.nb-credits-free{flex-direction:row;padding:14px 18px;align-items:center;justify-content:center;gap:10px;text-align:center}
 .nb-foot ul::before{margin-inline-end:6px}
 .nb-foot-team{min-height:44px;color:var(--nb-color-purple-deep);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
@@ -988,14 +987,19 @@ html[data-offline] .nb-app{padding-bottom:110px}
 /* The language button: the other language's name, its two letters where the header is tight. */
 .nb-lang{color:var(--nb-color-purple-deep);font-weight:800;text-decoration:none;white-space:nowrap}
 .nb-lang>b{display:none}
+.nb-app a.nb-lang{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;box-sizing:border-box;padding-inline:8px;border:0;border-radius:12px;background:none;color:var(--nb-color-purple-deep)}
+.nb-app a.nb-lang:hover{background:var(--nb-color-pill-lavender-fill)}
+.nb-app a.nb-lang>.nb-icon{flex:none}
+@container nb (max-width:600px){.nb-app a.nb-lang{gap:4px;padding-inline:6px}.nb-visit-bar .nb-lang>span:not(.nb-icon){display:none}.nb-visit-bar .nb-lang>b{display:inline}}
+@container nb (min-width:900px){.nb-land-do.nb-land-own{gap:10px}.nb-land-do.nb-land-own .nb-btn{padding-inline:16px;font-size:16px}}
 /* In the teacher's lesson bar on a small screen it shares the page number's place; while cards are read there is no
    room beside the page and card menus, and the page's own menu has it. */
 @container nb (max-width:640px){.nb-cards-nav .nb-lang{grid-area:page;justify-self:end}.nb-cards-nav:has(.nb-cards-card-menu,.nb-cards-timer) .nb-lang{display:none}}
 .nb-lm-bar .nb-lang{margin-inline-end:auto}
 .nb-live-none>.nb-lang{position:absolute;inset-block-start:16px;inset-inline-end:16px}
-@container nb (max-width:480px){.nb-lm-bar .nb-lang>span{display:none}.nb-lm-bar .nb-lang>b{display:inline}}
+@container nb (max-width:480px){.nb-lm-bar .nb-lang>span:not(.nb-icon){display:none}.nb-lm-bar .nb-lang>b{display:inline}}
 .nb-hd-end .nb-lang,.nb-cards-tools .nb-lang{font-size:14px}
-@container nb (max-width:900px){.nb-hd-end .nb-lang>span,.nb-cards-tools .nb-lang>span{display:none}.nb-hd-end .nb-lang>b,.nb-cards-tools .nb-lang>b{display:inline}}
+@container nb (max-width:900px){.nb-hd-end .nb-lang>span:not(.nb-icon),.nb-cards-tools .nb-lang>span:not(.nb-icon){display:none}.nb-hd-end .nb-lang>b,.nb-cards-tools .nb-lang>b{display:inline}}
 /* The settings are also on "My achievements": on a small phone the header keeps the language instead. */
 @container nb (max-width:420px){.nb-hd .nb-hd-gear{display:none}}
 /* Nobody signed in: the usual person in a circle. */
@@ -3250,7 +3254,7 @@ body:has(>.nb-print-sheet)>:not(.nb-print-sheet){display:none!important}
 @container nb (max-width:600px){
 .nb-visit-bar{padding:8px 12px;gap:2px;min-height:56px}
 .nb-visit-link{padding-inline:8px;font-size:15px}
-@media (max-width:365px){.nb-visit-guide{display:none}}
+.nb-visit-guide{display:none}
 .nb-btn.nb-visit-in{padding-inline:16px;font-size:15px}
 .nb-land{gap:16px;padding-block-start:12px}
 .nb-land-art{max-width:min(300px,82%)}
@@ -3855,7 +3859,7 @@ button.nb-way:hover{border-color:var(--nb-color-pill-lavender-line)}
 .nb-live-head-end .nb-seg{grid-column:1/-1}
 .nb-live-bar{position:relative}.nb-live-badge{margin-inline-end:56px}
 .nb-live-head-end .nb-lang{position:absolute;inset-block-start:12px;inset-inline-end:12px;min-height:38px;padding-inline:12px}
-.nb-live-head-end .nb-lang>span{display:none}.nb-live-head-end .nb-lang>b{display:inline}
+.nb-live-head-end .nb-lang>span:not(.nb-icon){display:none}.nb-live-head-end .nb-lang>b{display:inline}
 .nb-live-head-end .nb-btn{width:auto;min-height:38px;font-size:14px}
 .nb-live[data-role="student"] .nb-live-head-end{display:flex;justify-content:space-between}
 .nb-live-tabs button{flex:1 1 auto;white-space:nowrap}
